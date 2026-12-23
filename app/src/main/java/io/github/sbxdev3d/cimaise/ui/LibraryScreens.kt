@@ -104,11 +104,17 @@ fun BandScreen(band: Band, onAlbum: (Long) -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-fun AlbumScreen(album: Album, playingId: Long?, onPlay: (List<Track>, Int) -> Unit, onBack: () -> Unit) {
+fun AlbumScreen(
+    album: Album,
+    playingId: Long?,
+    onPlay: (List<Track>, Int) -> Unit,
+    onShuffle: (List<Track>) -> Unit,
+    onBack: () -> Unit,
+) {
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Row(Modifier.padding(start = 12.dp, top = 16.dp)) {
-                ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onBack)
+                ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onClick = onBack)
             }
             Column(Modifier.padding(horizontal = ScreenMargin)) {
                 Cover(
@@ -135,7 +141,7 @@ fun AlbumScreen(album: Album, playingId: Long?, onPlay: (List<Track>, Int) -> Un
                     TextAction(
                         R.drawable.ic_shuffle,
                         stringResource(R.string.shuffle),
-                        { onPlay(album.tracks.shuffled(), 0) },
+                        { onShuffle(album.tracks) },
                     )
                 }
             }

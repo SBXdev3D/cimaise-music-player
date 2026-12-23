@@ -6,7 +6,7 @@ A fast, beautiful local music player for Android.
 | --- | --- | --- |
 | ![Home](docs/mockups/home.png) | ![Albums](docs/mockups/albums.png) | ![Player](docs/mockups/player.png) |
 
-*Mock-ups. The player screen is not built yet.*
+*Mock-ups.*
 
 A *cimaise* is the rail that pictures hang from in a gallery. Here, the album covers are the pictures.
 
@@ -15,6 +15,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Home:** favourite albums and bands, and listening time for the week
 - **Albums:** every album on the phone, sorted by date added, title or band
 - **Bands:** every band, with its albums
+- **Player:** full screen, with a seek bar, shuffle and repeat; swipe down to close it
 - **Playlist:** the tracks being played; jump to one, remove one, or clear it
 - **Settings:** theme, hiding short recordings, scanning again
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
@@ -23,7 +24,7 @@ No account, no ads. The app does not ask for internet access.
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: the full-screen player.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: the playlist.
 
 ## Build
 
@@ -37,6 +38,21 @@ You need a recent Android Studio, or JDK 17+ and the Android SDK.
 GitHub Actions runs the tests, lint and build on every push to `main`. Each run keeps a debug APK for 14 days, under **Actions > Build > Artifacts**.
 
 Runs on Android 8.0 (API 26) and later.
+
+## Releases
+
+Every push to `main`, so every merged pull request, publishes a [release](../../releases) with its APK. The last number of the version goes up by itself. To start a new series, such as 0.3.0, change `cimaise.version` in `gradle.properties`.
+
+Releases need a signing key. Until there is one, they hold a debug build, which can't be installed over another version: the old one must be removed first, and its listening history goes with it. To set the key up, once:
+
+1. Create it, and keep the file and its password somewhere safe. Android only accepts updates signed with the same key.
+
+   ```sh
+   keytool -genkeypair -keystore cimaise.jks -alias cimaise -keyalg RSA -keysize 4096 -validity 10000
+   base64 -w0 cimaise.jks    # on a Mac: base64 -i cimaise.jks
+   ```
+
+2. On GitHub, under **Settings > Secrets and variables > Actions**, add `CIMAISE_KEYSTORE_BASE64` (the output of the last command), `CIMAISE_KEYSTORE_PASSWORD` and `CIMAISE_KEY_ALIAS` (`cimaise`).
 
 ## How it is organised
 

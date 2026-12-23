@@ -51,10 +51,10 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 1. Full-screen player
 
-- [ ] Tapping the mini player opens the player; swipe down, Back or the arrow closes it
-- [ ] Seek bar with elapsed and total time, previous, next, shuffle, repeat (off, all, one)
-- [ ] Cover moves from the mini player to the player as it opens
-- [ ] Button to the playlist
+- [x] Tapping the mini player opens the player; swipe down, Back or the arrow closes it
+- [x] Seek bar with elapsed and total time, previous, next, shuffle, repeat (off, all, one)
+- [x] Cover moves from the mini player to the player as it opens
+- [x] Button to the playlist
 
 *Done when* seeking is smooth, and the position is correct after leaving and reopening the app.
 

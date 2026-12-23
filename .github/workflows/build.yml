@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # On main, a run also makes a release, so it is left to finish.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -36,3 +37,56 @@ jobs:
           name: lint-report
           path: app/build/reports/lint-results-debug.*
           retention-days: 14
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Choose the version
+        id: version
+        run: |
+          if git tag --points-at HEAD | grep -q '^v'; then
+            echo "This commit is already released."
+          else
+            echo "name=$(git tag | .github/next-version.sh)" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v5
+        if: steps.version.outputs.name
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        if: steps.version.outputs.name
+      - name: Build and publish
+        if: steps.version.outputs.name
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+          KEYSTORE_BASE64: ${{ secrets.CIMAISE_KEYSTORE_BASE64 }}
+          CIMAISE_KEYSTORE_PASSWORD: ${{ secrets.CIMAISE_KEYSTORE_PASSWORD }}
+          CIMAISE_KEY_ALIAS: ${{ secrets.CIMAISE_KEY_ALIAS }}
+        run: |
+          apk="$RUNNER_TEMP/cimaise-$VERSION.apk"
+          notes="$RUNNER_TEMP/notes.md"
+          touch "$notes"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            export CIMAISE_KEYSTORE="$RUNNER_TEMP/cimaise.jks"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$CIMAISE_KEYSTORE"
+            ./gradlew assembleRelease "-Pcimaise.version=$VERSION" --stacktrace
+            cp app/build/outputs/apk/release/app-release.apk "$apk"
+          else
+            echo "::warning::No signing key yet (see the README): publishing the debug build."
+            echo "Debug build: no signing key is set up yet. It cannot be installed over another version, which must be removed first, and its listening history with it." > "$notes"
+            ./gradlew assembleDebug "-Pcimaise.version=$VERSION" --stacktrace
+            cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          fi
+          gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" --title "Cimaise $VERSION" \
+            --notes-file "$notes" --generate-notes

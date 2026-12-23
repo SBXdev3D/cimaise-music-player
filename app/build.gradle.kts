@@ -4,6 +4,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val appVersion = providers.gradleProperty("cimaise.version").get()
+
+// The signing key stays out of the repo: GitHub Actions gives its place through these variables.
+val signingKey: String? = providers.environmentVariable("CIMAISE_KEYSTORE").orNull
+
 android {
     namespace = "io.github.sbxdev3d.cimaise"
     compileSdk {
@@ -15,8 +20,23 @@ android {
         applicationId = "io.github.sbxdev3d.cimaise"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // 1.2.3 becomes 10203, so a later version always has a higher code.
+        versionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+            require(minor < 100 && patch < 100) { "No room for $appVersion in the version code" }
+            major * 10_000 + minor * 100 + patch
+        }
+        versionName = appVersion
+    }
+
+    signingConfigs {
+        if (signingKey != null) {
+            create("release") {
+                storeFile = file(signingKey)
+                storePassword = providers.environmentVariable("CIMAISE_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("CIMAISE_KEY_ALIAS").get()
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
@@ -24,6 +44,7 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

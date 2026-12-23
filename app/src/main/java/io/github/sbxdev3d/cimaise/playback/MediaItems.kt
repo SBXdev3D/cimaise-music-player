@@ -42,3 +42,5 @@ fun Track.toMediaItem(): MediaItem = MediaItem.Builder()
 val MediaItem.albumId: Long get() = mediaMetadata.extras?.getLong(ALBUM_ID) ?: 0
 val MediaItem.band: String get() = mediaMetadata.extras?.getString(BAND).orEmpty()
 val MediaItem.trackDurationMs: Long get() = mediaMetadata.extras?.getLong(DURATION) ?: 0
+val MediaItem.title: String get() = mediaMetadata.title?.toString().orEmpty()
+val MediaItem.artist: String get() = mediaMetadata.artist?.toString().orEmpty()

@@ -12,11 +12,9 @@
         android:pathData="M54,36L40,50M54,36L68,50"
         android:strokeColor="#FF14171A"
         android:strokeWidth="1.5" />
+    <!-- The record is a hole in the cover, so it also shows in themed icons, which only keep the outline. -->
     <path
         android:fillColor="#FF14171A"
-        android:pathData="M37,50h34v34h-34z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M44,67a10,10 0,1 0,20 0a10,10 0,1 0,-20 0M51.5,67a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0"
-        android:fillType="evenOdd" />
+        android:fillType="evenOdd"
+        android:pathData="M37,50h34v34h-34zM44,67a10,10 0,1 0,20 0a10,10 0,1 0,-20 0M51.5,67a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
 </vector>
