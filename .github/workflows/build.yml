@@ -30,3 +30,9 @@ jobs:
           name: cimaise-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
+          retention-days: 14

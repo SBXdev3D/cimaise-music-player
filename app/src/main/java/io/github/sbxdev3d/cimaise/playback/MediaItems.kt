@@ -2,9 +2,9 @@ package io.github.sbxdev3d.cimaise.playback
 
 import android.content.ContentUris
 import android.net.Uri
+import android.os.Bundle
 import android.provider.MediaStore
 import androidx.core.net.toUri
-import androidx.core.os.bundleOf
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import io.github.sbxdev3d.cimaise.data.Track
@@ -28,7 +28,13 @@ fun Track.toMediaItem(): MediaItem = MediaItem.Builder()
             .setArtist(artist)
             .setAlbumTitle(album)
             .setArtworkUri(albumArt(albumId))
-            .setExtras(bundleOf(ALBUM_ID to albumId, BAND to band, DURATION to durationMs))
+            .setExtras(
+                Bundle().apply {
+                    putLong(ALBUM_ID, albumId)
+                    putString(BAND, band)
+                    putLong(DURATION, durationMs)
+                },
+            )
             .build(),
     )
     .build()
