@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +64,8 @@ fun AlbumsScreen(albums: List<Album>, sort: AlbumSort, onSort: (AlbumSort) -> Un
             Modifier.padding(horizontal = ScreenMargin),
             color = MaterialTheme.colorScheme.outlineVariant,
         )
-        AlbumGrid(sorted, onAlbum)
+        // A new order starts from the top instead of following the album that was on screen.
+        key(sort) { AlbumGrid(sorted, onAlbum) }
     }
 }
 
