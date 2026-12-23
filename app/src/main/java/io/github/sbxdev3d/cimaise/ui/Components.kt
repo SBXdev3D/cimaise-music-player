@@ -20,21 +20,29 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.request.ImageRequest
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.playback.albumArt
@@ -42,13 +50,26 @@ import io.github.sbxdev3d.cimaise.playback.albumArt
 val CoverShape = RoundedCornerShape(2.dp)
 val ScreenMargin = 24.dp
 
-/** The title already names the album next to it, so the cover itself is silent for screen readers. */
+/**
+ * The title already names the album next to it, so the cover itself is silent for screen readers.
+ * [onShown] is called once there is something to draw, or nothing more to wait for.
+ */
 @Composable
-fun Cover(albumId: Long, modifier: Modifier = Modifier, shape: Shape = CoverShape) {
+fun Cover(albumId: Long, modifier: Modifier = Modifier, shape: Shape = CoverShape, onShown: () -> Unit = {}) {
+    val context = LocalContext.current
+    val request = remember(context, albumId) {
+        val uri = albumArt(albumId)
+        ImageRequest.Builder(context)
+            .data(uri)
+            // A copy already loaded at another size is shown while this one loads.
+            .placeholderMemoryCacheKey(uri.toString())
+            .build()
+    }
     AsyncImage(
-        model = albumArt(albumId),
+        model = request,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        onState = { if (it.painter != null || it is AsyncImagePainter.State.Error) onShown() },
         modifier = modifier
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
@@ -56,9 +77,22 @@ fun Cover(albumId: Long, modifier: Modifier = Modifier, shape: Shape = CoverShap
 }
 
 @Composable
-fun ActionIcon(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
-        Icon(painterResource(icon), contentDescription = label)
+fun ActionIcon(
+    @DrawableRes icon: Int,
+    label: String,
+    size: Dp = 48.dp,
+    iconSize: Dp = 24.dp,
+    tint: Color = LocalContentColor.current,
+    state: String? = null,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(size)
+            .semantics { if (state != null) stateDescription = state },
+    ) {
+        Icon(painterResource(icon), contentDescription = label, modifier = Modifier.size(iconSize), tint = tint)
     }
 }
 
@@ -71,7 +105,7 @@ fun ScreenHeader(title: String, onBack: (() -> Unit)? = null, actions: @Composab
             .padding(start = if (onBack == null) ScreenMargin else 12.dp, end = 12.dp, top = 16.dp)
             .heightIn(min = 48.dp),
     ) {
-        if (onBack != null) ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onBack)
+        if (onBack != null) ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onClick = onBack)
         Text(
             title,
             style = MaterialTheme.typography.headlineLarge,

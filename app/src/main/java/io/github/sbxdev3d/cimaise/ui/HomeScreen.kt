@@ -42,7 +42,7 @@ fun HomeScreen(
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             ScreenHeader(stringResource(R.string.home)) {
-                ActionIcon(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
+                ActionIcon(R.drawable.ic_settings, stringResource(R.string.settings), onClick = onSettings)
             }
         }
         item {

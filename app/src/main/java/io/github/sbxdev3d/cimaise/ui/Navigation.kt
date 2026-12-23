@@ -21,11 +21,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +40,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.sbxdev3d.cimaise.R
+import kotlinx.coroutines.launch
 
 private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
     Home("home", R.string.home, R.drawable.ic_home),
@@ -57,7 +60,12 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     val openBand = { name: String -> nav.navigate("band/${Uri.encode(name)}") }
     val back: () -> Unit = { nav.popBackStack() }
 
-    Column(Modifier.fillMaxSize()) {
+    val scope = rememberCoroutineScope()
+    val sheet = rememberPlayerSheetState()
+    val playerShown = library != null && playerState.current != null && sheet.isOpen
+
+    // Behind the open player, the other screens must not be read out.
+    Column(Modifier.fillMaxSize().then(if (playerShown) Modifier.clearAndSetSemantics { } else Modifier)) {
         Box(
             Modifier
                 .weight(1f)
@@ -92,6 +100,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             album,
                             playingId = playerState.current?.mediaId?.toLongOrNull(),
                             onPlay = viewModel.player::play,
+                            onShuffle = viewModel.player::shuffle,
                             onBack = back,
                         )
                     }
@@ -114,8 +123,21 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 }
             }
         }
-        MiniPlayer(playerState, viewModel.player, onClick = { nav.openTab(Tab.Playlist) })
+        MiniPlayer(playerState, viewModel.player, sheet, onClick = { scope.launch { sheet.settle(open = true) } })
         TabBar(route, onTab = nav::openTab)
+    }
+
+    // Comes after the other screens, so that it covers them and is the first to receive Back.
+    if (library != null) {
+        PlayerSheet(
+            playerState,
+            viewModel.player,
+            sheet,
+            onPlaylist = {
+                nav.openTab(Tab.Playlist)
+                scope.launch { sheet.settle(open = false) }
+            },
+        )
     }
 }
 

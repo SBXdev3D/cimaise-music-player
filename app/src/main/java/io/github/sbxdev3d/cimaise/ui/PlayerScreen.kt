@@ -1,0 +1,480 @@
+package io.github.sbxdev3d.cimaise.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.MutatorMutex
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.formatDuration
+import io.github.sbxdev3d.cimaise.playback.PlayerConnection
+import io.github.sbxdev3d.cimaise.playback.PlayerState
+import io.github.sbxdev3d.cimaise.playback.albumId
+import io.github.sbxdev3d.cimaise.playback.artist
+import io.github.sbxdev3d.cimaise.playback.title
+import io.github.sbxdev3d.cimaise.playback.trackDurationMs
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private val MiniCover = 44.dp
+private val Thumb = 13.dp
+
+/** How far the player is open, and where its cover starts and ends. */
+@Stable
+class PlayerSheetState(open: Boolean) {
+
+    /** Where the player is, or is heading to. */
+    var isOpen by mutableStateOf(open)
+        private set
+
+    /** 0 is the mini player, 1 the full screen. */
+    var progress by mutableFloatStateOf(if (open) 1f else 0f)
+        private set
+
+    val isVisible by derivedStateOf { isOpen || progress > 0f }
+
+    var miniCover by mutableStateOf(Rect.Zero)
+    var fullCover by mutableStateOf(Rect.Zero)
+
+    /** The cover that moves is loaded, and has taken the place of the one in the mini player. */
+    var coverIsMoving by mutableStateOf(false)
+
+    private val mutex = MutatorMutex()
+
+    /** Finishes opening or closing. [velocity] is in screen heights per second, positive upwards. */
+    suspend fun settle(open: Boolean, velocity: Float = 0f) {
+        isOpen = open
+        mutex.mutate {
+            animate(
+                initialValue = progress,
+                targetValue = if (open) 1f else 0f,
+                initialVelocity = velocity,
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.0005f),
+            ) { value, _ -> progress = value.coerceIn(0f, 1f) }
+        }
+    }
+
+    /** Stops where it is, under the finger. */
+    suspend fun grab() = mutex.mutate(MutatePriority.UserInput) { }
+
+    fun dragBy(fraction: Float) {
+        progress = (progress + fraction).coerceIn(0f, 1f)
+    }
+
+    suspend fun close() {
+        isOpen = false
+        mutex.mutate { progress = 0f }
+    }
+}
+
+@Composable
+fun rememberPlayerSheetState(): PlayerSheetState =
+    rememberSaveable(saver = Saver({ it.isOpen }, { PlayerSheetState(it) })) { PlayerSheetState(open = false) }
+
+/** Always visible above the navigation while something is in the playlist. */
+@Composable
+fun MiniPlayer(state: PlayerState, player: PlayerConnection, sheet: PlayerSheetState, onClick: () -> Unit) {
+    val item = state.current ?: return
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.open_player), onClick = onClick)
+            .height(68.dp)
+            .padding(start = ScreenMargin, end = 12.dp),
+    ) {
+        Cover(
+            item.albumId,
+            Modifier
+                .size(MiniCover)
+                .onGloballyPositioned { sheet.miniCover = it.boundsInRoot() }
+                .graphicsLayer { alpha = if (sheet.coverIsMoving) 0f else 1f },
+        )
+        Column(Modifier.weight(1f)) {
+            OneLine(item.title)
+            SmallLine(item.artist)
+        }
+        Row {
+            PlayPause(state, player)
+            ActionIcon(R.drawable.ic_next, stringResource(R.string.next_track), onClick = player::next)
+        }
+    }
+}
+
+/** The full-screen player. It slides up from the bottom while the cover grows out of the mini player. */
+@Composable
+fun PlayerSheet(state: PlayerState, player: PlayerConnection, sheet: PlayerSheetState, onPlaylist: () -> Unit) {
+    val item = state.current
+    LaunchedEffect(state.connected, item == null) {
+        if (state.connected && item == null) sheet.close()
+    }
+    if (item == null || !sheet.isVisible) return
+
+    val scope = rememberCoroutineScope()
+    val close: () -> Unit = { scope.launch { sheet.settle(open = false) } }
+    BackHandler(enabled = sheet.isOpen, onBack = close)
+
+    var height by remember { mutableFloatStateOf(1f) }
+    val flick = with(LocalDensity.current) { 400.dp.toPx() }
+    val title = stringResource(R.string.player)
+    val line = MaterialTheme.colorScheme.outlineVariant
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onSizeChanged { height = it.height.toFloat().coerceAtLeast(1f) },
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                // Must come before the layer that moves, or the finger would be measured against a moving screen.
+                .draggable(
+                    rememberDraggableState { sheet.dragBy(-it / height) },
+                    Orientation.Vertical,
+                    onDragStarted = { sheet.grab() },
+                    onDragStopped = { velocity ->
+                        val open = if (velocity > flick) false else velocity < -flick || sheet.progress > 0.85f
+                        sheet.settle(open, -velocity / height)
+                    },
+                )
+                .graphicsLayer { translationY = (1f - sheet.progress) * size.height }
+                .background(MaterialTheme.colorScheme.background)
+                .drawBehind {
+                    if (sheet.progress < 1f) drawLine(line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx())
+                }
+                .semantics { paneTitle = title },
+        ) {
+            PlayerContent(item, state, player, close, onPlaylist, onCover = { sheet.fullCover = it })
+        }
+        MovingCover(item.albumId, sheet, Modifier.align(AbsoluteAlignment.TopLeft))
+    }
+}
+
+@Composable
+private fun MovingCover(albumId: Long, sheet: PlayerSheetState, modifier: Modifier = Modifier) {
+    val full = sheet.fullCover
+    if (full.isEmpty) return
+    DisposableEffect(sheet) {
+        onDispose { sheet.coverIsMoving = false }
+    }
+    Cover(
+        albumId,
+        modifier
+            .size(with(LocalDensity.current) { full.width.toDp() })
+            .graphicsLayer {
+                alpha = if (sheet.coverIsMoving) 1f else 0f
+                val mini = sheet.miniCover
+                val scale = lerp(mini.width / full.width, 1f, sheet.progress)
+                transformOrigin = TransformOrigin(0f, 0f)
+                scaleX = scale
+                scaleY = scale
+                translationX = lerp(mini.left, full.left, sheet.progress)
+                translationY = lerp(mini.top, full.top, sheet.progress)
+            },
+        onShown = { sheet.coverIsMoving = true },
+    )
+}
+
+/** Everything but the cover itself: its place is kept free and reported through [onCover]. */
+@Composable
+private fun PlayerContent(
+    item: MediaItem,
+    state: PlayerState,
+    player: PlayerConnection,
+    onClose: () -> Unit,
+    onPlaylist: () -> Unit,
+    onCover: (Rect) -> Unit,
+) {
+    // Unlike the position on screen, the position in this box does not change while the player slides.
+    var box by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val cover = Modifier
+        .aspectRatio(1f)
+        .onGloballyPositioned { place -> box?.takeIf { it.isAttached }?.let { onCover(it.localBoundingBoxOf(place)) } }
+
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .onPlaced { box = it }
+            .safeDrawingPadding(),
+    ) {
+        if (maxWidth > maxHeight) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = ScreenMargin, vertical = 16.dp),
+            ) {
+                Box(cover.weight(1f, fill = false))
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    PlayerHeader(onClose, onPlaylist)
+                    TrackTitle(item, titleLines = 1)
+                    SeekBar(state, player)
+                    Controls(state, player)
+                }
+            }
+        } else {
+            // Short phones give the space to the cover rather than to the gaps.
+            val roomy = maxHeight >= 720.dp
+            Column {
+                PlayerHeader(onClose, onPlaylist, Modifier.padding(top = 16.dp))
+                Box(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .padding(start = ScreenMargin, end = ScreenMargin, top = if (roomy) 48.dp else 12.dp)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Box(cover)
+                }
+                TrackTitle(item, titleLines = 2, Modifier.padding(top = if (roomy) 36.dp else 20.dp))
+                SeekBar(state, player, Modifier.padding(top = if (roomy) 18.dp else 4.dp))
+                Controls(state, player, Modifier.padding(top = if (roomy) 32.dp else 8.dp, bottom = 16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerHeader(onClose: () -> Unit, onPlaylist: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp),
+    ) {
+        ActionIcon(R.drawable.ic_down, stringResource(R.string.close_player), onClick = onClose)
+        ActionIcon(R.drawable.ic_playlist, stringResource(R.string.open_playlist), onClick = onPlaylist)
+    }
+}
+
+@Composable
+private fun TrackTitle(item: MediaItem, titleLines: Int, modifier: Modifier = Modifier) {
+    Column(modifier.padding(horizontal = ScreenMargin)) {
+        Text(
+            item.title,
+            style = MaterialTheme.typography.headlineMedium,
+            maxLines = titleLines,
+            overflow = TextOverflow.Ellipsis,
+        )
+        OneLine(item.artist, Modifier.padding(top = 4.dp))
+        SmallLine(item.mediaMetadata.albumTitle?.toString().orEmpty())
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SeekBar(state: PlayerState, player: PlayerConnection, modifier: Modifier = Modifier) {
+    val position by rememberPosition(state, player)
+    // Follows the finger. The player only moves when it lifts, so the sound does not stutter.
+    var dragged by remember(state.index, state.current?.mediaId) { mutableStateOf<Float?>(null) }
+
+    val duration = state.durationMs.coerceAtLeast(1)
+    val shown = (dragged?.toLong() ?: position).coerceIn(0, duration)
+    val elapsed = formatDuration(shown)
+    // The length shown on the album page, which can differ from the player's by a few milliseconds.
+    val total = formatDuration(state.current?.trackDurationMs?.takeIf { it > 0 } ?: state.durationMs)
+    val label = stringResource(R.string.track_position)
+    val spoken = stringResource(R.string.position_of_duration, elapsed, total)
+    val ink = MaterialTheme.colorScheme.onBackground
+    val line = MaterialTheme.colorScheme.outlineVariant
+
+    val slider = remember(duration) { SliderState(shown.toFloat(), trackRange = 0f..duration.toFloat()) }
+    SideEffect { slider.value = shown.toFloat() }
+
+    Column(modifier) {
+        Slider(
+            state = slider,
+            onValueChange = { dragged = it },
+            onValueChangeFinished = {
+                dragged?.let { player.seekTo(it.toLong()) }
+                dragged = null
+            },
+            thumb = {
+                Spacer(
+                    Modifier
+                        .size(Thumb)
+                        .background(ink, CircleShape),
+                )
+            },
+            track = {
+                Spacer(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .drawBehind {
+                            drawRect(line)
+                            val played = size.width * slider.coercedValueAsFraction
+                            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - played else 0f
+                            drawRect(ink, Offset(left, 0f), Size(played, size.height))
+                        },
+                )
+            },
+            modifier = Modifier
+                // The line itself starts at the margin: the thumb is centred on its ends.
+                .padding(horizontal = ScreenMargin - Thumb / 2)
+                .fillMaxWidth()
+                .height(48.dp)
+                .semantics {
+                    contentDescription = label
+                    stateDescription = spoken
+                },
+        )
+        // The slider already gives both times to screen readers.
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ScreenMargin)
+                .clearAndSetSemantics { },
+        ) {
+            SmallLine(elapsed)
+            SmallLine(total)
+        }
+    }
+}
+
+/** Read again each time the app comes back to the front, so it is right from the first frame. */
+@Composable
+private fun rememberPosition(state: PlayerState, player: PlayerConnection): State<Long> {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    return produceState(player.positionMs, state.index, state.current?.mediaId, state.isPlaying, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = player.positionMs
+                delay(200)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Controls(state: PlayerState, player: PlayerConnection, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    fun tint(on: Boolean) = if (on) colors.onBackground else colors.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp),
+    ) {
+        ActionIcon(
+            R.drawable.ic_shuffle,
+            stringResource(R.string.shuffle),
+            onClick = player::toggleShuffle,
+            tint = tint(state.shuffle),
+            state = stringResource(if (state.shuffle) R.string.on else R.string.off),
+        )
+        ActionIcon(
+            R.drawable.ic_previous,
+            stringResource(R.string.previous_track),
+            onClick = player::previous,
+            iconSize = 32.dp,
+        )
+        PlayPause(state, player, size = 72.dp, iconSize = 52.dp)
+        ActionIcon(R.drawable.ic_next, stringResource(R.string.next_track), onClick = player::next, iconSize = 32.dp)
+        ActionIcon(
+            if (state.repeat == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
+            stringResource(R.string.repeat),
+            onClick = player::nextRepeatMode,
+            tint = tint(state.repeat != Player.REPEAT_MODE_OFF),
+            state = stringResource(
+                when (state.repeat) {
+                    Player.REPEAT_MODE_ALL -> R.string.repeat_all
+                    Player.REPEAT_MODE_ONE -> R.string.repeat_one
+                    else -> R.string.off
+                },
+            ),
+        )
+    }
+}
+
+@Composable
+private fun PlayPause(state: PlayerState, player: PlayerConnection, size: Dp = 48.dp, iconSize: Dp = 24.dp) {
+    ActionIcon(
+        if (state.isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
+        stringResource(if (state.isPlaying) R.string.pause else R.string.play),
+        onClick = player::togglePlay,
+        size = size,
+        iconSize = iconSize,
+    )
+}
