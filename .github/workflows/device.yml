@@ -3,7 +3,7 @@ on:
   push:
     branches: [device-check]
 permissions:
-  contents: read
+  contents: write
 jobs:
   device:
     runs-on: ubuntu-latest
@@ -27,6 +27,8 @@ jobs:
           disk-size: 3G
           emulator-boot-timeout: 240
           script: python3 devicecheck/run.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots, path: shots }
+      - if: always()
+        run: |
+          mogrify -resize 540x shots/*.png || true
+          git config user.name ci && git config user.email ci@localhost
+          git checkout -b device-shots && git add -f shots && git commit -qm "Device screenshots" && git push -f origin device-shots
