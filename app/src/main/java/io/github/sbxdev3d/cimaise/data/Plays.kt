@@ -1,0 +1,53 @@
+package io.github.sbxdev3d.cimaise.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import kotlinx.coroutines.flow.Flow
+
+/** One listen. Every statistic in the app is computed from these rows. */
+@Entity(tableName = "plays", indices = [Index("startedAt"), Index("albumId"), Index("band")])
+data class Play(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val trackId: Long,
+    val albumId: Long,
+    val band: String,
+    val startedAt: Long,
+    val listenedMs: Long,
+)
+
+data class AlbumTime(val albumId: Long, val totalMs: Long)
+data class BandTime(val band: String, val totalMs: Long)
+data class PlayTime(val startedAt: Long, val listenedMs: Long)
+
+@Dao
+interface PlayDao {
+    @Insert
+    suspend fun insert(play: Play)
+
+    @Query("SELECT albumId, SUM(listenedMs) AS totalMs FROM plays GROUP BY albumId ORDER BY totalMs DESC LIMIT :limit")
+    fun topAlbums(limit: Int): Flow<List<AlbumTime>>
+
+    @Query("SELECT band, SUM(listenedMs) AS totalMs FROM plays GROUP BY band ORDER BY totalMs DESC LIMIT :limit")
+    fun topBands(limit: Int): Flow<List<BandTime>>
+
+    @Query("SELECT startedAt, listenedMs FROM plays WHERE startedAt >= :since")
+    fun since(since: Long): Flow<List<PlayTime>>
+}
+
+@Database(entities = [Play::class], version = 1)
+abstract class CimaiseDatabase : RoomDatabase() {
+    abstract fun plays(): PlayDao
+
+    companion object {
+        fun create(context: Context): CimaiseDatabase =
+            Room.databaseBuilder(context, CimaiseDatabase::class.java, "cimaise.db").build()
+    }
+}

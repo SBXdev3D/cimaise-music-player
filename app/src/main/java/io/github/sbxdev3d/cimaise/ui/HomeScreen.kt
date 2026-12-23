@@ -1,0 +1,120 @@
+package io.github.sbxdev3d.cimaise.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.dp
+import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.formatListening
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+
+@Composable
+fun HomeScreen(
+    state: HomeState,
+    onAlbum: (Long) -> Unit,
+    onBand: (String) -> Unit,
+    onSettings: () -> Unit,
+) {
+    val hasHistory = state.favouriteAlbums.isNotEmpty()
+    LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
+        item {
+            ScreenHeader(stringResource(R.string.home)) {
+                ActionIcon(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
+            }
+        }
+        item {
+            SectionTitle(
+                if (hasHistory) R.string.favourite_albums else R.string.recently_added,
+                Modifier.padding(top = 16.dp, bottom = 14.dp),
+            )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(horizontal = ScreenMargin),
+            ) {
+                items(if (hasHistory) state.favouriteAlbums else state.recentAlbums, key = { it.id }) { album ->
+                    AlbumTile(album, { onAlbum(album.id) }, Modifier.width(216.dp))
+                }
+            }
+        }
+        if (state.favouriteBands.isNotEmpty()) {
+            item { SectionTitle(R.string.favourite_bands, Modifier.padding(top = 28.dp, bottom = 4.dp)) }
+            items(state.favouriteBands, key = { it.band.name }) { (band, totalMs) ->
+                LineRow(onClick = { onBand(band.name) }) {
+                    Cover(band.albums.first().id, Modifier.size(40.dp), CircleShape)
+                    OneLine(band.name, Modifier.weight(1f))
+                    SmallLine(formatListening(totalMs))
+                }
+            }
+        }
+        item {
+            if (hasHistory) Week(state.weekStart, state.week) else Message(stringResource(R.string.no_listening_yet))
+        }
+    }
+}
+
+@Composable
+private fun Week(start: LocalDate, days: List<Long>) {
+    Row(
+        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = ScreenMargin, end = ScreenMargin, top = 26.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.this_week), style = MaterialTheme.typography.titleMedium)
+            Text(formatListening(days.sum()), style = MaterialTheme.typography.headlineMedium)
+        }
+        val locale = Locale.getDefault()
+        val names = days.indices.map { start.plusDays(it.toLong()).dayOfWeek }
+        val chart = stringResource(R.string.week_chart)
+        val spoken = names.zip(days).joinToString(prefix = "$chart: ") { (day, ms) ->
+            "${day.getDisplayName(TextStyle.FULL_STANDALONE, locale)} ${formatListening(ms)}"
+        }
+        val longest = days.max().coerceAtLeast(1)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Bottom,
+            modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+        ) {
+            days.forEachIndexed { index, ms ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier
+                            .width(3.dp)
+                            .height((56f * ms / longest).coerceAtLeast(1f).dp)
+                            .background(MaterialTheme.colorScheme.onBackground),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        names[index].getDisplayName(TextStyle.NARROW_STANDALONE, locale),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}

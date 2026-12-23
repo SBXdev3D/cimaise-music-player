@@ -1,0 +1,38 @@
+package io.github.sbxdev3d.cimaise.playback
+
+import android.content.ContentUris
+import android.net.Uri
+import android.provider.MediaStore
+import androidx.core.net.toUri
+import androidx.core.os.bundleOf
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import io.github.sbxdev3d.cimaise.data.Track
+
+private const val ALBUM_ID = "album_id"
+private const val BAND = "band"
+private const val DURATION = "duration_ms"
+
+private val albumArtBase = "content://media/external/audio/albumart".toUri()
+
+fun albumArt(albumId: Long): Uri = ContentUris.withAppendedId(albumArtBase, albumId)
+
+fun trackUri(trackId: Long): Uri =
+    ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, trackId)
+
+fun Track.toMediaItem(): MediaItem = MediaItem.Builder()
+    .setMediaId(id.toString())
+    .setMediaMetadata(
+        MediaMetadata.Builder()
+            .setTitle(title)
+            .setArtist(artist)
+            .setAlbumTitle(album)
+            .setArtworkUri(albumArt(albumId))
+            .setExtras(bundleOf(ALBUM_ID to albumId, BAND to band, DURATION to durationMs))
+            .build(),
+    )
+    .build()
+
+val MediaItem.albumId: Long get() = mediaMetadata.extras?.getLong(ALBUM_ID) ?: 0
+val MediaItem.band: String get() = mediaMetadata.extras?.getString(BAND).orEmpty()
+val MediaItem.trackDurationMs: Long get() = mediaMetadata.extras?.getLong(DURATION) ?: 0

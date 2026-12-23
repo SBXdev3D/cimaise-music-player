@@ -1,0 +1,159 @@
+package io.github.sbxdev3d.cimaise.ui
+
+import android.net.Uri
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import io.github.sbxdev3d.cimaise.R
+
+private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
+    Home("home", R.string.home, R.drawable.ic_home),
+    Albums("albums", R.string.albums, R.drawable.ic_albums),
+    Bands("bands", R.string.bands, R.drawable.ic_bands),
+    Playlist("playlist", R.string.playlist, R.drawable.ic_playlist),
+}
+
+@Composable
+fun CimaiseNavigation(viewModel: MusicViewModel) {
+    val nav = rememberNavController()
+    val library by viewModel.library.collectAsStateWithLifecycle()
+    val playerState by viewModel.player.state.collectAsStateWithLifecycle()
+    val route = nav.currentBackStackEntryAsState().value?.destination?.route
+
+    val openAlbum = { id: Long -> nav.navigate("album/$id") }
+    val openBand = { name: String -> nav.navigate("band/${Uri.encode(name)}") }
+    val back: () -> Unit = { nav.popBackStack() }
+
+    Column(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .weight(1f)
+                .statusBarsPadding(),
+        ) {
+            val music = library ?: return@Box
+            NavHost(nav, startDestination = Tab.Home.route, modifier = Modifier.fillMaxSize()) {
+                composable(Tab.Home.route) {
+                    val home by viewModel.home.collectAsStateWithLifecycle()
+                    if (music.albums.isEmpty()) {
+                        Column {
+                            ScreenHeader(stringResource(R.string.home)) {
+                                ActionIcon(R.drawable.ic_settings, stringResource(R.string.settings)) {
+                                    nav.navigate("settings")
+                                }
+                            }
+                            Message(stringResource(R.string.library_empty))
+                        }
+                    } else {
+                        HomeScreen(home, openAlbum, openBand, onSettings = { nav.navigate("settings") })
+                    }
+                }
+                composable(Tab.Albums.route) {
+                    val sort by viewModel.albumSort.collectAsStateWithLifecycle()
+                    AlbumsScreen(music.albums, sort, { viewModel.albumSort.value = it }, openAlbum)
+                }
+                composable(Tab.Bands.route) { BandsScreen(music.bands, openBand) }
+                composable(Tab.Playlist.route) { PlaylistScreen(playerState, viewModel.player) }
+                composable("album/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                    music.album(entry.arguments?.getLong("id") ?: 0)?.let { album ->
+                        AlbumScreen(
+                            album,
+                            playingId = playerState.current?.mediaId?.toLongOrNull(),
+                            onPlay = viewModel.player::play,
+                            onBack = back,
+                        )
+                    }
+                }
+                composable("band/{name}") { entry ->
+                    music.band(entry.arguments?.getString("name").orEmpty())?.let { BandScreen(it, openAlbum, back) }
+                }
+                composable("settings") {
+                    val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
+                    val minSeconds by viewModel.settings.minSeconds.collectAsStateWithLifecycle()
+                    SettingsScreen(
+                        theme = theme,
+                        onTheme = viewModel.settings::setTheme,
+                        minSeconds = minSeconds,
+                        onMinSeconds = viewModel::setMinSeconds,
+                        albumCount = music.albums.size,
+                        onScan = viewModel::refresh,
+                        onBack = back,
+                    )
+                }
+            }
+        }
+        MiniPlayer(playerState, viewModel.player, onClick = { nav.openTab(Tab.Playlist) })
+        TabBar(route, onTab = nav::openTab)
+    }
+}
+
+private fun NavController.openTab(tab: Tab) = navigate(tab.route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
+@Composable
+private fun TabBar(route: String?, onTab: (Tab) -> Unit) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .height(68.dp)
+            .selectableGroup(),
+    ) {
+        Tab.entries.forEach { tab ->
+            val selected = tab.route == route
+            val color = with(MaterialTheme.colorScheme) { if (selected) onBackground else onSurfaceVariant }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .selectable(selected, role = Role.Tab) { onTab(tab) },
+            ) {
+                Icon(painterResource(tab.icon), contentDescription = null, tint = color)
+                Text(
+                    stringResource(tab.label),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = color,
+                )
+            }
+        }
+    }
+}
