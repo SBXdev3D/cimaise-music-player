@@ -1,0 +1,25 @@
+# Cimaise
+
+Local music player for Android phones. Read `docs/PLAN.md` before starting: it holds the scope, design rules and milestones. Work through the milestones in order, and tick items off there when they are done.
+
+## Commands
+
+```sh
+./gradlew testDebugUnitTest lintDebug assembleDebug   # the same checks as CI
+./gradlew installDebug                                # on a connected phone or emulator
+```
+
+## Layout
+
+- `data`: MediaStore reading, listening history (Room), settings. Grouping and statistics are pure functions with unit tests in `app/src/test`.
+- `playback`: `PlaybackService` owns the player. `PlayerConnection` is the only way the screens reach it. `PlayRecorder` writes the listening history.
+- `ui`: theme, navigation, screens, shared pieces in `Components.kt`.
+
+## Rules
+
+- Match the mock-ups in `docs/mockups/`. No pill shapes, shadows or coloured section backgrounds.
+- Every visible text goes in `strings.xml`.
+- Do not add the internet permission.
+- `PlaybackService` rebuilds file addresses from track ids, because other apps can connect to the session. Keep it that way.
+- The database holds the user's listening history: any schema change needs a migration, never a destructive reset. Commit the files in `app/schemas`.
+- Library versions live in `gradle/libs.versions.toml`.

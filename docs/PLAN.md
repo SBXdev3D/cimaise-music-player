@@ -1,0 +1,121 @@
+# Cimaise: development plan
+
+A local music player for Android phones that is fast, calm and beautiful. The covers are the pictures; the app is the gallery wall.
+
+Mock-ups: open [`mockups/index.html`](mockups/index.html) in a browser for every screen, or see the images below.
+
+| Home | Albums | Album | Player |
+| --- | --- | --- | --- |
+| ![Home](mockups/home.png) | ![Albums](mockups/albums.png) | ![Album](mockups/album.png) | ![Player](mockups/player.png) |
+
+| Bands | Playlist | Settings | Player, dark |
+| --- | --- | --- | --- |
+| ![Bands](mockups/bands.png) | ![Playlist](mockups/playlist.png) | ![Settings](mockups/settings.png) | ![Player, dark](mockups/player-dark.png) |
+
+## Scope
+
+- Phones only, Android 8.0 (API 26) and later
+- Music stored on the phone only: no streaming, no account, no internet permission
+- "Playlist" means the tracks being played now. Saved playlists come later.
+
+## Design rules
+
+- White ground, black ink, fine 1 px lines. Colour comes from the covers only.
+- No pill shapes, no stacked bands of background colour, no shadows. Corners: 2 dp on covers, 8 dp on buttons.
+- One typeface, Hanken Grotesk, in three weights. The playing track is shown by weight, not colour.
+- 24 dp side margins. Touch targets of at least 48 dp.
+- Dark theme uses the same layout with `#14171A` ground and `#F2F4F5` ink.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Ground | `#FFFFFF` | `#14171A` |
+| Ink | `#14171A` | `#F2F4F5` |
+| Secondary text | `#5B6168` | `#A4ABB2` |
+| Lines | `#E6E8EA` | `#2A2F34` |
+
+## Already in the repo
+
+Version 0.1.0 is a working base, not the finished app:
+
+- Library from MediaStore: albums, bands, album page, sort
+- Background playback with a media session, mini player, playlist (jump, remove, clear)
+- Listening history in Room, and the Home statistics built on it
+- Settings: theme, hide short recordings, scan again
+- Unit tests for the grouping and statistics code, and a GitHub Actions build
+
+Where the code and the mock-ups differ, the mock-ups are the target.
+
+## Milestones
+
+Each one ends with the build green and the app checked on a real phone.
+
+### 1. Full-screen player
+
+- [ ] Tapping the mini player opens the player; swipe down, Back or the arrow closes it
+- [ ] Seek bar with elapsed and total time, previous, next, shuffle, repeat (off, all, one)
+- [ ] Cover moves from the mini player to the player as it opens
+- [ ] Button to the playlist
+
+*Done when* seeking is smooth, and the position is correct after leaving and reopening the app.
+
+### 2. Playlist
+
+- [ ] Drag to reorder; swipe to remove, with undo
+- [ ] "Play next" and "Add to playlist" from a long press on a track or album
+- [ ] Number of tracks and time left
+- [ ] Playlist and position restored after the app is closed or the phone restarts, including from a headphone button
+
+*Done when* closing the app in mid-track and reopening it loses nothing.
+
+### 3. Search
+
+- [ ] One search across albums, bands and tracks, from Home, Albums and Bands
+- [ ] Ignores accents and capitals ("beyonce" finds "Beyoncé")
+- [ ] Results as you type
+
+### 4. Library control
+
+- [ ] Choose which folders to include
+- [ ] A drawn placeholder when a cover is missing
+- [ ] Fast scrolling by letter in long lists
+- [ ] Refresh when files change while the app is open
+
+*Done when* files with missing tags, compilations and multi-disc albums all display correctly.
+
+### 5. Speed
+
+- [ ] Test with 10,000 tracks on a low-end phone
+- [ ] Baseline Profile
+- [ ] Covers decoded at the size shown
+
+*Targets on a low-end phone:* first screen in under 1 second from cold, scrolling with no visible stutter.
+
+### 6. Release
+
+- [ ] French and Simplified Chinese translations
+- [ ] TalkBack and large text checked on every screen
+- [ ] Final icon, store listing, privacy policy, signing key (kept out of the repo)
+- [ ] Name checked in the INPI and EUIPO trademark databases
+- [ ] Closed test on Google Play
+
+### Later
+
+Saved playlists, synced lyrics, volume levelling (ReplayGain), equaliser, sleep timer, home screen widget, Android Auto, a wider statistics page.
+
+## Technical choices
+
+| Choice | Reason |
+| --- | --- |
+| Kotlin, Jetpack Compose | Android's current standard for interfaces |
+| Material 3, restyled | Accessibility and behaviour for free; our own look |
+| Media3 | Playback, lock screen, Bluetooth and notification in one library |
+| MediaStore, no second index | Android already indexes the files, so nothing can get out of sync. Revisit only if milestone 5 shows it is too slow. |
+| Room | Listening history |
+| Coil | Loads and caches covers |
+| One module, no dependency injection library | The app is small. `CimaiseApp` holds the shared objects. |
+
+## Still to decide
+
+- **Licence:** GPL-3.0, Apache-2.0, or closed source. Until one is added, all rights are reserved.
+- **Package name:** `io.github.sbxdev3d.cimaise` for now. It can't change after the first Google Play release.
+- **Pronunciation and store title:** "Cimaise: Music Player" is suggested, since the word is little known.

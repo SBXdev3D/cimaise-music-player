@@ -2,6 +2,12 @@
 
 A fast, beautiful local music player for Android.
 
+| Home | Albums | Player |
+| --- | --- | --- |
+| ![Home](docs/mockups/home.png) | ![Albums](docs/mockups/albums.png) | ![Player](docs/mockups/player.png) |
+
+*Mock-ups. The player screen is not built yet.*
+
 A *cimaise* is the rail that pictures hang from in a gallery. Here, the album covers are the pictures.
 
 ## What works today
@@ -15,15 +21,9 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 
 No account, no ads. The app does not ask for internet access.
 
-## Next
+## Plan
 
-- [ ] Full-screen player with seek and repeat
-- [ ] Search
-- [ ] Reorder the playlist, "play next", and resume after a restart
-- [ ] Choose which folders to include
-- [ ] Baseline Profile, and a test with 10,000 tracks on a low-end phone
-
-Later: saved playlists, lyrics, volume levelling, equaliser, sleep timer, home screen widget, Android Auto.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: the full-screen player.
 
 ## Build
 
