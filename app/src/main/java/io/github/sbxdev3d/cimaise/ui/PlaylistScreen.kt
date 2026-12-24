@@ -55,11 +55,17 @@ import kotlin.math.sign
 private class PlaylistRow(val index: Int, val key: String, val item: MediaItem)
 
 @Composable
-fun PlaylistScreen(state: PlayerState, player: PlayerConnection, onRemoved: (RemovedTrack) -> Unit) {
+fun PlaylistScreen(
+    state: PlayerState,
+    player: PlayerConnection,
+    onSaved: () -> Unit,
+    onRemoved: (RemovedTrack) -> Unit,
+) {
     Column {
         ScreenHeader(stringResource(R.string.playlist)) {
+            ActionIcon(R.drawable.ic_saved, stringResource(R.string.saved_playlists), onClick = onSaved)
             if (state.queue.isNotEmpty()) {
-                TextAction(R.drawable.ic_close, stringResource(R.string.clear), player::clear, Modifier.padding(end = 12.dp))
+                TextAction(R.drawable.ic_close, stringResource(R.string.clear), player::clear, Modifier.padding(start = 8.dp, end = 12.dp))
             }
         }
         if (state.queue.isEmpty()) {
@@ -79,7 +85,7 @@ fun PlaylistScreen(state: PlayerState, player: PlayerConnection, onRemoved: (Rem
             itemsIndexed(reorder.shown(rows), key = { _, row -> row.key }) { _, row ->
                 val held = reorder.held == row.key
                 SwipeToRemove(
-                    queue = state.queue,
+                    rows = state.queue,
                     enabled = reorder.held == null,
                     onRemove = { remove(row.index) },
                     modifier = if (held) {
@@ -91,25 +97,14 @@ fun PlaylistScreen(state: PlayerState, player: PlayerConnection, onRemoved: (Rem
                     LineRow(
                         onClick = { player.jumpTo(row.index) },
                         // Swiping and dragging are out of reach for screen readers.
-                        actions = rowActions(row, state.queue.lastIndex, player::move) { remove(row.index) },
+                        actions = rowActions(row.index, state.queue.lastIndex, player::move) { remove(row.index) },
                     ) {
                         Cover(row.item.albumId, Modifier.size(44.dp))
                         Column(Modifier.weight(1f)) {
                             TrackTitle(row.item.title, row.index == state.index)
                             SmallLine(row.item.artist)
                         }
-                        Box(
-                            contentAlignment = Alignment.CenterEnd,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .reorderHandle(reorder, row.key, player::move),
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.ic_drag),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        DragHandle(Modifier.reorderHandle(reorder, row.key, player::move))
                     }
                 }
             }
@@ -118,8 +113,19 @@ fun PlaylistScreen(state: PlayerState, player: PlayerConnection, onRemoved: (Rem
 }
 
 @Composable
-private fun rowActions(
-    row: PlaylistRow,
+internal fun DragHandle(modifier: Modifier) {
+    Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.size(48.dp).then(modifier)) {
+        Icon(
+            painterResource(R.drawable.ic_drag),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+internal fun rowActions(
+    index: Int,
     last: Int,
     onMove: (from: Int, to: Int) -> Unit,
     onRemove: () -> Unit,
@@ -130,8 +136,8 @@ private fun rowActions(
     }
     return listOfNotNull(
         action(stringResource(R.string.remove), onRemove),
-        if (row.index > 0) action(stringResource(R.string.move_up)) { onMove(row.index, row.index - 1) } else null,
-        if (row.index < last) action(stringResource(R.string.move_down)) { onMove(row.index, row.index + 1) } else null,
+        if (index > 0) action(stringResource(R.string.move_up)) { onMove(index, index - 1) } else null,
+        if (index < last) action(stringResource(R.string.move_down)) { onMove(index, index + 1) } else null,
     )
 }
 
@@ -150,10 +156,11 @@ private fun TimeLeft(state: PlayerState, player: PlayerConnection) {
 /**
  * Takes a row away to either side. Material's own box goes by the speed of the finger as it lifts, and
  * often puts back a row that was swiped slowly. Here, far enough always counts.
+ * [rows] is the whole list.
  */
 @Composable
-private fun SwipeToRemove(
-    queue: List<MediaItem>,
+internal fun SwipeToRemove(
+    rows: List<Any>,
     enabled: Boolean,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
@@ -167,7 +174,7 @@ private fun SwipeToRemove(
     val flick = with(LocalDensity.current) { 400.dp.toPx() }
 
     // When a copy of the track is left in the playlist, it takes over this row.
-    LaunchedEffect(queue) {
+    LaunchedEffect(rows) {
         if (removed) {
             removed = false
             offset = 0f

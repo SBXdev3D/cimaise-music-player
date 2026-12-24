@@ -28,7 +28,11 @@ import kotlinx.coroutines.delay
 private const val NOTICE_MS = 5_000L
 
 /** What a long press on a track or an album offers. */
-class PlaylistActions(val playNext: (List<Track>) -> Unit, val add: (List<Track>) -> Unit)
+class PlaylistActions(
+    val playNext: (List<Track>) -> Unit,
+    val add: (List<Track>) -> Unit,
+    val save: (List<Track>) -> Unit,
+)
 
 /** Opens under the item it is placed in. */
 @Composable
@@ -36,6 +40,24 @@ fun PlaylistMenu(
     expanded: Boolean,
     tracks: List<Track>,
     actions: PlaylistActions,
+    onDismiss: () -> Unit,
+    offset: DpOffset = DpOffset.Zero,
+) = PlainMenu(
+    expanded,
+    listOf(
+        stringResource(R.string.play_next) to { actions.playNext(tracks) },
+        stringResource(R.string.add_to_playlist) to { actions.add(tracks) },
+        stringResource(R.string.add_to_saved) to { actions.save(tracks) },
+    ),
+    onDismiss,
+    offset,
+)
+
+/** A list of actions in a thin frame, without the shadow that Android gives to menus. */
+@Composable
+fun PlainMenu(
+    expanded: Boolean,
+    actions: List<Pair<String, () -> Unit>>,
     onDismiss: () -> Unit,
     offset: DpOffset = DpOffset.Zero,
 ) {
@@ -49,12 +71,12 @@ fun PlaylistMenu(
         shadowElevation = 0.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        listOf(R.string.play_next to actions.playNext, R.string.add_to_playlist to actions.add).forEach { (label, run) ->
+        actions.forEach { (label, run) ->
             DropdownMenuItem(
-                text = { Text(stringResource(label), style = MaterialTheme.typography.bodyLarge) },
+                text = { Text(label, style = MaterialTheme.typography.bodyLarge) },
                 onClick = {
                     onDismiss()
-                    run(tracks)
+                    run()
                 },
             )
         }

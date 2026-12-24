@@ -7,43 +7,26 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.IOException
-import java.io.InputStream
 
-/** What a played track was called. Android numbers the tracks differently on every phone. */
-data class PlayedTrack(
-    val id: Long,
-    val title: String,
-    val artist: String,
-    val album: String,
-    val durationMs: Long,
-) {
-    constructor(track: Track) : this(track.id, track.title, track.artist, track.album, track.durationMs)
+/** A named playlist, away from the database. */
+data class PlaylistCopy(val name: String, val tracks: List<PlayedTrack>)
 
-    fun hasNamesOf(track: Track) = title == track.title && artist == track.artist && album == track.album
-}
-
-/** The listening history and the settings, as text that can be kept anywhere. */
+/** The listening history, the named playlists and the settings, as text that can be kept anywhere. */
 data class Backup(
     val settings: SettingsCopy,
     val plays: List<Play>,
     /** The tracks of [plays] that were still on the phone. */
     val tracks: List<PlayedTrack>,
+    val playlists: List<PlaylistCopy> = emptyList(),
 ) {
     /**
      * The plays with the numbers that this phone gives to the same tracks. The time spent on tracks that
      * are not here still counts, but never for another track that happens to have the same number.
      */
     fun playsFor(library: Collection<Track>): List<Play> {
-        val byId = library.associateBy { it.id }
-        val byName = library.groupBy { Triple(it.title, it.artist, it.album) }
-        val named = tracks.associateBy { it.id }
-        val samePhone = tracks.any { played -> byId[played.id]?.let(played::hasNamesOf) == true }
-        val here = named.mapValues { (id, played) ->
-            byId[id]?.takeIf(played::hasNamesOf)
-                ?: byName[Triple(played.title, played.artist, played.album)]
-                    ?.minBy { kotlin.math.abs(it.durationMs - played.durationMs) }
-        }
+        val finder = TrackFinder(library)
+        val samePhone = finder.isSamePhone(tracks)
+        val here = tracks.associate { it.id to finder.find(it) }
         return plays.map { play ->
             val track = here[play.trackId]
             when {
@@ -67,16 +50,11 @@ data class Backup(
         )
         .put(
             "tracks",
-            JSONArray(
-                tracks.map {
-                    JSONObject()
-                        .put("id", it.id)
-                        .put("title", it.title)
-                        .put("artist", it.artist)
-                        .put("album", it.album)
-                        .put("durationMs", it.durationMs)
-                },
-            ),
+            tracks.toJson(),
+        )
+        .put(
+            "playlists",
+            JSONArray(playlists.map { JSONObject().put("name", it.name).put("tracks", it.tracks.toJson()) }),
         )
         .put(
             "plays",
@@ -95,7 +73,9 @@ data class Backup(
 
     companion object {
         private const val APP = "cimaise"
-        private const val VERSION = 1
+        
+        /** 2 added the playlists. */
+        private const val VERSION = 2
         private const val DAY_MS = 86_400_000L
 
         /** Null when the text is something else, is damaged, or comes from a later version that saves more. */
@@ -123,19 +103,35 @@ data class Backup(
                             listenedMs = it.getLong("listenedMs"),
                         )
                     }.filter { it.startedAt > 0 && it.listenedMs in 1..DAY_MS },
-                    tracks = root.getJSONArray("tracks").objects().map {
-                        PlayedTrack(
-                            id = it.getLong("id"),
-                            title = it.getString("title"),
-                            artist = it.getString("artist"),
-                            album = it.getString("album"),
-                            durationMs = it.getLong("durationMs"),
-                        )
+                    tracks = root.getJSONArray("tracks").tracks(),
+                    playlists = root.optJSONArray("playlists")?.objects().orEmpty().map {
+                        PlaylistCopy(it.getString("name"), it.getJSONArray("tracks").tracks())
                     },
                 )
             }
         } catch (_: JSONException) {
             null
+        }
+
+        private fun List<PlayedTrack>.toJson() = JSONArray(
+            map {
+                JSONObject()
+                    .put("id", it.id)
+                    .put("title", it.title)
+                    .put("artist", it.artist)
+                    .put("album", it.album)
+                    .put("durationMs", it.durationMs)
+            },
+        )
+
+        private fun JSONArray.tracks(): List<PlayedTrack> = objects().map {
+            PlayedTrack(
+                id = it.getLong("id"),
+                title = it.getString("title"),
+                artist = it.getString("artist"),
+                album = it.getString("album"),
+                durationMs = it.getLong("durationMs"),
+            )
         }
 
         private fun JSONArray.objects(): List<JSONObject> = List(length(), ::getJSONObject)
@@ -161,11 +157,20 @@ fun changesToRestore(restored: List<Play>, present: List<Play>): List<Play> {
     }
 }
 
+/** Those not in [present] under the same name with the same tracks. One that was changed since comes back beside it. */
+fun playlistsToRestore(restored: List<PlaylistCopy>, present: List<PlaylistCopy>): List<PlaylistCopy> {
+    val known = present.mapTo(HashSet()) { it.contents }
+    return restored.filter { known.add(it.contents) }
+}
+
+private val PlaylistCopy.contents get() = name to tracks.map { it.names }
+
 /** Writes backups to files chosen by the user, and reads them back. */
 class BackupFiles(
     private val context: Context,
     private val settings: Settings,
     private val plays: PlayDao,
+    private val playlists: PlaylistDao,
     private val library: MusicLibrary,
 ) {
     /** False when the file could not be written. */
@@ -173,43 +178,20 @@ class BackupFiles(
         val history = plays.all()
         val played = history.mapTo(HashSet()) { it.trackId }
         val tracks = library.tracksById().values.filter { it.id in played }.map(::PlayedTrack)
-        val bytes = Backup(settings.copy(), history, tracks).encode().encodeToByteArray()
-        // "wt" also shortens a longer file that is being replaced.
-        val written = opening { context.contentResolver.openOutputStream(file, "wt")?.use { it.write(bytes) } }
-        written != null
+        context.writeFile(file, Backup(settings.copy(), history, tracks, copies()).encode())
     }
 
-    /** Adds to the history without removing anything from it. False when the file is not a backup. */
+    /** Adds to the history and the playlists without removing anything from them. False when the file is not a backup. */
     suspend fun restore(file: Uri): Boolean = withContext(Dispatchers.IO) {
-        val text = opening { context.contentResolver.openInputStream(file)?.use { it.readUpTo(MAX_BYTES) } }
+        val text = context.readFile(file, MAX_BYTES)?.decodeToString()
         val backup = text?.let(Backup::decode) ?: return@withContext false
         plays.save(changesToRestore(backup.playsFor(library.tracksById().values), plays.all()))
+        playlistsToRestore(backup.playlists, copies()).forEach { playlists.create(it.name, it.tracks) }
         settings.restore(backup.settings)
         true
     }
 
-    /** The file can be on a memory card or in another app, and disappear at any time. */
-    private inline fun <T> opening(block: () -> T?): T? = try {
-        block()
-    } catch (_: IOException) {
-        null
-    } catch (_: SecurityException) {
-        null
-    } catch (_: IllegalStateException) {
-        null
-    }
-
-    /** Null when there is more: a film picked by mistake must not fill the memory. */
-    private fun InputStream.readUpTo(limit: Int): String? {
-        val bytes = java.io.ByteArrayOutputStream()
-        val buffer = ByteArray(64 * 1024)
-        while (true) {
-            val count = read(buffer)
-            if (count < 0) return bytes.toString("UTF-8")
-            if (bytes.size() + count > limit) return null
-            bytes.write(buffer, 0, count)
-        }
-    }
+    private suspend fun copies() = playlists.all().map { list -> PlaylistCopy(list.playlist.name, list.tracks.map { it.track }) }
 
     private companion object {
         /** About 300,000 listens. */

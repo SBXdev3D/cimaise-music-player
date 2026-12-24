@@ -1,6 +1,7 @@
 package io.github.sbxdev3d.cimaise.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -50,9 +51,14 @@ interface PlayDao {
     fun since(since: Long): Flow<List<PlayTime>>
 }
 
-@Database(entities = [Play::class], version = 1)
+@Database(
+    entities = [Play::class, NamedPlaylist::class, PlaylistTrack::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class CimaiseDatabase : RoomDatabase() {
     abstract fun plays(): PlayDao
+    abstract fun playlists(): PlaylistDao
 
     companion object {
         fun create(context: Context): CimaiseDatabase =

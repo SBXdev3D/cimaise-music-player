@@ -7,6 +7,7 @@ import android.provider.MediaStore
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.Track
 
 private const val ALBUM_ID = "album_id"
@@ -47,3 +48,6 @@ val MediaItem.band: String get() = mediaMetadata.extras?.getString(BAND).orEmpty
 val MediaItem.trackDurationMs: Long get() = mediaMetadata.extras?.getLong(DURATION) ?: 0
 val MediaItem.title: String get() = mediaMetadata.title?.toString().orEmpty()
 val MediaItem.artist: String get() = mediaMetadata.artist?.toString().orEmpty()
+
+fun MediaItem.toPlayedTrack() =
+    PlayedTrack(mediaId.toLongOrNull() ?: 0, title, artist, mediaMetadata.albumTitle?.toString().orEmpty(), trackDurationMs)

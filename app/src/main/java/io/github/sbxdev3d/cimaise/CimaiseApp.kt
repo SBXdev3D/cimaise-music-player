@@ -4,6 +4,7 @@ import android.app.Application
 import io.github.sbxdev3d.cimaise.data.BackupFiles
 import io.github.sbxdev3d.cimaise.data.CimaiseDatabase
 import io.github.sbxdev3d.cimaise.data.MusicLibrary
+import io.github.sbxdev3d.cimaise.data.PlaylistFiles
 import io.github.sbxdev3d.cimaise.data.PlaylistStore
 import io.github.sbxdev3d.cimaise.data.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,9 @@ class CimaiseApp : Application() {
     val settings by lazy { Settings(this) }
     val playlistStore by lazy { PlaylistStore(this, scope) }
     val library by lazy { MusicLibrary(this) }
-    val plays by lazy { CimaiseDatabase.create(this).plays() }
-    val backups by lazy { BackupFiles(this, settings, plays, library) }
+    private val database by lazy { CimaiseDatabase.create(this) }
+    val plays by lazy { database.plays() }
+    val playlists by lazy { database.playlists() }
+    val playlistFiles by lazy { PlaylistFiles(this, playlists, library) }
+    val backups by lazy { BackupFiles(this, settings, plays, playlists, library) }
 }
