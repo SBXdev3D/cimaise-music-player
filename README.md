@@ -25,7 +25,7 @@ No account, no ads. The app does not ask for internet access.
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: speed.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: languages and the release.
 
 ## Build
 
@@ -39,6 +39,17 @@ You need a recent Android Studio, or JDK 17+ and the Android SDK.
 GitHub Actions runs the tests, lint and build on every push to `main`. Each run keeps a debug APK for 14 days, under **Actions > Build > Artifacts**.
 
 Runs on Android 8.0 (API 26) and later.
+
+### Speed
+
+`app/src/release/generated` holds a [Baseline Profile](https://developer.android.com/topic/performance/baselineprofiles/overview): the code that Android compiles when the app is installed, so that it starts and scrolls well from the first day. Record it again after a large change, with an Android 13 or later emulator or phone that has music on it:
+
+```sh
+./gradlew :app:generateReleaseBaselineProfile              # records the profile
+./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest  # measures starting and scrolling
+```
+
+An emulator only tells whether a change helps or not. For real numbers, use a phone.
 
 ## Releases
 

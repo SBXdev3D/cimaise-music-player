@@ -84,9 +84,10 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 5. Speed
 
+- [x] Test with 10,000 tracks on an emulator
 - [ ] Test with 10,000 tracks on a low-end phone
-- [ ] Baseline Profile
-- [ ] Covers decoded at the size shown
+- [x] Baseline Profile
+- [x] Covers decoded at the size shown
 
 *Targets on a low-end phone:* first screen in under 1 second from cold, scrolling with no visible stutter.
 
