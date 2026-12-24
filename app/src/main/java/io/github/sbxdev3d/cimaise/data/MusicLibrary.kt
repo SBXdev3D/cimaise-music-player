@@ -14,6 +14,27 @@ class MusicLibrary(private val context: Context) {
         buildLibrary(queryTracks(minDurationMs))
     }
 
+    /** Every track by id, whatever its length. Empty without access to the phone's music. */
+    suspend fun tracksById(): Map<Long, Track> = withContext(Dispatchers.IO) {
+        try {
+            queryTracks(minDurationMs = 0).associateBy { it.id }
+        } catch (_: SecurityException) {
+            emptyMap()
+        }
+    }
+
+    fun trackIds(): Set<Long> = try {
+        context.contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Audio.Media._ID),
+            "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+            null,
+            null,
+        )?.use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getLong(0)) } }.orEmpty()
+    } catch (_: SecurityException) {
+        emptySet()
+    }
+
     private fun queryTracks(minDurationMs: Long): List<Track> {
         val hasAlbumArtist = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         val columns = buildList {

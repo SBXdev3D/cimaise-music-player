@@ -21,9 +21,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,6 +44,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.Track
+import io.github.sbxdev3d.cimaise.playback.title
 import kotlinx.coroutines.launch
 
 private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -64,6 +70,25 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     val sheet = rememberPlayerSheetState()
     val playerShown = library != null && playerState.current != null && sheet.isOpen
 
+    val resources = LocalResources.current
+    var notice by remember { mutableStateOf<Notice?>(null) }
+    val actions = remember(viewModel, resources) {
+        fun announce(@StringRes text: Int, tracks: List<Track>) {
+            val name = tracks.singleOrNull()?.title ?: tracks.first().album
+            notice = Notice(resources.getString(text, name))
+        }
+        PlaylistActions(
+            playNext = {
+                viewModel.player.playNext(it)
+                announce(R.string.plays_next, it)
+            },
+            add = {
+                viewModel.player.add(it)
+                announce(R.string.added_to_playlist, it)
+            },
+        )
+    }
+
     // Behind the open player, the other screens must not be read out.
     Column(Modifier.fillMaxSize().then(if (playerShown) Modifier.clearAndSetSemantics { } else Modifier)) {
         Box(
@@ -85,15 +110,21 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             Message(stringResource(R.string.library_empty))
                         }
                     } else {
-                        HomeScreen(home, openAlbum, openBand, onSettings = { nav.navigate("settings") })
+                        HomeScreen(home, openAlbum, openBand, onSettings = { nav.navigate("settings") }, actions)
                     }
                 }
                 composable(Tab.Albums.route) {
                     val sort by viewModel.albumSort.collectAsStateWithLifecycle()
-                    AlbumsScreen(music.albums, sort, { viewModel.albumSort.value = it }, openAlbum)
+                    AlbumsScreen(music.albums, sort, { viewModel.albumSort.value = it }, openAlbum, actions)
                 }
                 composable(Tab.Bands.route) { BandsScreen(music.bands, openBand) }
-                composable(Tab.Playlist.route) { PlaylistScreen(playerState, viewModel.player) }
+                composable(Tab.Playlist.route) {
+                    PlaylistScreen(playerState, viewModel.player) { removed ->
+                        notice = Notice(resources.getString(R.string.removed, removed.item.title)) {
+                            viewModel.player.undo(removed)
+                        }
+                    }
+                }
                 composable("album/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     music.album(entry.arguments?.getLong("id") ?: 0)?.let { album ->
                         AlbumScreen(
@@ -101,12 +132,15 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             playingId = playerState.current?.mediaId?.toLongOrNull(),
                             onPlay = viewModel.player::play,
                             onShuffle = viewModel.player::shuffle,
+                            actions = actions,
                             onBack = back,
                         )
                     }
                 }
                 composable("band/{name}") { entry ->
-                    music.band(entry.arguments?.getString("name").orEmpty())?.let { BandScreen(it, openAlbum, back) }
+                    music.band(entry.arguments?.getString("name").orEmpty())?.let {
+                        BandScreen(it, openAlbum, actions, back)
+                    }
                 }
                 composable("settings") {
                     val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
@@ -123,6 +157,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 }
             }
         }
+        NoticeBar(notice, onDone = { notice = null })
         MiniPlayer(playerState, viewModel.player, sheet, onClick = { scope.launch { sheet.settle(open = true) } })
         TabBar(route, onTab = nav::openTab)
     }

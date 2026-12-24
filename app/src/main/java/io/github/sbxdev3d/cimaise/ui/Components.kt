@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +25,10 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +38,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -131,8 +137,15 @@ fun SectionTitle(@StringRes title: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AlbumTile(album: Album, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.clickable(onClick = onClick)) {
+fun AlbumTile(album: Album, onClick: () -> Unit, actions: PlaylistActions, modifier: Modifier = Modifier) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Column(
+        modifier.combinedClickable(
+            onClick = onClick,
+            onLongClick = { menuOpen = true },
+            onLongClickLabel = stringResource(R.string.more_actions),
+        ),
+    ) {
         Cover(
             album.id,
             Modifier
@@ -142,19 +155,39 @@ fun AlbumTile(album: Album, onClick: () -> Unit, modifier: Modifier = Modifier) 
         Spacer(Modifier.height(10.dp))
         OneLine(album.title)
         SmallLine(album.band)
+        PlaylistMenu(menuOpen, album.tracks, actions, onDismiss = { menuOpen = false })
     }
 }
 
 /** A row closed by a fine line, used by every list in the app. */
 @Composable
-fun LineRow(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable RowScope.() -> Unit) {
+fun LineRow(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    actions: List<CustomAccessibilityAction> = emptyList(),
+    content: @Composable RowScope.() -> Unit,
+) {
+    val longClickLabel = stringResource(R.string.more_actions)
     Column(modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .then(
+                    if (onClick != null) {
+                        Modifier
+                            .semantics { if (actions.isNotEmpty()) customActions = actions }
+                            .combinedClickable(
+                                onClick = onClick,
+                                onLongClick = onLongClick,
+                                onLongClickLabel = longClickLabel.takeIf { onLongClick != null },
+                            )
+                    } else {
+                        Modifier
+                    },
+                )
                 .padding(horizontal = ScreenMargin)
                 .heightIn(min = 60.dp),
             content = content,

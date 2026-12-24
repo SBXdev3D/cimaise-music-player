@@ -32,6 +32,9 @@ data class PlayerState(
     val current: MediaItem? get() = queue.getOrNull(index)
 }
 
+/** A track taken out of the playlist: its place in what was heard, and in the unshuffled list. */
+data class RemovedTrack(val item: MediaItem, val index: Int, val place: Int)
+
 /** The screens' link to [PlaybackService]. */
 class PlayerConnection(context: Context) : Player.Listener {
 
@@ -73,10 +76,7 @@ class PlayerConnection(context: Context) : Player.Listener {
     private fun publish(player: Player, queueChanged: Boolean) = _state.update { old ->
         val shuffle = player.shuffleModeEnabled
         val order = if (queueChanged) {
-            val timeline = player.currentTimeline
-            playOrder(timeline.getFirstWindowIndex(shuffle), timeline.windowCount) {
-                timeline.getNextWindowIndex(it, Player.REPEAT_MODE_OFF, shuffle)
-            }
+            player.currentTimeline.playOrder(shuffle)
         } else {
             old.order
         }
@@ -167,9 +167,38 @@ class PlayerConnection(context: Context) : Player.Listener {
         }
     }
 
-    fun remove(index: Int) {
-        val position = state.value.order.getOrNull(index) ?: return
-        controller?.removeMediaItem(position)
+    /** Returns what [undo] needs to put the track back. */
+    fun remove(index: Int): RemovedTrack? {
+        val old = state.value
+        val place = old.order.getOrNull(index) ?: return null
+        controller?.removeMediaItem(place)
+        return RemovedTrack(old.queue[index], index, place)
+    }
+
+    fun undo(removed: RemovedTrack) =
+        insert(listOf(removed.item), removed.index, removed.place, playIfEnded = false)
+
+    fun move(from: Int, to: Int) {
+        controller?.sendCustomCommand(PlaylistCommands.Move, PlaylistCommands.move(from, to))
+    }
+
+    /** Adds [tracks] after the current one, or plays them if the playlist is empty. */
+    fun playNext(tracks: List<Track>) {
+        if (state.value.queue.isEmpty()) play(tracks) else insert(tracks.map(Track::toMediaItem), state.value.index + 1)
+    }
+
+    /** Adds [tracks] at the end. An empty playlist waits for Play. */
+    fun add(tracks: List<Track>) {
+        val empty = state.value.queue.isEmpty()
+        if (empty) controller?.pause()
+        insert(tracks.map(Track::toMediaItem), state.value.queue.size, playIfEnded = !empty)
+    }
+
+    private fun insert(items: List<MediaItem>, position: Int, place: Int? = null, playIfEnded: Boolean = true) {
+        controller?.sendCustomCommand(
+            PlaylistCommands.Insert,
+            PlaylistCommands.insert(items, position, place, playIfEnded),
+        )
     }
 
     fun clear() {

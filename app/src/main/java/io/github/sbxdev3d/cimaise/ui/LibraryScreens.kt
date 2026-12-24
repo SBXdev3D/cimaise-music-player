@@ -1,6 +1,7 @@
 package io.github.sbxdev3d.cimaise.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,12 +21,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
@@ -37,7 +42,13 @@ import io.github.sbxdev3d.cimaise.data.formatListening
 import io.github.sbxdev3d.cimaise.data.sortedBy
 
 @Composable
-fun AlbumsScreen(albums: List<Album>, sort: AlbumSort, onSort: (AlbumSort) -> Unit, onAlbum: (Long) -> Unit) {
+fun AlbumsScreen(
+    albums: List<Album>,
+    sort: AlbumSort,
+    onSort: (AlbumSort) -> Unit,
+    onAlbum: (Long) -> Unit,
+    actions: PlaylistActions,
+) {
     val sorted = remember(albums, sort) { albums.sortedBy(sort) }
     Column {
         ScreenHeader(stringResource(R.string.albums))
@@ -65,19 +76,19 @@ fun AlbumsScreen(albums: List<Album>, sort: AlbumSort, onSort: (AlbumSort) -> Un
             color = MaterialTheme.colorScheme.outlineVariant,
         )
         // A new order starts from the top instead of following the album that was on screen.
-        key(sort) { AlbumGrid(sorted, onAlbum) }
+        key(sort) { AlbumGrid(sorted, onAlbum, actions) }
     }
 }
 
 @Composable
-private fun AlbumGrid(albums: List<Album>, onAlbum: (Long) -> Unit) {
+private fun AlbumGrid(albums: List<Album>, onAlbum: (Long) -> Unit, actions: PlaylistActions) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
         contentPadding = PaddingValues(start = ScreenMargin, end = ScreenMargin, top = 20.dp, bottom = 28.dp),
     ) {
-        items(albums, key = { it.id }) { album -> AlbumTile(album, { onAlbum(album.id) }) }
+        items(albums, key = { it.id }) { album -> AlbumTile(album, { onAlbum(album.id) }, actions) }
     }
 }
 
@@ -96,10 +107,10 @@ fun BandsScreen(bands: List<Band>, onBand: (String) -> Unit) {
 }
 
 @Composable
-fun BandScreen(band: Band, onAlbum: (Long) -> Unit, onBack: () -> Unit) {
+fun BandScreen(band: Band, onAlbum: (Long) -> Unit, actions: PlaylistActions, onBack: () -> Unit) {
     Column {
         ScreenHeader(band.name, onBack)
-        AlbumGrid(band.albums, onAlbum)
+        AlbumGrid(band.albums, onAlbum, actions)
     }
 }
 
@@ -109,6 +120,7 @@ fun AlbumScreen(
     playingId: Long?,
     onPlay: (List<Track>, Int) -> Unit,
     onShuffle: (List<Track>) -> Unit,
+    actions: PlaylistActions,
     onBack: () -> Unit,
 ) {
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
@@ -147,7 +159,8 @@ fun AlbumScreen(
             }
         }
         itemsIndexed(album.tracks, key = { _, track -> track.id }) { index, track ->
-            LineRow(onClick = { onPlay(album.tracks, index) }) {
+            var menuOpen by remember { mutableStateOf(false) }
+            LineRow(onClick = { onPlay(album.tracks, index) }, onLongClick = { menuOpen = true }) {
                 SmallLine(
                     (track.number % 1000).takeIf { it > 0 }?.toString().orEmpty(),
                     Modifier.widthIn(min = 20.dp),
@@ -164,6 +177,15 @@ fun AlbumScreen(
                     if (track.artist != album.band) SmallLine(track.artist)
                 }
                 SmallLine(formatDuration(track.durationMs))
+            }
+            Box {
+                PlaylistMenu(
+                    menuOpen,
+                    listOf(track),
+                    actions,
+                    onDismiss = { menuOpen = false },
+                    offset = DpOffset(ScreenMargin, 0.dp),
+                )
             }
         }
     }

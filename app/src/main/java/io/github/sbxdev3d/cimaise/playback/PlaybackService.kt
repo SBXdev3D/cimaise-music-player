@@ -2,30 +2,40 @@ package io.github.sbxdev3d.cimaise.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import io.github.sbxdev3d.cimaise.CimaiseApp
 import io.github.sbxdev3d.cimaise.MainActivity
 import io.github.sbxdev3d.cimaise.R
-import kotlin.random.Random
+import io.github.sbxdev3d.cimaise.data.SavedPlaylist
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /** Plays music in the background and connects it to the notification, lock screen and headphones. */
 class PlaybackService : MediaSessionService() {
 
     private var session: MediaSession? = null
     private var recorder: PlayRecorder? = null
+    private lateinit var playlist: Playlist
+    private lateinit var restoring: Job
+    private val scope = MainScope()
 
     @androidx.annotation.OptIn(UnstableApi::class)
     override fun onCreate() {
@@ -46,14 +56,21 @@ class PlaybackService : MediaSessionService() {
             .build()
 
         recorder = PlayRecorder(player, app.plays, app.scope).also(player::addListener)
-        player.addListener(ShuffleFromCurrent(player))
+        playlist = Playlist(player, app.playlistStore, scope).also(player::addListener)
+        restoring = scope.launch {
+            val found = loadLast(app)
+            // Something may have been played in the meantime.
+            if (found != null && player.mediaItemCount == 0) playlist.restore(found.first, found.second)
+            playlist.saving = true
+            if (player.mediaItemCount > 0) playlist.save()
+        }
 
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) },
         )
 
         session = MediaSession.Builder(this, player)
-            .setCallback(SessionCallback)
+            .setCallback(SessionCallback())
             .setSessionActivity(
                 PendingIntent.getActivity(
                     this,
@@ -68,6 +85,8 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        playlist.save()
+        scope.cancel()
         recorder?.flush()
         recorder = null
         session?.run {
@@ -78,17 +97,46 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
-    /** Left alone, the player could place the current track last and stop without playing the others. */
-    @androidx.annotation.OptIn(UnstableApi::class)
-    private class ShuffleFromCurrent(private val player: ExoPlayer) : Player.Listener {
-        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-            if (!shuffleModeEnabled || player.mediaItemCount == 0) return
-            val order = shuffledFrom(player.currentMediaItemIndex, player.mediaItemCount)
-            player.setShuffleOrder(DefaultShuffleOrder(order, Random.nextLong()))
-        }
+    /** The last playlist, without the tracks that have left the phone. Null when nothing is left of it. */
+    private suspend fun loadLast(app: CimaiseApp): Pair<SavedPlaylist, List<MediaItem>>? {
+        val saved = app.playlistStore.load() ?: return null
+        val tracks = app.library.tracksById()
+        val kept = saved.keeping(tracks::containsKey)
+        if (kept.trackIds.isEmpty()) return null
+        return kept to kept.trackIds.mapNotNull { tracks.getValue(it).toMediaItem().withAddress() }
     }
 
-    private object SessionCallback : MediaSession.Callback {
+    @androidx.annotation.OptIn(UnstableApi::class)
+    private inner class SessionCallback : MediaSession.Callback {
+        /** Other apps get the usual controls. Editing the playlist by position is for Cimaise's own screens. */
+        override fun onConnect(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ): MediaSession.ConnectionResult {
+            val result = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+            if (controller.packageName == packageName) {
+                result.setAvailableSessionCommands(
+                    MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+                        .add(PlaylistCommands.Move)
+                        .add(PlaylistCommands.Insert)
+                        .build(),
+                )
+            }
+            return result.build()
+        }
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            val done = PlaylistCommands.run(customCommand, args, playlist)
+            return Futures.immediateFuture(
+                SessionResult(if (done) SessionResult.RESULT_SUCCESS else SessionError.ERROR_NOT_SUPPORTED),
+            )
+        }
+
         /**
          * Items arrive without their file address. It is rebuilt here from the track id, so another
          * app connected to this session can only ask for music from the phone's library.
@@ -97,10 +145,31 @@ class PlaybackService : MediaSessionService() {
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>,
-        ): ListenableFuture<List<MediaItem>> = Futures.immediateFuture(
-            mediaItems.mapNotNull { item ->
-                item.mediaId.toLongOrNull()?.let { item.buildUpon().setUri(trackUri(it)).build() }
-            },
-        )
+        ): ListenableFuture<List<MediaItem>> = Futures.immediateFuture(mediaItems.mapNotNull { it.withAddress() })
+
+        /** Called when Play is pressed, on headphones for example, before the last playlist is back. */
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            isForPlayback: Boolean,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val answer = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            scope.launch {
+                // Brings back shuffle and repeat, which the answer below does not hold.
+                restoring.join()
+                // Read again: the playlist may have been changed or cleared since the service started.
+                val (saved, items) = loadLast(application as CimaiseApp) ?: run {
+                    answer.setException(IllegalStateException("No playlist to resume"))
+                    return@launch
+                }
+                if (isForPlayback) playlist.insistOnPlaying()
+                answer.set(
+                    MediaSession.MediaItemsWithStartPosition(items, saved.current.index, saved.current.positionMs),
+                )
+                // The session has just set the items again, which draws a new random order.
+                if (isForPlayback) playlist.restoreOrder(saved)
+            }
+            return answer
+        }
     }
 }

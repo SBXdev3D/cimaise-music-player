@@ -60,10 +60,10 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 2. Playlist
 
-- [ ] Drag to reorder; swipe to remove, with undo
-- [ ] "Play next" and "Add to playlist" from a long press on a track or album
-- [ ] Number of tracks and time left
-- [ ] Playlist and position restored after the app is closed or the phone restarts, including from a headphone button
+- [x] Drag to reorder; swipe to remove, with undo
+- [x] "Play next" and "Add to playlist" from a long press on a track or album
+- [x] Number of tracks and time left
+- [x] Playlist and position restored after the app is closed or the phone restarts, including from a headphone button
 
 *Done when* closing the app in mid-track and reopening it loses nothing.
 

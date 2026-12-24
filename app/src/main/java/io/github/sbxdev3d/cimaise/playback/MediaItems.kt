@@ -39,6 +39,9 @@ fun Track.toMediaItem(): MediaItem = MediaItem.Builder()
     )
     .build()
 
+/** Media3 leaves the address out of what the screens send, and [PlaybackService] puts it back. */
+fun MediaItem.withAddress(): MediaItem? = mediaId.toLongOrNull()?.let { buildUpon().setUri(trackUri(it)).build() }
+
 val MediaItem.albumId: Long get() = mediaMetadata.extras?.getLong(ALBUM_ID) ?: 0
 val MediaItem.band: String get() = mediaMetadata.extras?.getString(BAND).orEmpty()
 val MediaItem.trackDurationMs: Long get() = mediaMetadata.extras?.getLong(DURATION) ?: 0
