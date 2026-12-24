@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Cimaise</string>
+    <string name="app_name" translatable="false">Cimaise</string>
 
     <string name="home">Home</string>
     <string name="albums">Albums</string>
@@ -79,6 +79,10 @@
     <string name="various_artists">Various artists</string>
     <string name="unknown_band">Unknown band</string>
     <string name="unknown_album">Unknown album</string>
+
+    <string name="hours_and_minutes">%1$d h %2$02d min</string>
+    <string name="minutes">%1$d min</string>
+    <string name="under_a_minute">&lt; 1 min</string>
 
     <plurals name="album_count">
         <item quantity="one">%d album</item>

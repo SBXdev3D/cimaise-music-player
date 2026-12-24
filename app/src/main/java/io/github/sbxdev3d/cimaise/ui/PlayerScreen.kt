@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -156,7 +157,7 @@ fun MiniPlayer(state: PlayerState, player: PlayerConnection, sheet: PlayerSheetS
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClickLabel = stringResource(R.string.open_player), onClick = onClick)
-            .height(68.dp)
+            .heightIn(min = 68.dp)
             .padding(start = ScreenMargin, end = 12.dp),
     ) {
         Cover(

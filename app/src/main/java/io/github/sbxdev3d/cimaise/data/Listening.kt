@@ -27,15 +27,7 @@ fun dailyTotals(plays: List<PlayTime>, start: LocalDate, zone: ZoneId): List<Lon
     return totals.toList()
 }
 
-/** "6 h 42 min", "48 min", "< 1 min" */
-fun formatListening(ms: Long): String {
-    val minutes = ms / 60_000
-    return when {
-        minutes >= 60 -> "%d h %02d min".format(minutes / 60, minutes % 60)
-        minutes == 0L && ms > 0 -> "< 1 min"
-        else -> "$minutes min"
-    }
-}
+fun hoursAndMinutes(ms: Long): Pair<Int, Int> = (ms / 60_000).toInt().let { it / 60 to it % 60 }
 
 /** "3:07", "1:02:07" */
 fun formatDuration(ms: Long): String {

@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
-import io.github.sbxdev3d.cimaise.data.formatListening
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -93,8 +92,8 @@ private fun Week(start: LocalDate, days: List<Long>) {
         val locale = LocalConfiguration.current.locales[0]
         val names = days.indices.map { start.plusDays(it.toLong()).dayOfWeek }
         val chart = stringResource(R.string.week_chart)
-        val spoken = names.zip(days).joinToString(prefix = "$chart: ") { (day, ms) ->
-            "${day.getDisplayName(TextStyle.FULL_STANDALONE, locale)} ${formatListening(ms)}"
+        val spoken = names.zip(days.map { formatListening(it) }).joinToString(prefix = "$chart: ") { (day, time) ->
+            "${day.getDisplayName(TextStyle.FULL_STANDALONE, locale)} $time"
         }
         val longest = days.max().coerceAtLeast(1)
         Row(

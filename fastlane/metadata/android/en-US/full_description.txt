@@ -1,0 +1,21 @@
+Cimaise plays the music files on your phone. A cimaise is the rail that pictures hang from in a gallery: here the album covers are the pictures, and the app stays out of their way.
+
+LISTEN
+- Full-screen player with shuffle, repeat and a precise seek bar
+- Plays in the background, with controls in the notification, on the lock screen, on headphones and over Bluetooth
+- Your playlist and your place in the track are kept when the app closes or the phone restarts
+
+FIND
+- Browse by album or band
+- Search as you type, without minding accents, capitals or punctuation
+- Choose which folders to include, and hide short recordings
+
+ENJOY
+- See your favourite albums and bands, and your listening time for the week
+- Light and dark themes
+
+PRIVATE
+- No account, no ads, no tracking
+- The app has no internet permission: it cannot send anything anywhere
+
+Cimaise plays the files you already have. It does not stream or download music.

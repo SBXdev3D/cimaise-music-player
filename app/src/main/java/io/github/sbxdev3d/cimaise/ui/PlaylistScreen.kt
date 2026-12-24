@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.media3.common.MediaItem
 import io.github.sbxdev3d.cimaise.R
-import io.github.sbxdev3d.cimaise.data.formatListening
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
 import io.github.sbxdev3d.cimaise.playback.PlayerState
 import io.github.sbxdev3d.cimaise.playback.RemovedTrack

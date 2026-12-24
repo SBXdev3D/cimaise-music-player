@@ -43,7 +43,6 @@ import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.formatDuration
-import io.github.sbxdev3d.cimaise.data.formatListening
 import io.github.sbxdev3d.cimaise.data.sortedBy
 
 @Composable
