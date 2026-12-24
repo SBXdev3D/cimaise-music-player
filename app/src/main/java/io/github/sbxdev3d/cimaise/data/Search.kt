@@ -22,9 +22,9 @@ class SearchIndex(library: Library) {
         Entry(it, words, "$words ${credit(it).forSearch()}")
     }
 
-    private val albums = library.albums.sortedBy { it.title.lowercase() }.entries({ it.title }, { it.band })
+    private val albums = library.albums.sortedByName { it.title }.entries({ it.title }, { it.band })
     private val bands = library.bands.entries({ it.name }, { "" })
-    private val tracks = library.albums.flatMap { it.tracks }.sortedBy { it.title.lowercase() }
+    private val tracks = library.albums.flatMap { it.tracks }.sortedByName { it.title }
         .entries({ it.title }, { it.artist })
 
     /**

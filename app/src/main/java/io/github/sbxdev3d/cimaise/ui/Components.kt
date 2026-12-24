@@ -32,8 +32,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -43,11 +47,11 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
@@ -71,15 +75,32 @@ fun Cover(albumId: Long, modifier: Modifier = Modifier, shape: Shape = CoverShap
             .placeholderMemoryCacheKey(uri.toString())
             .build()
     }
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
     AsyncImage(
         model = request,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        onState = { if (it.painter != null || it is AsyncImagePainter.State.Error) onShown() },
+        error = remember(ink) { RecordPainter(ink) },
+        onLoading = { if (it.painter != null) onShown() },
+        onSuccess = { onShown() },
+        onError = { onShown() },
         modifier = modifier
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     )
+}
+
+/** Stands in for a missing cover: a record in thin lines, at any size. */
+private class RecordPainter(private val color: Color) : Painter() {
+    override val intrinsicSize: Size get() = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        val side = size.minDimension
+        val line = Stroke(width = (side / 90).coerceAtLeast(1f))
+        drawCircle(color, radius = side * 0.3f, style = line)
+        drawCircle(color, radius = side * 0.11f, style = line)
+        drawCircle(color, radius = side * 0.02f)
+    }
 }
 
 @Composable
@@ -226,11 +247,12 @@ fun OneLine(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SmallLine(text: String, modifier: Modifier = Modifier) {
+fun SmallLine(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Unspecified) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = textAlign,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,

@@ -7,6 +7,7 @@ import io.github.sbxdev3d.cimaise.CimaiseApp
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
+import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.SearchIndex
 import io.github.sbxdev3d.cimaise.data.dailyTotals
@@ -15,6 +16,7 @@ import io.github.sbxdev3d.cimaise.playback.PlayerConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +50,9 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     /** Null until the first scan has finished. */
     private val _library = MutableStateFlow<Library?>(null)
     val library: StateFlow<Library?> = _library
+
+    private val _folders = MutableStateFlow(emptyList<Folder>())
+    val folders: StateFlow<List<Folder>> = _folders
 
     /** Prepared when the search opens, then kept up to date until it closes. */
     val searchIndex: StateFlow<SearchIndex?> = _library
@@ -86,13 +91,35 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
-    /** Reads the library again. Called each time the app comes to the front. */
+    /** Reads the library again. */
     fun refresh() {
         currentWeek.value = thisWeek()
         scan?.cancel()
         scan = viewModelScope.launch {
-            _library.value = cimaise.library.load(settings.minSeconds.value * 1000L)
+            load()
         }
+    }
+
+    /** Keeps the library up to date for as long as the app is in front. */
+    suspend fun followChanges() {
+        refresh()
+        cimaise.library.changes().collect {
+            // Files often come many at a time.
+            delay(1_000)
+            load()
+        }
+    }
+
+    private suspend fun load() {
+        val (library, folders) =
+            cimaise.library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value)
+        _folders.value = folders
+        _library.value = library
+    }
+
+    fun setFolderIncluded(folder: String, included: Boolean) {
+        settings.setFolderIncluded(folder, included)
+        refresh()
     }
 
     fun setMinSeconds(seconds: Int) {

@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
@@ -77,13 +82,32 @@ fun AlbumsScreen(
             color = MaterialTheme.colorScheme.outlineVariant,
         )
         // A new order starts from the top instead of following the album that was on screen.
-        key(sort) { AlbumGrid(sorted, onAlbum, actions) }
+        key(sort) {
+            val names = remember(sorted) {
+                when (sort) {
+                    AlbumSort.Recent -> emptyList()
+                    AlbumSort.Title -> sorted.map { it.title }
+                    AlbumSort.Band -> sorted.map { it.band }
+                }
+            }
+            val grid = rememberLazyGridState()
+            Box {
+                AlbumGrid(sorted, onAlbum, actions, grid)
+                LetterRail(rememberLetters(names), grid::scrollToItem, Modifier.align(Alignment.CenterEnd))
+            }
+        }
     }
 }
 
 @Composable
-private fun AlbumGrid(albums: List<Album>, onAlbum: (Long) -> Unit, actions: PlaylistActions) {
+private fun AlbumGrid(
+    albums: List<Album>,
+    onAlbum: (Long) -> Unit,
+    actions: PlaylistActions,
+    state: LazyGridState = rememberLazyGridState(),
+) {
     LazyVerticalGrid(
+        state = state,
         columns = GridCells.Adaptive(minSize = 150.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -95,14 +119,21 @@ private fun AlbumGrid(albums: List<Album>, onAlbum: (Long) -> Unit, actions: Pla
 
 @Composable
 fun BandsScreen(bands: List<Band>, onBand: (String) -> Unit, onSearch: () -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
-        item { ScreenHeader(stringResource(R.string.bands)) { SearchAction(onSearch) } }
-        items(bands, key = { it.name }) { band ->
-            LineRow(onClick = { onBand(band.name) }) {
-                Cover(band.albums.first().id, Modifier.size(40.dp), CircleShape)
-                OneLine(band.name, Modifier.weight(1f))
-                SmallLine(pluralStringResource(R.plurals.album_count, band.albums.size, band.albums.size))
+    val list = rememberLazyListState()
+    Column {
+        ScreenHeader(stringResource(R.string.bands)) { SearchAction(onSearch) }
+        Box {
+            LazyColumn(state = list, contentPadding = PaddingValues(bottom = 28.dp)) {
+                items(bands, key = { it.name }) { band ->
+                    LineRow(onClick = { onBand(band.name) }) {
+                        Cover(band.albums.first().id, Modifier.size(40.dp), CircleShape)
+                        OneLine(band.name, Modifier.weight(1f))
+                        SmallLine(pluralStringResource(R.plurals.album_count, band.albums.size, band.albums.size))
+                    }
+                }
             }
+            val letters = rememberLetters(remember(bands) { bands.map { it.name } })
+            LetterRail(letters, list::scrollToItem, Modifier.align(Alignment.CenterEnd))
         }
     }
 }
@@ -160,10 +191,19 @@ fun AlbumScreen(
             }
         }
         itemsIndexed(album.tracks, key = { _, track -> track.id }) { index, track ->
+            if (album.hasSeveralDiscs && track.disc > 0 && track.disc != album.tracks.getOrNull(index - 1)?.disc) {
+                Text(
+                    stringResource(R.string.disc, track.disc),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .padding(start = ScreenMargin, end = ScreenMargin, top = 20.dp, bottom = 4.dp)
+                        .semantics { heading() },
+                )
+            }
             var menuOpen by remember { mutableStateOf(false) }
             LineRow(onClick = { onPlay(album.tracks, index) }, onLongClick = { menuOpen = true }) {
                 SmallLine(
-                    (track.number % 1000).takeIf { it > 0 }?.toString().orEmpty(),
+                    track.numberOnDisc.takeIf { it > 0 }?.toString().orEmpty(),
                     Modifier.widthIn(min = 20.dp),
                 )
                 Column(Modifier.weight(1f)) {

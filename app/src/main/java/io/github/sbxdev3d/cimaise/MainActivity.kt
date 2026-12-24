@@ -39,10 +39,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.coroutineScope
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
 import io.github.sbxdev3d.cimaise.ui.CimaiseNavigation
 import io.github.sbxdev3d.cimaise.ui.CimaiseTheme
 import io.github.sbxdev3d.cimaise.ui.MusicViewModel
+import kotlinx.coroutines.launch
 
 private val audioPermission =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -95,8 +97,8 @@ private fun Content(viewModel: MusicViewModel) {
     // Also covers access given in the phone's settings and music copied while the app was closed.
     LifecycleStartEffect(granted) {
         granted = allowed()
-        if (granted) viewModel.refresh()
-        onStopOrDispose { }
+        val following = if (granted) lifecycle.coroutineScope.launch { viewModel.followChanges() } else null
+        onStopOrDispose { following?.cancel() }
     }
 
     if (granted) {

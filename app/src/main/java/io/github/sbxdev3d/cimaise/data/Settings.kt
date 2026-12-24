@@ -19,6 +19,10 @@ class Settings(context: Context) {
     private val _minSeconds = MutableStateFlow(prefs.getInt(MIN_SECONDS, 30))
     val minSeconds: StateFlow<Int> = _minSeconds
 
+    /** Folders left out of the library, by name. */
+    private val _excludedFolders = MutableStateFlow(prefs.getStringSet(EXCLUDED_FOLDERS, null).orEmpty().toSet())
+    val excludedFolders: StateFlow<Set<String>> = _excludedFolders
+
     fun setTheme(choice: ThemeChoice) {
         prefs.edit { putString(THEME, choice.name) }
         _theme.value = choice
@@ -29,8 +33,15 @@ class Settings(context: Context) {
         _minSeconds.value = seconds
     }
 
+    fun setFolderIncluded(folder: String, included: Boolean) {
+        val excluded = _excludedFolders.value.let { if (included) it - folder else it + folder }
+        prefs.edit { putStringSet(EXCLUDED_FOLDERS, excluded) }
+        _excludedFolders.value = excluded
+    }
+
     private companion object {
         const val THEME = "theme"
+        const val EXCLUDED_FOLDERS = "excluded_folders"
         const val MIN_SECONDS = "min_seconds"
     }
 }
