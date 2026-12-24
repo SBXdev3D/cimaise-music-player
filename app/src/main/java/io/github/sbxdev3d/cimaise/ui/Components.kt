@@ -199,6 +199,21 @@ fun LineRow(
     }
 }
 
+/** The playing track is shown by its weight. */
+@Composable
+fun TrackTitle(title: String, isPlaying: Boolean, maxLines: Int = 1) {
+    Text(
+        title,
+        style = if (isPlaying) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+fun SearchAction(onSearch: () -> Unit) =
+    ActionIcon(R.drawable.ic_search, stringResource(R.string.search), onClick = onSearch)
+
 @Composable
 fun OneLine(text: String, modifier: Modifier = Modifier) {
     Text(
