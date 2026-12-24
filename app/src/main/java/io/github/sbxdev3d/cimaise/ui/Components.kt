@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -159,14 +160,22 @@ fun SectionTitle(@StringRes title: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AlbumTile(album: Album, onClick: () -> Unit, actions: PlaylistActions, modifier: Modifier = Modifier) {
+fun AlbumTile(
+    album: Album,
+    onClick: () -> Unit,
+    actions: PlaylistActions,
+    modifier: Modifier = Modifier,
+    showText: Boolean = true,
+) {
     var menuOpen by remember { mutableStateOf(false) }
     Column(
-        modifier.combinedClickable(
-            onClick = onClick,
-            onLongClick = { menuOpen = true },
-            onLongClickLabel = stringResource(R.string.more_actions),
-        ),
+        modifier
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = { menuOpen = true },
+                onLongClickLabel = stringResource(R.string.more_actions),
+            )
+            .semantics { if (!showText) contentDescription = "${album.title}, ${album.band}" },
     ) {
         Cover(
             album.id,
@@ -174,9 +183,11 @@ fun AlbumTile(album: Album, onClick: () -> Unit, actions: PlaylistActions, modif
                 .fillMaxWidth()
                 .aspectRatio(1f),
         )
-        Spacer(Modifier.height(10.dp))
-        OneLine(album.title)
-        SmallLine(album.band)
+        if (showText) {
+            Spacer(Modifier.height(10.dp))
+            OneLine(album.title)
+            SmallLine(album.band)
+        }
         PlaylistMenu(menuOpen, album.tracks, actions, onDismiss = { menuOpen = false })
     }
 }

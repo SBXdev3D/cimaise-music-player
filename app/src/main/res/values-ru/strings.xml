@@ -19,6 +19,10 @@
     <string name="sort_recent">Недавно добавленные</string>
     <string name="sort_title">Название</string>
     <string name="sort_band">Артист</string>
+    <string name="cover_size">Размер обложек</string>
+    <string name="cover_size_small">Маленький</string>
+    <string name="cover_size_medium">Средний</string>
+    <string name="cover_size_large">Большой</string>
     <string name="play">Слушать</string>
     <string name="pause">Пауза</string>
     <string name="next_track">Следующий трек</string>

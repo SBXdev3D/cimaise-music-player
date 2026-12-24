@@ -19,6 +19,10 @@
     <string name="sort_recent">最近新增</string>
     <string name="sort_title">標題</string>
     <string name="sort_band">藝人</string>
+    <string name="cover_size">封面大小</string>
+    <string name="cover_size_small">小</string>
+    <string name="cover_size_medium">中</string>
+    <string name="cover_size_large">大</string>
     <string name="play">播放</string>
     <string name="pause">暫停</string>
     <string name="next_track">下一首</string>

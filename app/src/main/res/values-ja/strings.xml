@@ -19,6 +19,10 @@
     <string name="sort_recent">最近追加した順</string>
     <string name="sort_title">タイトル</string>
     <string name="sort_band">アーティスト</string>
+    <string name="cover_size">ジャケットのサイズ</string>
+    <string name="cover_size_small">小</string>
+    <string name="cover_size_medium">中</string>
+    <string name="cover_size_large">大</string>
     <string name="play">再生</string>
     <string name="pause">一時停止</string>
     <string name="next_track">次の曲</string>

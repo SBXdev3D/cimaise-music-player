@@ -7,6 +7,24 @@ import kotlinx.coroutines.flow.StateFlow
 
 enum class ThemeChoice { System, Light, Dark }
 
+/** From the most covers on screen to the fewest. */
+enum class CoverSize {
+    Small, Medium, Large;
+
+    /** The next size, back to the first after the last. */
+    fun next(): CoverSize = entries[(ordinal + 1) % entries.size]
+
+    /** One step bigger or smaller, for as long as there is one. */
+    fun step(bigger: Boolean): CoverSize = entries.getOrElse(ordinal + if (bigger) 1 else -1) { this }
+
+    /** Covers in a row, when [medium] of them fit at the medium size. */
+    fun columns(medium: Int): Int = when (this) {
+        Small -> medium * 3 / 2
+        Medium -> medium
+        Large -> medium / 2
+    }
+}
+
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -22,6 +40,16 @@ class Settings(context: Context) {
     /** Folders left out of the library, by name. */
     private val _excludedFolders = MutableStateFlow(prefs.getStringSet(EXCLUDED_FOLDERS, null).orEmpty().toSet())
     val excludedFolders: StateFlow<Set<String>> = _excludedFolders
+
+    private val _coverSize = MutableStateFlow(
+        CoverSize.entries.firstOrNull { it.name == prefs.getString(COVER_SIZE, null) } ?: CoverSize.Medium,
+    )
+    val coverSize: StateFlow<CoverSize> = _coverSize
+
+    fun setCoverSize(size: CoverSize) {
+        prefs.edit { putString(COVER_SIZE, size.name) }
+        _coverSize.value = size
+    }
 
     fun setTheme(choice: ThemeChoice) {
         prefs.edit { putString(THEME, choice.name) }
@@ -41,6 +69,7 @@ class Settings(context: Context) {
 
     private companion object {
         const val THEME = "theme"
+        const val COVER_SIZE = "cover_size"
         const val EXCLUDED_FOLDERS = "excluded_folders"
         const val MIN_SECONDS = "min_seconds"
     }

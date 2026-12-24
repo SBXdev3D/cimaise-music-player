@@ -13,7 +13,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 ## What works today
 
 - **Home:** favourite albums and bands, and listening time for the week
-- **Albums:** every album on the phone, sorted by date added, title or band
+- **Albums:** every album on the phone, sorted by date added, title or band; small, medium or large covers, by a button or by pinching
 - **Bands:** every band, with its albums
 - **Player:** full screen, with a seek bar, shuffle and repeat; swipe down to close it
 - **Search:** albums, bands and tracks as you type, without minding accents, capitals or punctuation
@@ -27,7 +27,7 @@ In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese,
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: trying it on real phones, then Google Play.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: more ways to see the covers, then backup and restore.
 
 ## Build
 

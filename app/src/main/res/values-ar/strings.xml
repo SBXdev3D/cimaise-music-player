@@ -19,6 +19,10 @@
     <string name="sort_recent">أضيف مؤخرًا</string>
     <string name="sort_title">العنوان</string>
     <string name="sort_band">الفنان</string>
+    <string name="cover_size">حجم الأغلفة</string>
+    <string name="cover_size_small">صغير</string>
+    <string name="cover_size_medium">متوسط</string>
+    <string name="cover_size_large">كبير</string>
     <string name="play">تشغيل</string>
     <string name="pause">إيقاف مؤقت</string>
     <string name="next_track">المقطع التالي</string>

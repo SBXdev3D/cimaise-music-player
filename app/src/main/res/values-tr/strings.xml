@@ -19,6 +19,10 @@
     <string name="sort_recent">Son eklenenler</string>
     <string name="sort_title">Başlık</string>
     <string name="sort_band">Sanatçı</string>
+    <string name="cover_size">Kapak boyutu</string>
+    <string name="cover_size_small">Küçük</string>
+    <string name="cover_size_medium">Orta</string>
+    <string name="cover_size_large">Büyük</string>
     <string name="play">Çal</string>
     <string name="pause">Duraklat</string>
     <string name="next_track">Sonraki parça</string>

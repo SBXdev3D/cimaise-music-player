@@ -19,6 +19,10 @@
     <string name="sort_recent">Baru ditambahkan</string>
     <string name="sort_title">Judul</string>
     <string name="sort_band">Artis</string>
+    <string name="cover_size">Ukuran sampul</string>
+    <string name="cover_size_small">Kecil</string>
+    <string name="cover_size_medium">Sedang</string>
+    <string name="cover_size_large">Besar</string>
     <string name="play">Putar</string>
     <string name="pause">Jeda</string>
     <string name="next_track">Lagu berikutnya</string>
