@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /** One listen. Every statistic in the app is computed from these rows. */
@@ -31,6 +32,13 @@ data class PlayTime(val startedAt: Long, val listenedMs: Long)
 interface PlayDao {
     @Insert
     suspend fun insert(play: Play)
+
+    /** Adds the new ones, and changes those that already have a number. */
+    @Upsert
+    suspend fun save(plays: List<Play>)
+
+    @Query("SELECT * FROM plays ORDER BY startedAt")
+    suspend fun all(): List<Play>
 
     @Query("SELECT albumId, SUM(listenedMs) AS totalMs FROM plays GROUP BY albumId ORDER BY totalMs DESC LIMIT :limit")
     fun topAlbums(limit: Int): Flow<List<AlbumTime>>

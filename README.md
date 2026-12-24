@@ -19,6 +19,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Search:** albums, bands and tracks as you type, without minding accents, capitals or punctuation
 - **Playlist:** the tracks being played, kept when the app closes or the phone restarts; jump to one, drag to reorder, swipe to remove, or clear it. A long press on a track or an album adds it
 - **Settings:** theme, hide short recordings, choose folders, scan again
+- **Backup:** listening history and settings saved to a file, and restored from it, also on another phone. Tracks are recognised by title, artist and album; if you copy your music there later, restore the backup again
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
 
 No account, no ads. The app does not ask for internet access: see the [privacy policy](docs/PRIVACY.md).
@@ -27,7 +28,7 @@ In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese,
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: more ways to see the covers, then backup and restore.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: more ways to see the covers, then saved playlists.
 
 ## Build
 
@@ -57,7 +58,7 @@ An emulator only tells whether a change helps or not. For real numbers, use a ph
 
 Every push to `main`, so every merged pull request, publishes a [release](../../releases) with its APK. The last number of the version goes up by itself. To start a new series, such as 0.3.0, change `cimaise.version` in `gradle.properties`.
 
-Releases need a signing key. Until there is one, they hold a debug build, which can't be installed over another version: the old one must be removed first, and its listening history goes with it. To set the key up, once:
+Releases need a signing key. Until there is one, they hold a debug build, which can't be installed over another version: the old one must be removed first, and its listening history goes with it. Save a backup in the settings before, and restore it after. To set the key up, once:
 
 1. Create it, and keep the file and its password somewhere safe. Android only accepts updates signed with the same key.
 

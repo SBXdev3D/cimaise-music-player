@@ -16,6 +16,10 @@ To erase the history, the playlist and the settings, clear the app's storage in 
 
 If backup is turned on in your phone's settings, Android itself can save the listening history and the settings of Cimaise to your own Google account or copy them to your next phone, as it does for other apps. Google's privacy policy applies to that backup, and the developer has no access to it. You can turn it off in your phone's settings. The playlist and your music files are not part of it.
 
+## Backups you make yourself
+
+"Save a backup" in the settings writes your listening history, the names of the tracks you played and your settings to a file, in the place you choose. The file is not encrypted: anyone who has it can read it. If you choose a folder that another app sends to the cloud, that app's privacy policy applies.
+
 ## Other apps and devices
 
 The title, artist and cover of the track being played are given to Android so that it can show them in the notification, on the lock screen and on connected Bluetooth devices.

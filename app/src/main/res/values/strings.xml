@@ -78,6 +78,14 @@
     <string name="no_folder">None</string>
     <string name="outside_folders">Outside any folder</string>
     <string name="scan_again">Scan again</string>
+    <string name="backup">Backup</string>
+    <string name="backup_content">Listening history and settings</string>
+    <string name="backup_save">Save a backup</string>
+    <string name="backup_restore">Restore a backup</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">The backup could not be saved</string>
+    <string name="backup_restored">Backup restored</string>
+    <string name="backup_unreadable">This file is not a Cimaise backup</string>
 
     <string name="disc">Disc %1$d</string>
     <string name="various_artists">Various artists</string>

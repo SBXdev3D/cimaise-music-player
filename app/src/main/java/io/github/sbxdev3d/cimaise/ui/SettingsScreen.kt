@@ -37,6 +37,8 @@ fun SettingsScreen(
     onFolders: () -> Unit,
     albumCount: Int,
     onScan: () -> Unit,
+    onSaveBackup: () -> Unit,
+    onRestoreBackup: () -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -74,6 +76,13 @@ fun SettingsScreen(
             OneLine(stringResource(R.string.scan_again), Modifier.weight(1f))
             SmallLine(pluralStringResource(R.plurals.album_count, albumCount, albumCount))
         }
+        SectionTitle(R.string.backup, Modifier.padding(top = 28.dp))
+        SmallLine(
+            stringResource(R.string.backup_content),
+            Modifier.padding(horizontal = ScreenMargin, vertical = 4.dp),
+        )
+        LineRow(onClick = onSaveBackup) { OneLine(stringResource(R.string.backup_save)) }
+        LineRow(onClick = onRestoreBackup) { OneLine(stringResource(R.string.backup_restore)) }
     }
 }
 

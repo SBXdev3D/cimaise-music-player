@@ -70,6 +70,14 @@
     <string name="no_folder">Yok</string>
     <string name="outside_folders">Klasör dışında</string>
     <string name="scan_again">Yeniden tara</string>
+    <string name="backup">Yedekleme</string>
+    <string name="backup_content">Dinleme geçmişi ve ayarlar</string>
+    <string name="backup_save">Yedek kaydet</string>
+    <string name="backup_restore">Yedeği geri yükle</string>
+    <string name="backup_saved">Yedek kaydedildi</string>
+    <string name="backup_failed">Yedek kaydedilemedi</string>
+    <string name="backup_restored">Yedek geri yüklendi</string>
+    <string name="backup_unreadable">Bu dosya bir Cimaise yedeği değil</string>
     <string name="disc">Disk %1$d</string>
     <string name="various_artists">Çeşitli sanatçılar</string>
     <string name="unknown_band">Bilinmeyen sanatçı</string>

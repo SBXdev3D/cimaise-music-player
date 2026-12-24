@@ -70,6 +70,14 @@
     <string name="no_folder">Geen</string>
     <string name="outside_folders">Buiten mappen</string>
     <string name="scan_again">Opnieuw scannen</string>
+    <string name="backup">Back-up</string>
+    <string name="backup_content">Luistergeschiedenis en instellingen</string>
+    <string name="backup_save">Back-up opslaan</string>
+    <string name="backup_restore">Back-up terugzetten</string>
+    <string name="backup_saved">Back-up opgeslagen</string>
+    <string name="backup_failed">De back-up kon niet worden opgeslagen</string>
+    <string name="backup_restored">Back-up teruggezet</string>
+    <string name="backup_unreadable">Dit bestand is geen back-up van Cimaise</string>
     <string name="disc">Disc %1$d</string>
     <string name="various_artists">Diverse artiesten</string>
     <string name="unknown_band">Onbekende artiest</string>

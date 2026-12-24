@@ -25,6 +25,14 @@ enum class CoverSize {
     }
 }
 
+/** The settings at one moment. */
+data class SettingsCopy(
+    val theme: ThemeChoice = ThemeChoice.System,
+    val coverSize: CoverSize = CoverSize.Medium,
+    val minSeconds: Int = 30,
+    val excludedFolders: Set<String> = emptySet(),
+)
+
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -61,8 +69,19 @@ class Settings(context: Context) {
         _minSeconds.value = seconds
     }
 
-    fun setFolderIncluded(folder: String, included: Boolean) {
-        val excluded = _excludedFolders.value.let { if (included) it - folder else it + folder }
+    fun setFolderIncluded(folder: String, included: Boolean) =
+        setExcludedFolders(_excludedFolders.value.let { if (included) it - folder else it + folder })
+
+    fun copy() = SettingsCopy(theme.value, coverSize.value, minSeconds.value, excludedFolders.value)
+
+    fun restore(copy: SettingsCopy) {
+        setTheme(copy.theme)
+        setCoverSize(copy.coverSize)
+        setMinSeconds(copy.minSeconds)
+        setExcludedFolders(copy.excludedFolders)
+    }
+
+    private fun setExcludedFolders(excluded: Set<String>) {
         prefs.edit { putStringSet(EXCLUDED_FOLDERS, excluded) }
         _excludedFolders.value = excluded
     }
