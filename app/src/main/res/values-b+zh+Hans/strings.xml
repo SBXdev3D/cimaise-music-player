@@ -20,6 +20,7 @@
     <string name="sort_title">标题</string>
     <string name="sort_band">艺人</string>
     <string name="cover_size">封面大小</string>
+    <string name="cover_size_list">列表</string>
     <string name="cover_size_small">小</string>
     <string name="cover_size_medium">中</string>
     <string name="cover_size_large">大</string>
@@ -30,6 +31,9 @@
     <string name="player">播放器</string>
     <string name="open_player">打开播放器</string>
     <string name="close_player">关闭播放器</string>
+    <string name="cover">封面</string>
+    <string name="show_cover">全屏显示</string>
+    <string name="close_cover">关闭封面</string>
     <string name="open_playlist">打开播放列表</string>
     <string name="track_position">播放位置</string>
     <string name="position_of_duration">%1$s，共 %2$s</string>

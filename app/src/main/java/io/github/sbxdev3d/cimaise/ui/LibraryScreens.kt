@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
@@ -116,6 +117,7 @@ fun AlbumsScreen(
 @Composable
 private fun CoverSizeAction(size: CoverSize, onSize: (CoverSize) -> Unit) {
     val (icon, name) = when (size) {
+        CoverSize.List -> R.drawable.ic_covers_list to R.string.cover_size_list
         CoverSize.Small -> R.drawable.ic_covers_small to R.string.cover_size_small
         CoverSize.Medium -> R.drawable.ic_covers_medium to R.string.cover_size_medium
         CoverSize.Large -> R.drawable.ic_covers_large to R.string.cover_size_large
@@ -166,17 +168,55 @@ private fun AlbumGrid(
 ) {
     // Small covers go without their names, like pictures on a wall.
     val showText = coverSize != CoverSize.Small
+    // The lines of the list bring their own margins and gaps.
+    val isList = coverSize == CoverSize.List
+    val margin = if (isList) 0.dp else ScreenMargin
+    val gaps = when (coverSize) {
+        CoverSize.List -> DpSize.Zero
+        CoverSize.Small -> DpSize(8.dp, 8.dp)
+        else -> DpSize(16.dp, 24.dp)
+    }
     LazyVerticalGrid(
         state = state,
         columns = CoverCells(coverSize),
         modifier = Modifier.onPinch { bigger -> onCoverSize(coverSize.step(bigger)) },
-        horizontalArrangement = Arrangement.spacedBy(if (showText) 16.dp else 8.dp),
-        verticalArrangement = Arrangement.spacedBy(if (showText) 24.dp else 8.dp),
-        contentPadding = PaddingValues(start = ScreenMargin, end = ScreenMargin, top = 20.dp, bottom = 28.dp),
+        horizontalArrangement = Arrangement.spacedBy(gaps.width),
+        verticalArrangement = Arrangement.spacedBy(gaps.height),
+        contentPadding = PaddingValues(start = margin, end = margin, top = if (isList) 0.dp else 20.dp, bottom = 28.dp),
     ) {
         items(albums, key = { it.id }) { album ->
-            AlbumTile(album, { onAlbum(album.id) }, actions, showText = showText)
+            if (isList) {
+                AlbumLine(album, { onAlbum(album.id) }, actions)
+            } else {
+                AlbumTile(album, { onAlbum(album.id) }, actions, showText = showText)
+            }
         }
+    }
+}
+
+@Composable
+private fun AlbumLine(album: Album, onClick: () -> Unit, actions: PlaylistActions) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        LineRow(onClick = onClick, onLongClick = { menuOpen = true }) {
+            Cover(album.id, Modifier.size(48.dp))
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(vertical = 6.dp),
+            ) {
+                OneLine(album.title)
+                SmallLine(album.band)
+            }
+            if (album.year > 0) SmallLine(album.year.toString())
+        }
+        PlaylistMenu(
+            menuOpen,
+            album.tracks,
+            actions,
+            onDismiss = { menuOpen = false },
+            offset = DpOffset(ScreenMargin, 0.dp),
+        )
     }
 }
 

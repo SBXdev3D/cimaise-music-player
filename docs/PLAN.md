@@ -108,8 +108,8 @@ Each one ends with the build green and the app checked on a real phone.
 ### 7. Covers your way
 
 - [x] Cover size on Albums: small, medium or large (3, 2 or 1 in a row), by a button beside the sort or by pinching. Small shows the covers alone, like a gallery wall. The choice is kept, and used on a band's page too
-- [ ] Compact list: small cover, title, band and year
-- [ ] The cover alone, full screen, from the player
+- [x] Compact list: small cover, title, band and year. It is one more step of the same button, and of the pinch
+- [x] The cover alone, full screen, from the player: tap the cover, then tap again or use Back
 
 ### 8. Backup and restore
 

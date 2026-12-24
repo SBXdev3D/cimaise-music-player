@@ -20,6 +20,7 @@
     <string name="sort_title">العنوان</string>
     <string name="sort_band">الفنان</string>
     <string name="cover_size">حجم الأغلفة</string>
+    <string name="cover_size_list">قائمة</string>
     <string name="cover_size_small">صغير</string>
     <string name="cover_size_medium">متوسط</string>
     <string name="cover_size_large">كبير</string>
@@ -30,6 +31,9 @@
     <string name="player">المشغّل</string>
     <string name="open_player">فتح المشغّل</string>
     <string name="close_player">إغلاق المشغّل</string>
+    <string name="cover">الغلاف</string>
+    <string name="show_cover">عرض بملء الشاشة</string>
+    <string name="close_cover">إغلاق الغلاف</string>
     <string name="open_playlist">فتح قائمة التشغيل</string>
     <string name="track_position">الموضع في المقطع</string>
     <string name="position_of_duration">%1$s من %2$s</string>

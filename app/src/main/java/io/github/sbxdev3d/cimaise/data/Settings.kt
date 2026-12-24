@@ -8,8 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 enum class ThemeChoice { System, Light, Dark }
 
 /** From the most covers on screen to the fewest. */
+/** From the most albums on the screen to the fewest. [List] has a line for each album. */
 enum class CoverSize {
-    Small, Medium, Large;
+    List, Small, Medium, Large;
 
     /** The next size, back to the first after the last. */
     fun next(): CoverSize = entries[(ordinal + 1) % entries.size]
@@ -19,6 +20,7 @@ enum class CoverSize {
 
     /** Covers in a row, when [medium] of them fit at the medium size. */
     fun columns(medium: Int): Int = when (this) {
+        List -> medium / 2
         Small -> medium * 3 / 2
         Medium -> medium
         Large -> medium / 2

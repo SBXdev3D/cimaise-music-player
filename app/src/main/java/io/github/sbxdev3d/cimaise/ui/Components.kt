@@ -64,10 +64,17 @@ val ScreenMargin = 24.dp
 
 /**
  * The title already names the album next to it, so the cover itself is silent for screen readers.
+ * [whole] shows a picture that is not square without cutting its edges.
  * [onShown] is called once there is something to draw, or nothing more to wait for.
  */
 @Composable
-fun Cover(albumId: Long, modifier: Modifier = Modifier, shape: Shape = CoverShape, onShown: () -> Unit = {}) {
+fun Cover(
+    albumId: Long,
+    modifier: Modifier = Modifier,
+    shape: Shape = CoverShape,
+    whole: Boolean = false,
+    onShown: () -> Unit = {},
+) {
     val context = LocalContext.current
     val request = remember(context, albumId) {
         val uri = albumArt(albumId)
@@ -81,14 +88,14 @@ fun Cover(albumId: Long, modifier: Modifier = Modifier, shape: Shape = CoverShap
     AsyncImage(
         model = request,
         contentDescription = null,
-        contentScale = ContentScale.Crop,
+        contentScale = if (whole) ContentScale.Fit else ContentScale.Crop,
         error = remember(ink) { RecordPainter(ink) },
         onLoading = { if (it.painter != null) onShown() },
         onSuccess = { onShown() },
         onError = { onShown() },
         modifier = modifier
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(if (whole) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant),
     )
 }
 

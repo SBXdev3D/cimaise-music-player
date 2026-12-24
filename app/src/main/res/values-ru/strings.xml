@@ -20,6 +20,7 @@
     <string name="sort_title">Название</string>
     <string name="sort_band">Артист</string>
     <string name="cover_size">Размер обложек</string>
+    <string name="cover_size_list">Список</string>
     <string name="cover_size_small">Маленький</string>
     <string name="cover_size_medium">Средний</string>
     <string name="cover_size_large">Большой</string>
@@ -30,6 +31,9 @@
     <string name="player">Плеер</string>
     <string name="open_player">Открыть плеер</string>
     <string name="close_player">Закрыть плеер</string>
+    <string name="cover">Обложка</string>
+    <string name="show_cover">Показать на весь экран</string>
+    <string name="close_cover">Закрыть обложку</string>
     <string name="open_playlist">Открыть плейлист</string>
     <string name="track_position">Позиция в треке</string>
     <string name="position_of_duration">%1$s из %2$s</string>

@@ -20,6 +20,7 @@
     <string name="sort_title">Titolo</string>
     <string name="sort_band">Artista</string>
     <string name="cover_size">Dimensione delle copertine</string>
+    <string name="cover_size_list">Elenco</string>
     <string name="cover_size_small">Piccola</string>
     <string name="cover_size_medium">Media</string>
     <string name="cover_size_large">Grande</string>
@@ -30,6 +31,9 @@
     <string name="player">Lettore</string>
     <string name="open_player">Apri il lettore</string>
     <string name="close_player">Chiudi il lettore</string>
+    <string name="cover">Copertina</string>
+    <string name="show_cover">Mostra a schermo intero</string>
+    <string name="close_cover">Chiudi la copertina</string>
     <string name="open_playlist">Apri la playlist</string>
     <string name="track_position">Posizione nel brano</string>
     <string name="position_of_duration">%1$s di %2$s</string>

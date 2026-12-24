@@ -20,6 +20,7 @@
     <string name="sort_title">Titel</string>
     <string name="sort_band">Artiest</string>
     <string name="cover_size">Hoesgrootte</string>
+    <string name="cover_size_list">Lijst</string>
     <string name="cover_size_small">Klein</string>
     <string name="cover_size_medium">Middel</string>
     <string name="cover_size_large">Groot</string>
@@ -30,6 +31,9 @@
     <string name="player">Speler</string>
     <string name="open_player">Speler openen</string>
     <string name="close_player">Speler sluiten</string>
+    <string name="cover">Hoes</string>
+    <string name="show_cover">Op volledig scherm tonen</string>
+    <string name="close_cover">Hoes sluiten</string>
     <string name="open_playlist">Playlist openen</string>
     <string name="track_position">Positie in nummer</string>
     <string name="position_of_duration">%1$s van %2$s</string>
