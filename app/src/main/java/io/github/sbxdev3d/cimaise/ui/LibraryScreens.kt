@@ -1,8 +1,11 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -28,19 +31,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
+import io.github.sbxdev3d.cimaise.data.CoverSize
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.formatDuration
 import io.github.sbxdev3d.cimaise.data.sortedBy
@@ -50,6 +59,8 @@ fun AlbumsScreen(
     albums: List<Album>,
     sort: AlbumSort,
     onSort: (AlbumSort) -> Unit,
+    coverSize: CoverSize,
+    onCoverSize: (CoverSize) -> Unit,
     onAlbum: (Long) -> Unit,
     onSearch: () -> Unit,
     actions: PlaylistActions,
@@ -57,24 +68,28 @@ fun AlbumsScreen(
     val sorted = remember(albums, sort) { albums.sortedBy(sort) }
     Column {
         ScreenHeader(stringResource(R.string.albums)) { SearchAction(onSearch) }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        // With large text, the count gets a line of its own.
+        FlowRow(
             horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = ScreenMargin),
         ) {
             SmallLine(pluralStringResource(R.plurals.album_count, albums.size, albums.size))
-            val label = when (sort) {
-                AlbumSort.Recent -> R.string.sort_recent
-                AlbumSort.Title -> R.string.sort_title
-                AlbumSort.Band -> R.string.sort_band
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CoverSizeAction(coverSize, onCoverSize)
+                val label = when (sort) {
+                    AlbumSort.Recent -> R.string.sort_recent
+                    AlbumSort.Title -> R.string.sort_title
+                    AlbumSort.Band -> R.string.sort_band
+                }
+                TextAction(
+                    R.drawable.ic_sort,
+                    stringResource(label),
+                    onClick = { onSort(AlbumSort.entries[(sort.ordinal + 1) % AlbumSort.entries.size]) },
+                )
             }
-            TextAction(
-                R.drawable.ic_sort,
-                stringResource(label),
-                onClick = { onSort(AlbumSort.entries[(sort.ordinal + 1) % AlbumSort.entries.size]) },
-            )
         }
         HorizontalDivider(
             Modifier.padding(horizontal = ScreenMargin),
@@ -91,7 +106,7 @@ fun AlbumsScreen(
             }
             val grid = rememberLazyGridState()
             Box {
-                AlbumGrid(sorted, onAlbum, actions, grid)
+                AlbumGrid(sorted, coverSize, onCoverSize, onAlbum, actions, grid)
                 LetterRail(rememberLetters(names), grid::scrollToItem, Modifier.align(Alignment.CenterEnd))
             }
         }
@@ -99,20 +114,69 @@ fun AlbumsScreen(
 }
 
 @Composable
+private fun CoverSizeAction(size: CoverSize, onSize: (CoverSize) -> Unit) {
+    val (icon, name) = when (size) {
+        CoverSize.Small -> R.drawable.ic_covers_small to R.string.cover_size_small
+        CoverSize.Medium -> R.drawable.ic_covers_medium to R.string.cover_size_medium
+        CoverSize.Large -> R.drawable.ic_covers_large to R.string.cover_size_large
+    }
+    ActionIcon(icon, stringResource(R.string.cover_size), iconSize = 18.dp, state = stringResource(name)) {
+        onSize(size.next())
+    }
+}
+
+/** As many covers in a row as [size] asks for. A phone held sideways has room for more. */
+private data class CoverCells(val size: CoverSize) : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val gap = 16.dp.roundToPx()
+        val medium = ((availableSize + gap) / (150.dp.roundToPx() + gap)).coerceAtLeast(2)
+        return with(GridCells.Fixed(size.columns(medium))) { calculateCrossAxisCellSizes(availableSize, spacing) }
+    }
+}
+
+/** Two fingers moving apart or together. One finger is left to the scrolling and the taps underneath. */
+private fun Modifier.onPinch(onStep: (bigger: Boolean) -> Unit): Modifier = composed {
+    val step by rememberUpdatedState(onStep)
+    pointerInput(Unit) {
+        awaitEachGesture {
+            var zoom = 1f
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.changes.count { it.pressed } > 1) {
+                    zoom *= event.calculateZoom()
+                    event.changes.forEach { it.consume() }
+                    if (zoom > 1.3f || zoom < 1 / 1.3f) {
+                        step(zoom > 1f)
+                        zoom = 1f
+                    }
+                }
+            } while (event.changes.any { it.pressed })
+        }
+    }
+}
+
+@Composable
 private fun AlbumGrid(
     albums: List<Album>,
+    coverSize: CoverSize,
+    onCoverSize: (CoverSize) -> Unit,
     onAlbum: (Long) -> Unit,
     actions: PlaylistActions,
     state: LazyGridState = rememberLazyGridState(),
 ) {
+    // Small covers go without their names, like pictures on a wall.
+    val showText = coverSize != CoverSize.Small
     LazyVerticalGrid(
         state = state,
-        columns = GridCells.Adaptive(minSize = 150.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        columns = CoverCells(coverSize),
+        modifier = Modifier.onPinch { bigger -> onCoverSize(coverSize.step(bigger)) },
+        horizontalArrangement = Arrangement.spacedBy(if (showText) 16.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (showText) 24.dp else 8.dp),
         contentPadding = PaddingValues(start = ScreenMargin, end = ScreenMargin, top = 20.dp, bottom = 28.dp),
     ) {
-        items(albums, key = { it.id }) { album -> AlbumTile(album, { onAlbum(album.id) }, actions) }
+        items(albums, key = { it.id }) { album ->
+            AlbumTile(album, { onAlbum(album.id) }, actions, showText = showText)
+        }
     }
 }
 
@@ -138,10 +202,17 @@ fun BandsScreen(bands: List<Band>, onBand: (String) -> Unit, onSearch: () -> Uni
 }
 
 @Composable
-fun BandScreen(band: Band, onAlbum: (Long) -> Unit, actions: PlaylistActions, onBack: () -> Unit) {
+fun BandScreen(
+    band: Band,
+    coverSize: CoverSize,
+    onCoverSize: (CoverSize) -> Unit,
+    onAlbum: (Long) -> Unit,
+    actions: PlaylistActions,
+    onBack: () -> Unit,
+) {
     Column {
         ScreenHeader(band.name, onBack)
-        AlbumGrid(band.albums, onAlbum, actions)
+        AlbumGrid(band.albums, coverSize, onCoverSize, onAlbum, actions)
     }
 }
 

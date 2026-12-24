@@ -19,6 +19,10 @@
     <string name="sort_recent">Añadidos recientemente</string>
     <string name="sort_title">Título</string>
     <string name="sort_band">Artista</string>
+    <string name="cover_size">Tamaño de las portadas</string>
+    <string name="cover_size_small">Pequeño</string>
+    <string name="cover_size_medium">Mediano</string>
+    <string name="cover_size_large">Grande</string>
     <string name="play">Reproducir</string>
     <string name="pause">Pausar</string>
     <string name="next_track">Canción siguiente</string>

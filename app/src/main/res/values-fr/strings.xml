@@ -19,6 +19,10 @@
     <string name="sort_recent">Ajouts récents</string>
     <string name="sort_title">Titre</string>
     <string name="sort_band">Artiste</string>
+    <string name="cover_size">Taille des pochettes</string>
+    <string name="cover_size_small">Petite</string>
+    <string name="cover_size_medium">Moyenne</string>
+    <string name="cover_size_large">Grande</string>
     <string name="play">Lecture</string>
     <string name="pause">Pause</string>
     <string name="next_track">Titre suivant</string>

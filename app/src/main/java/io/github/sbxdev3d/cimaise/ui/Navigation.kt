@@ -64,6 +64,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     val nav = rememberNavController()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val playerState by viewModel.player.state.collectAsStateWithLifecycle()
+    val coverSize by viewModel.settings.coverSize.collectAsStateWithLifecycle()
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
 
     // Tells Android, and the benchmark, when the app is ready to use and not only on screen.
@@ -123,7 +124,16 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 }
                 composable(Tab.Albums.route) {
                     val sort by viewModel.albumSort.collectAsStateWithLifecycle()
-                    AlbumsScreen(music.albums, sort, { viewModel.albumSort.value = it }, openAlbum, openSearch, actions)
+                    AlbumsScreen(
+                        music.albums,
+                        sort,
+                        onSort = { viewModel.albumSort.value = it },
+                        coverSize,
+                        onCoverSize = viewModel.settings::setCoverSize,
+                        openAlbum,
+                        openSearch,
+                        actions,
+                    )
                 }
                 composable(Tab.Bands.route) { BandsScreen(music.bands, openBand, openSearch) }
                 composable(Tab.Playlist.route) {
@@ -147,7 +157,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 }
                 composable("band/{name}") { entry ->
                     music.band(entry.arguments?.getString("name").orEmpty())?.let {
-                        BandScreen(it, openAlbum, actions, back)
+                        BandScreen(it, coverSize, viewModel.settings::setCoverSize, openAlbum, actions, back)
                     }
                 }
                 composable("search") {

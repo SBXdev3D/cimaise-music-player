@@ -16,7 +16,7 @@ Mock-ups: open [`mockups/index.html`](mockups/index.html) in a browser for every
 
 - Phones only, Android 8.0 (API 26) and later
 - Music stored on the phone only: no streaming, no account, no internet permission
-- "Playlist" means the tracks being played now. Saved playlists come later.
+- "Playlist" means the tracks being played now. Saved playlists come with milestone 9.
 
 ## Design rules
 
@@ -105,9 +105,51 @@ Each one ends with the build green and the app checked on a real phone.
 - [ ] Name checked in the INPI and EUIPO trademark databases
 - [ ] Closed test on Google Play
 
+### 7. Covers your way
+
+- [x] Cover size on Albums: small, medium or large (3, 2 or 1 in a row), by a button beside the sort or by pinching. Small shows the covers alone, like a gallery wall. The choice is kept, and used on a band's page too
+- [ ] Compact list: small cover, title, band and year
+- [ ] The cover alone, full screen, from the player
+
+### 8. Backup and restore
+
+- [ ] Listening history and settings saved to a file, and read back. Uninstalling the app loses them today
+- [ ] The file from a test build can be read by the signed version
+
+*Done when* the listening history survives a move from the test build to the signed version.
+
+### 9. Everyday listening
+
+- [ ] Saved playlists, with import and export as M3U files. Included in the backup
+- [ ] Favourite tracks, marked with a heart
+- [ ] Sleep timer, with "stop at the end of the track"
+- [ ] Home screen widget
+- [ ] "Shuffle everything" on Home
+
+### 10. Finding music
+
+- [ ] Browse by genre, year and folder
+- [ ] "Rediscover": albums not played for months
+- [ ] Sort a band's albums by year or title
+
+### 11. Sound
+
+- [ ] Same volume from track to track (ReplayGain)
+- [ ] Equaliser
+- [ ] Crossfade, off by default
+- [ ] Playback speed, for audiobooks and long recordings
+
+### 12. Your history
+
+- [ ] Wider statistics: month and year, top tracks
+- [ ] A yearly review
+
 ### Later
 
-Saved playlists, synced lyrics, volume levelling (ReplayGain), equaliser, sleep timer, home screen widget, Android Auto, a wider statistics page.
+- Lyrics, from the file or an `.lrc` file beside it
+- Android Auto
+- Tag editing
+- Tablets and foldables, which would widen the scope beyond phones
 
 ## Technical choices
 

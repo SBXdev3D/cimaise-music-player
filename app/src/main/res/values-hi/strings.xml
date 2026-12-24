@@ -19,6 +19,10 @@
     <string name="sort_recent">हाल ही में जोड़े गए</string>
     <string name="sort_title">शीर्षक</string>
     <string name="sort_band">कलाकार</string>
+    <string name="cover_size">कवर का आकार</string>
+    <string name="cover_size_small">छोटा</string>
+    <string name="cover_size_medium">मध्यम</string>
+    <string name="cover_size_large">बड़ा</string>
     <string name="play">चलाएँ</string>
     <string name="pause">रोकें</string>
     <string name="next_track">अगला गाना</string>
