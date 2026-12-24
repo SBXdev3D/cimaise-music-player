@@ -34,6 +34,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -64,6 +65,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -171,12 +173,19 @@ fun MiniPlayer(state: PlayerState, player: PlayerConnection, sheet: PlayerSheetS
             OneLine(item.title)
             SmallLine(item.artist)
         }
-        Row {
-            PlayPause(state, player)
-            ActionIcon(R.drawable.ic_next, stringResource(R.string.next_track), onClick = player::next)
+        LeftToRight {
+            Row {
+                PlayPause(state, player)
+                ActionIcon(R.drawable.ic_next, stringResource(R.string.next_track), onClick = player::next)
+            }
         }
     }
 }
+
+/** Playback goes from left to right in every language, also where the text goes the other way. */
+@Composable
+private fun LeftToRight(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
 
 /** The full-screen player. It slides up from the bottom while the cover grows out of the mini player. */
 @Composable
@@ -288,8 +297,10 @@ private fun PlayerContent(
                 ) {
                     PlayerHeader(onClose, onPlaylist)
                     TrackTitle(item, titleLines = 1)
-                    SeekBar(state, player)
-                    Controls(state, player)
+                    LeftToRight {
+                        SeekBar(state, player)
+                        Controls(state, player)
+                    }
                 }
             }
         } else {
@@ -307,8 +318,10 @@ private fun PlayerContent(
                     Box(cover)
                 }
                 TrackTitle(item, titleLines = 2, Modifier.padding(top = if (roomy) 36.dp else 20.dp))
-                SeekBar(state, player, Modifier.padding(top = if (roomy) 18.dp else 4.dp))
-                Controls(state, player, Modifier.padding(top = if (roomy) 32.dp else 8.dp, bottom = 16.dp))
+                LeftToRight {
+                    SeekBar(state, player, Modifier.padding(top = if (roomy) 18.dp else 4.dp))
+                    Controls(state, player, Modifier.padding(top = if (roomy) 32.dp else 8.dp, bottom = 16.dp))
+                }
             }
         }
     }
@@ -384,8 +397,7 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, modifier: Modi
                         .drawBehind {
                             drawRect(line)
                             val played = size.width * slider.coercedValueAsFraction
-                            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - played else 0f
-                            drawRect(ink, Offset(left, 0f), Size(played, size.height))
+                            drawRect(ink, Offset.Zero, Size(played, size.height))
                         },
                 )
             },

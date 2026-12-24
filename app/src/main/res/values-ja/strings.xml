@@ -12,7 +12,7 @@
     <string name="nothing_found">「%1$s」は見つかりませんでした。</string>
     <string name="favourite_albums">お気に入りのアルバム</string>
     <string name="favourite_bands">お気に入りのアーティスト</string>
-    <string name="recently_added">最近追加した順</string>
+    <string name="recently_added">最近追加したアルバム</string>
     <string name="this_week">今週</string>
     <string name="no_listening_yet">アルバムを再生すると、ここに再生の記録が表示されます。</string>
     <string name="week_chart">今週の曜日ごとの再生時間</string>
