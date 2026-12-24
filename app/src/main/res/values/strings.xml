@@ -70,8 +70,13 @@
     <string name="hide_30">Under 30 seconds</string>
     <string name="hide_60">Under 1 minute</string>
     <string name="library">Library</string>
+    <string name="folders">Folders</string>
+    <string name="no_folder">None</string>
+    <string name="outside_folders">Outside any folder</string>
     <string name="scan_again">Scan again</string>
 
+    <string name="disc">Disc %1$d</string>
+    <string name="various_artists">Various artists</string>
     <string name="unknown_band">Unknown band</string>
     <string name="unknown_album">Unknown album</string>
 

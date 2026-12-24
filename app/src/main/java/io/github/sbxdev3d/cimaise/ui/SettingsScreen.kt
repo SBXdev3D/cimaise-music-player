@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
@@ -32,6 +33,8 @@ fun SettingsScreen(
     onTheme: (ThemeChoice) -> Unit,
     minSeconds: Int,
     onMinSeconds: (Int) -> Unit,
+    folders: List<String>,
+    onFolders: () -> Unit,
     albumCount: Int,
     onScan: () -> Unit,
     onBack: () -> Unit,
@@ -59,6 +62,14 @@ fun SettingsScreen(
             onMinSeconds,
         )
         SectionTitle(R.string.library, Modifier.padding(top = 28.dp))
+        LineRow(onClick = onFolders) {
+            OneLine(stringResource(R.string.folders))
+            SmallLine(
+                folders.map { folderName(it) }.joinToString().ifEmpty { stringResource(R.string.no_folder) },
+                Modifier.weight(1f),
+                textAlign = TextAlign.End,
+            )
+        }
         LineRow(onClick = onScan) {
             OneLine(stringResource(R.string.scan_again), Modifier.weight(1f))
             SmallLine(pluralStringResource(R.plurals.album_count, albumCount, albumCount))

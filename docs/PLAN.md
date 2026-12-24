@@ -75,10 +75,10 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 4. Library control
 
-- [ ] Choose which folders to include
-- [ ] A drawn placeholder when a cover is missing
-- [ ] Fast scrolling by letter in long lists
-- [ ] Refresh when files change while the app is open
+- [x] Choose which folders to include
+- [x] A drawn placeholder when a cover is missing
+- [x] Fast scrolling by letter in long lists
+- [x] Refresh when files change while the app is open
 
 *Done when* files with missing tags, compilations and multi-disc albums all display correctly.
 

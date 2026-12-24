@@ -1,18 +1,41 @@
 package io.github.sbxdev3d.cimaise.data
 
 import android.content.Context
+import android.database.ContentObserver
 import android.os.Build
 import android.provider.MediaStore
 import io.github.sbxdev3d.cimaise.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 
 /** Reads the music on the phone from Android's own media index, which stays fast on large libraries. */
 class MusicLibrary(private val context: Context) {
 
-    suspend fun load(minDurationMs: Long): Library = withContext(Dispatchers.IO) {
-        buildLibrary(queryTracks(minDurationMs))
-    }
+    /** The library, and every folder with music in it, those of [excludedFolders] too. */
+    suspend fun load(minDurationMs: Long, excludedFolders: Set<String>): Pair<Library, List<Folder>> =
+        withContext(Dispatchers.IO) {
+            val tracks = queryTracks(minDurationMs)
+            val library = buildLibrary(
+                tracks.filter { it.folder !in excludedFolders },
+                various = context.getString(R.string.various_artists),
+            )
+            library to foldersOf(tracks)
+        }
+
+    /** Tells when music is added to the phone, changed or removed. */
+    fun changes(): Flow<Unit> = callbackFlow {
+        val observer = object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+        }
+        context.contentResolver.registerContentObserver(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, observer)
+        awaitClose { context.contentResolver.unregisterContentObserver(observer) }
+    }.conflate()
 
     /** Every track by id, whatever its length. Empty without access to the phone's music. */
     suspend fun tracksById(): Map<Long, Track> = withContext(Dispatchers.IO) {
@@ -37,6 +60,12 @@ class MusicLibrary(private val context: Context) {
 
     private fun queryTracks(minDurationMs: Long): List<Track> {
         val hasAlbumArtist = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        @Suppress("DEPRECATION") // The only place Android 9 and earlier tell.
+        val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Audio.Media.RELATIVE_PATH
+        } else {
+            MediaStore.Audio.Media.DATA
+        }
         val columns = buildList {
             add(MediaStore.Audio.Media._ID)
             add(MediaStore.Audio.Media.TITLE)
@@ -47,6 +76,7 @@ class MusicLibrary(private val context: Context) {
             add(MediaStore.Audio.Media.TRACK)
             add(MediaStore.Audio.Media.YEAR)
             add(MediaStore.Audio.Media.DATE_ADDED)
+            add(pathColumn)
             if (hasAlbumArtist) add(ALBUM_ARTIST)
         }.toTypedArray()
 
@@ -70,6 +100,7 @@ class MusicLibrary(private val context: Context) {
             val number = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val year = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val added = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val path = cursor.getColumnIndexOrThrow(pathColumn)
             val albumArtist = if (hasAlbumArtist) cursor.getColumnIndexOrThrow(ALBUM_ARTIST) else -1
 
             while (cursor.moveToNext()) {
@@ -85,6 +116,7 @@ class MusicLibrary(private val context: Context) {
                     number = cursor.getInt(number),
                     year = cursor.getInt(year),
                     addedAt = cursor.getLong(added),
+                    folder = topFolder(cursor.getString(path).orEmpty()),
                 )
             }
         }

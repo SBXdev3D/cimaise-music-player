@@ -35,6 +35,39 @@ class LibraryTest {
     }
 
     @Test
+    fun `no band stands for a compilation of many`() {
+        val tracks = listOf("Mira Voss", "Oba Lune", "Tomo Arai").mapIndexed { i, band -> track(i + 1L, 1, i, band) }
+        val library = buildLibrary(tracks, various = "Various")
+        assertEquals("Various", library.albums.single().band)
+        assertEquals(listOf("Mira Voss", "Oba Lune", "Tomo Arai"), library.albums.single().tracks.map { it.band })
+    }
+
+    @Test
+    fun `discs are told apart only when there are several`() {
+        val twoDiscs = buildLibrary(listOf(track(1, 1, 1001), track(2, 1, 2001))).albums.single()
+        assertEquals(true, twoDiscs.hasSeveralDiscs)
+        assertEquals(listOf(1, 2), twoDiscs.tracks.map { it.disc })
+        assertEquals(listOf(1, 1), twoDiscs.tracks.map { it.numberOnDisc })
+        assertEquals(false, buildLibrary(listOf(track(1, 1, 1001), track(2, 1, 1002))).albums.single().hasSeveralDiscs)
+    }
+
+    @Test
+    fun `names follow the alphabet, whatever their accents and capitals`() {
+        val bands = listOf("Zebra", "émilie", "Fanny", "Elena", "abba")
+        val library = buildLibrary(bands.mapIndexed { i, band -> track(i + 1L, i + 1L, 1, band) })
+        assertEquals(listOf("abba", "Elena", "émilie", "Fanny", "Zebra"), library.bands.map { it.name })
+    }
+
+    @Test
+    fun `the top folder is found on every version of Android`() {
+        assertEquals("Music", topFolder("Music/Halden Row/Low Tide Radio/"))
+        assertEquals("Music", topFolder("/storage/emulated/0/Music/Halden Row/01.mp3"))
+        assertEquals("Download", topFolder("/storage/1A2B-3C4D/Download/01.mp3"))
+        assertEquals("", topFolder("/storage/emulated/0/01.mp3"))
+        assertEquals("", topFolder("/"))
+    }
+
+    @Test
     fun `albums start with the newest`() {
         val library = buildLibrary(listOf(track(1, 1, 1, added = 10), track(2, 2, 1, added = 20)))
         assertEquals(listOf(2L, 1L), library.albums.map { it.id })
