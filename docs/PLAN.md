@@ -113,8 +113,8 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 8. Backup and restore
 
-- [ ] Listening history and settings saved to a file, and read back. Uninstalling the app loses them today
-- [ ] The file from a test build can be read by the signed version
+- [x] Listening history and settings saved to a file, and read back. Restoring adds listens and never removes any; it replaces the settings
+- [x] The file from a test build can be read by the signed version
 
 *Done when* the listening history survives a move from the test build to the signed version.
 
