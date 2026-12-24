@@ -70,6 +70,14 @@
     <string name="no_folder">कोई नहीं</string>
     <string name="outside_folders">किसी फ़ोल्डर में नहीं</string>
     <string name="scan_again">दोबारा स्कैन करें</string>
+    <string name="backup">बैकअप</string>
+    <string name="backup_content">सुनने का इतिहास और सेटिंग</string>
+    <string name="backup_save">बैकअप सहेजें</string>
+    <string name="backup_restore">बैकअप बहाल करें</string>
+    <string name="backup_saved">बैकअप सहेजा गया</string>
+    <string name="backup_failed">बैकअप सहेजा नहीं जा सका</string>
+    <string name="backup_restored">बैकअप बहाल किया गया</string>
+    <string name="backup_unreadable">यह फ़ाइल Cimaise का बैकअप नहीं है</string>
     <string name="disc">डिस्क %1$d</string>
     <string name="various_artists">विभिन्न कलाकार</string>
     <string name="unknown_band">अज्ञात कलाकार</string>

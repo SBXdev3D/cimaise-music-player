@@ -70,6 +70,14 @@
     <string name="no_folder">なし</string>
     <string name="outside_folders">フォルダの外</string>
     <string name="scan_again">再スキャン</string>
+    <string name="backup">バックアップ</string>
+    <string name="backup_content">再生履歴と設定</string>
+    <string name="backup_save">バックアップを保存</string>
+    <string name="backup_restore">バックアップを復元</string>
+    <string name="backup_saved">バックアップを保存しました</string>
+    <string name="backup_failed">バックアップを保存できませんでした</string>
+    <string name="backup_restored">バックアップを復元しました</string>
+    <string name="backup_unreadable">Cimaise のバックアップではないファイルです</string>
     <string name="disc">ディスク %1$d</string>
     <string name="various_artists">さまざまなアーティスト</string>
     <string name="unknown_band">不明なアーティスト</string>

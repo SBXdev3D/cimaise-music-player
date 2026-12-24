@@ -1,9 +1,11 @@
 package io.github.sbxdev3d.cimaise.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.sbxdev3d.cimaise.CimaiseApp
+import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
@@ -16,7 +18,9 @@ import io.github.sbxdev3d.cimaise.playback.PlayerConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +28,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -125,6 +130,26 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     fun setMinSeconds(seconds: Int) {
         settings.setMinSeconds(seconds)
         refresh()
+    }
+
+    private val _messages = Channel<Int>(Channel.BUFFERED)
+
+    /** Texts to show once, by their number in the resources. */
+    val messages: Flow<Int> = _messages.receiveAsFlow()
+
+    // In the scope of the app, so that leaving it halfway does not cut the file short.
+    fun saveBackup(file: Uri) {
+        cimaise.scope.launch {
+            _messages.send(if (cimaise.backups.save(file)) R.string.backup_saved else R.string.backup_failed)
+        }
+    }
+
+    fun restoreBackup(file: Uri) {
+        cimaise.scope.launch {
+            val restored = cimaise.backups.restore(file)
+            _messages.send(if (restored) R.string.backup_restored else R.string.backup_unreadable)
+            if (restored) viewModelScope.launch { refresh() }
+        }
     }
 
     override fun onCleared() = player.release()

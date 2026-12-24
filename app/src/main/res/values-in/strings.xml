@@ -70,6 +70,14 @@
     <string name="no_folder">Tidak ada</string>
     <string name="outside_folders">Di luar folder</string>
     <string name="scan_again">Pindai lagi</string>
+    <string name="backup">Cadangan</string>
+    <string name="backup_content">Riwayat mendengarkan dan pengaturan</string>
+    <string name="backup_save">Simpan cadangan</string>
+    <string name="backup_restore">Pulihkan cadangan</string>
+    <string name="backup_saved">Cadangan disimpan</string>
+    <string name="backup_failed">Cadangan tidak dapat disimpan</string>
+    <string name="backup_restored">Cadangan dipulihkan</string>
+    <string name="backup_unreadable">File ini bukan cadangan Cimaise</string>
     <string name="disc">Disk %1$d</string>
     <string name="various_artists">Berbagai artis</string>
     <string name="unknown_band">Artis tidak dikenal</string>

@@ -70,6 +70,14 @@
     <string name="no_folder">無</string>
     <string name="outside_folders">不在資料夾中</string>
     <string name="scan_again">重新掃描</string>
+    <string name="backup">備份</string>
+    <string name="backup_content">收聽記錄與設定</string>
+    <string name="backup_save">儲存備份</string>
+    <string name="backup_restore">還原備份</string>
+    <string name="backup_saved">備份已儲存</string>
+    <string name="backup_failed">無法儲存備份</string>
+    <string name="backup_restored">備份已還原</string>
+    <string name="backup_unreadable">此檔案不是 Cimaise 備份</string>
     <string name="disc">第 %1$d 張</string>
     <string name="various_artists">合輯藝人</string>
     <string name="unknown_band">未知藝人</string>

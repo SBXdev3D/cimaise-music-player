@@ -70,6 +70,14 @@
     <string name="no_folder">لا شيء</string>
     <string name="outside_folders">خارج المجلدات</string>
     <string name="scan_again">إعادة الفحص</string>
+    <string name="backup">النسخ الاحتياطي</string>
+    <string name="backup_content">سجل الاستماع والإعدادات</string>
+    <string name="backup_save">حفظ نسخة احتياطية</string>
+    <string name="backup_restore">استعادة نسخة احتياطية</string>
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية</string>
+    <string name="backup_failed">تعذر حفظ النسخة الاحتياطية</string>
+    <string name="backup_restored">تمت استعادة النسخة الاحتياطية</string>
+    <string name="backup_unreadable">هذا الملف ليس نسخة احتياطية من Cimaise</string>
     <string name="disc">القرص %1$d</string>
     <string name="various_artists">فنانون متنوعون</string>
     <string name="unknown_band">فنان غير معروف</string>

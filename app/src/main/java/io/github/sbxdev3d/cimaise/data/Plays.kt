@@ -32,6 +32,12 @@ interface PlayDao {
     @Insert
     suspend fun insert(play: Play)
 
+    @Insert
+    suspend fun insert(plays: List<Play>)
+
+    @Query("SELECT * FROM plays ORDER BY startedAt")
+    suspend fun all(): List<Play>
+
     @Query("SELECT albumId, SUM(listenedMs) AS totalMs FROM plays GROUP BY albumId ORDER BY totalMs DESC LIMIT :limit")
     fun topAlbums(limit: Int): Flow<List<AlbumTime>>
 

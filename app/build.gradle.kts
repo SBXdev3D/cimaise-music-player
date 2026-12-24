@@ -96,4 +96,6 @@ dependencies {
     baselineProfile(project(":benchmark"))
 
     testImplementation(libs.junit)
+    // Android has its own copy, which only works on a phone.
+    testImplementation(libs.json)
 }

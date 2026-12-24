@@ -2,16 +2,18 @@ package io.github.sbxdev3d.cimaise.ui
 
 import android.net.Uri
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -23,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +54,7 @@ import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.playback.title
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
     Home("home", R.string.home, R.drawable.ic_home),
@@ -81,6 +85,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
 
     val resources = LocalResources.current
     var notice by remember { mutableStateOf<Notice?>(null) }
+    LaunchedEffect(viewModel, resources) {
+        viewModel.messages.collect { notice = Notice(resources.getString(it)) }
+    }
     val actions = remember(viewModel, resources) {
         fun announce(@StringRes text: Int, tracks: List<Track>) {
             val name = tracks.singleOrNull()?.title ?: tracks.first().album
@@ -186,6 +193,13 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                     val minSeconds by viewModel.settings.minSeconds.collectAsStateWithLifecycle()
                     val folders by viewModel.folders.collectAsStateWithLifecycle()
                     val excluded by viewModel.settings.excludedFolders.collectAsStateWithLifecycle()
+                    val saveBackup = rememberLauncherForActivityResult(
+                        ActivityResultContracts.CreateDocument("application/json"),
+                    ) { file -> file?.let(viewModel::saveBackup) }
+                    // Any type: many file managers do not recognise JSON.
+                    val restoreBackup = rememberLauncherForActivityResult(
+                        ActivityResultContracts.OpenDocument(),
+                    ) { file -> file?.let(viewModel::restoreBackup) }
                     SettingsScreen(
                         theme = theme,
                         onTheme = viewModel.settings::setTheme,
@@ -195,6 +209,8 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                         onFolders = { nav.navigate("folders") },
                         albumCount = music.albums.size,
                         onScan = viewModel::refresh,
+                        onSaveBackup = { saveBackup.launch("cimaise-${LocalDate.now()}.json") },
+                        onRestoreBackup = { restoreBackup.launch(arrayOf("*/*")) },
                         onBack = back,
                     )
                 }

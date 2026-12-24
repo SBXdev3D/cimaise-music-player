@@ -70,6 +70,14 @@
     <string name="no_folder">Nessuna</string>
     <string name="outside_folders">Fuori dalle cartelle</string>
     <string name="scan_again">Ripeti la ricerca</string>
+    <string name="backup">Backup</string>
+    <string name="backup_content">Cronologia di ascolto e impostazioni</string>
+    <string name="backup_save">Salva un backup</string>
+    <string name="backup_restore">Ripristina un backup</string>
+    <string name="backup_saved">Backup salvato</string>
+    <string name="backup_failed">Impossibile salvare il backup</string>
+    <string name="backup_restored">Backup ripristinato</string>
+    <string name="backup_unreadable">Questo file non è un backup di Cimaise</string>
     <string name="disc">Disco %1$d</string>
     <string name="various_artists">Artisti vari</string>
     <string name="unknown_band">Artista sconosciuto</string>

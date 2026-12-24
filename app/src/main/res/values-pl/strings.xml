@@ -70,6 +70,14 @@
     <string name="no_folder">Brak</string>
     <string name="outside_folders">Poza folderami</string>
     <string name="scan_again">Skanuj ponownie</string>
+    <string name="backup">Kopia zapasowa</string>
+    <string name="backup_content">Historia słuchania i ustawienia</string>
+    <string name="backup_save">Zapisz kopię zapasową</string>
+    <string name="backup_restore">Przywróć kopię zapasową</string>
+    <string name="backup_saved">Zapisano kopię zapasową</string>
+    <string name="backup_failed">Nie udało się zapisać kopii zapasowej</string>
+    <string name="backup_restored">Przywrócono kopię zapasową</string>
+    <string name="backup_unreadable">Ten plik nie jest kopią zapasową Cimaise</string>
     <string name="disc">Płyta %1$d</string>
     <string name="various_artists">Różni artyści</string>
     <string name="unknown_band">Nieznany artysta</string>
