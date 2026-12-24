@@ -21,11 +21,13 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Settings:** theme, hide short recordings, choose folders, scan again
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
 
-No account, no ads. The app does not ask for internet access.
+No account, no ads. The app does not ask for internet access: see the [privacy policy](docs/PRIVACY.md).
+
+In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, and Simplified and Traditional Chinese. On Android 13 and later, the language can be chosen for the app alone in the phone's settings.
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: languages and the release.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: trying it on real phones, then Google Play.
 
 ## Build
 
