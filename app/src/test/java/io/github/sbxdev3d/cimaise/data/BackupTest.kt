@@ -75,4 +75,16 @@ class BackupTest {
         val library = listOf(track(5, "Second Wind", durationMs = 90_000), track(6, "Second Wind", durationMs = 201_000))
         assertEquals(6L, backup.playsFor(library)[1].trackId)
     }
+
+    @Test
+    fun `restoring twice adds nothing, and finds music copied in between`() {
+        val first = changesToRestore(backup.playsFor(emptyList()), present = emptyList())
+        assertEquals(listOf(0L, 0L, 0L), first.map { it.trackId })
+        val present = first.mapIndexed { i, play -> play.copy(id = i + 1L) } + play(9).copy(id = 4)
+        assertEquals(emptyList<Play>(), changesToRestore(backup.playsFor(emptyList()), present))
+        assertEquals(
+            listOf(play(71, startedAt = 1).copy(id = 1), play(72, startedAt = 2).copy(id = 2)),
+            changesToRestore(backup.playsFor(listOf(harbour.copy(id = 71), wind.copy(id = 72))), present),
+        )
+    }
 }

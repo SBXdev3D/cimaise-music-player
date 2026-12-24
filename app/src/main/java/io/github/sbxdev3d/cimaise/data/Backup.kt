@@ -145,6 +145,22 @@ data class Backup(
     }
 }
 
+/**
+ * What to save so that [present] also holds [restored]. Listens that are already there are left alone, so
+ * restoring twice changes nothing, unless their track was missing then and has been copied to the phone since.
+ */
+fun changesToRestore(restored: List<Play>, present: List<Play>): List<Play> {
+    val known = present.associateByTo(HashMap()) { it.startedAt }
+    return restored.mapNotNull { play ->
+        val old = known[play.startedAt]
+        when {
+            old == null -> play.also { known[play.startedAt] = it }
+            old.trackId == 0L && play.trackId != 0L -> old.copy(trackId = play.trackId, albumId = play.albumId)
+            else -> null
+        }
+    }
+}
+
 /** Writes backups to files chosen by the user, and reads them back. */
 class BackupFiles(
     private val context: Context,
@@ -163,15 +179,11 @@ class BackupFiles(
         written != null
     }
 
-    /**
-     * Adds the listens that are not there yet, so nothing is lost and restoring twice changes nothing.
-     * False when the file is not a backup.
-     */
+    /** Adds to the history without removing anything from it. False when the file is not a backup. */
     suspend fun restore(file: Uri): Boolean = withContext(Dispatchers.IO) {
         val text = opening { context.contentResolver.openInputStream(file)?.use { it.readUpTo(MAX_BYTES) } }
         val backup = text?.let(Backup::decode) ?: return@withContext false
-        val known = plays.all().mapTo(HashSet()) { it.startedAt }
-        plays.insert(backup.playsFor(library.tracksById().values).filter { known.add(it.startedAt) })
+        plays.save(changesToRestore(backup.playsFor(library.tracksById().values), plays.all()))
         settings.restore(backup.settings)
         true
     }
