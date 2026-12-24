@@ -41,10 +41,10 @@ class ListeningTest {
 
     @Test
     fun `durations are readable`() {
-        assertEquals("6 h 42 min", formatListening(402 * 60_000L))
-        assertEquals("48 min", formatListening(48 * 60_000L))
-        assertEquals("< 1 min", formatListening(35_000))
-        assertEquals("0 min", formatListening(0))
+        assertEquals(6 to 42, hoursAndMinutes(402 * 60_000L))
+        assertEquals(0 to 48, hoursAndMinutes(48 * 60_000L))
+        assertEquals(0 to 0, hoursAndMinutes(35_000))
+        assertEquals(0 to 0, hoursAndMinutes(0))
         assertEquals("3:07", formatDuration(187_000))
         assertEquals("1:02:07", formatDuration(3_727_000))
     }

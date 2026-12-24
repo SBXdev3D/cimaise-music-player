@@ -1,0 +1,21 @@
+Cimaise spielt die Musikdateien auf deinem Handy ab. Eine Cimaise ist die Schiene, an der in einer Galerie die Bilder hängen: Hier sind die Cover die Bilder, und die App hält sich zurück.
+
+HÖREN
+- Player im Vollbild mit Zufallswiedergabe, Wiederholung und genauer Positionsleiste
+- Wiedergabe im Hintergrund, steuerbar über Benachrichtigung, Sperrbildschirm, Kopfhörer und Bluetooth
+- Playlist und Position im Titel bleiben erhalten, wenn die App geschlossen oder das Handy neu gestartet wird
+
+FINDEN
+- Nach Alben oder Künstlern stöbern
+- Suche schon beim Tippen, unabhängig von Akzenten, Großschreibung und Satzzeichen
+- Ordner auswählen und kurze Aufnahmen ausblenden
+
+GENIESSEN
+- Deine Lieblingsalben und Lieblingskünstler und deine Hörzeit der Woche
+- Helles und dunkles Design
+
+PRIVAT
+- Kein Konto, keine Werbung, kein Tracking
+- Die App hat keine Internetberechtigung: Sie kann nichts versenden
+
+Cimaise spielt die Dateien ab, die du schon hast. Streaming und Downloads gibt es nicht.

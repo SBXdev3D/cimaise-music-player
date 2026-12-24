@@ -1,0 +1,21 @@
+O Cimaise toca os arquivos de música do seu celular. Uma cimaise é o trilho onde se penduram os quadros em uma galeria: aqui os quadros são as capas, e o app fica em segundo plano.
+
+OUÇA
+- Player em tela cheia com modo aleatório, repetição e barra de posição precisa
+- Reprodução em segundo plano, com controles na notificação, na tela de bloqueio, nos fones e por Bluetooth
+- Sua playlist e sua posição na faixa são mantidas quando o app fecha ou o celular reinicia
+
+ENCONTRE
+- Navegue por álbum ou artista
+- Busque enquanto digita, sem se preocupar com acentos, maiúsculas ou pontuação
+- Escolha as pastas a incluir e oculte gravações curtas
+
+APROVEITE
+- Veja seus álbuns e artistas favoritos e seu tempo de escuta da semana
+- Temas claro e escuro
+
+EM PARTICULAR
+- Sem conta, sem anúncios, sem rastreamento
+- O app não tem permissão de acesso à internet: não consegue enviar nada
+
+O Cimaise toca os arquivos que você já tem. Não oferece streaming nem downloads.

@@ -1,0 +1,21 @@
+Cimaise lit les fichiers musicaux de votre téléphone. La cimaise est le rail auquel on accroche les tableaux dans une galerie : ici, les tableaux sont les pochettes, et l’application se fait discrète.
+
+ÉCOUTER
+- Lecteur plein écran avec lecture aléatoire, répétition et barre de lecture précise
+- Lecture en arrière-plan, avec commandes dans la notification, sur l’écran verrouillé, au casque et en Bluetooth
+- Votre playlist et votre position dans le titre sont conservées quand l’application se ferme ou que le téléphone redémarre
+
+TROUVER
+- Parcourez vos albums et vos artistes
+- La recherche répond pendant la saisie, sans tenir compte des accents, des majuscules ni de la ponctuation
+- Choisissez les dossiers à inclure et masquez les enregistrements courts
+
+APPRÉCIER
+- Retrouvez vos albums et artistes préférés, et votre temps d’écoute de la semaine
+- Thèmes clair et sombre
+
+EN PRIVÉ
+- Ni compte, ni publicité, ni pistage
+- L’application n’a pas l’autorisation d’accéder à Internet : elle ne peut rien envoyer
+
+Cimaise lit les fichiers que vous possédez déjà. Elle ne propose ni streaming ni téléchargement.

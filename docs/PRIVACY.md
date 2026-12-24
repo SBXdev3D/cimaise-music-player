@@ -1,0 +1,25 @@
+# Privacy policy
+
+*Cimaise, the music player for Android. Last changed on 24 December 2026.*
+
+**Cimaise collects nothing.** There is no account, no advertising and no tracking, and the developer receives no data about you. The app does not have Android's internet permission, so it cannot send anything itself.
+
+## What stays on your phone
+
+- **Your music:** Cimaise asks for access to your audio files to list and play them. It never changes or deletes them.
+- **Your listening history:** which tracks you played, when, and for how long. It is used only to show your favourites and your listening time on the Home screen.
+- **Your playlist and settings.**
+
+To erase the history, the playlist and the settings, clear the app's storage in Android's settings or uninstall the app.
+
+## Android's backup
+
+If backup is turned on in your phone's settings, Android itself can save the listening history and the settings of Cimaise to your own Google account or copy them to your next phone, as it does for other apps. Google's privacy policy applies to that backup, and the developer has no access to it. You can turn it off in your phone's settings. The playlist and your music files are not part of it.
+
+## Other apps and devices
+
+The title, artist and cover of the track being played are given to Android so that it can show them in the notification, on the lock screen and on connected Bluetooth devices.
+
+## Questions
+
+Ask in the [project's issues](https://github.com/SBXdev3D/Cimaise-Music-Player/issues). Issues are public, so leave personal details out.

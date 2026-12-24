@@ -93,9 +93,14 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 6. Release
 
-- [ ] French and Simplified Chinese translations
-- [ ] TalkBack and large text checked on every screen
-- [ ] Final icon, store listing, privacy policy, signing key (kept out of the repo)
+- [x] French and Simplified Chinese translations, and fourteen more languages
+- [ ] Translations read by people who speak the language
+- [x] Large text checked on every screen
+- [x] Every button has a name for screen readers
+- [ ] TalkBack tried on a phone
+- [x] Store texts (`fastlane/metadata`) and [privacy policy](PRIVACY.md)
+- [ ] Final icon, store screenshots
+- [ ] Signing key (kept out of the repo)
 - [ ] Name checked in the INPI and EUIPO trademark databases
 - [ ] Closed test on Google Play
 

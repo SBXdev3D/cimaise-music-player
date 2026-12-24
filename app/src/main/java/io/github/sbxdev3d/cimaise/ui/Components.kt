@@ -55,6 +55,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
+import io.github.sbxdev3d.cimaise.data.hoursAndMinutes
 import io.github.sbxdev3d.cimaise.playback.albumArt
 
 val CoverShape = RoundedCornerShape(2.dp)
@@ -234,6 +235,17 @@ fun TrackTitle(title: String, isPlaying: Boolean, maxLines: Int = 1) {
 @Composable
 fun SearchAction(onSearch: () -> Unit) =
     ActionIcon(R.drawable.ic_search, stringResource(R.string.search), onClick = onSearch)
+
+/** "6 h 42 min", "48 min", "< 1 min" */
+@Composable
+fun formatListening(ms: Long): String {
+    val (hours, minutes) = hoursAndMinutes(ms)
+    return when {
+        hours > 0 -> stringResource(R.string.hours_and_minutes, hours, minutes)
+        minutes == 0 && ms > 0 -> stringResource(R.string.under_a_minute)
+        else -> stringResource(R.string.minutes, minutes)
+    }
+}
 
 @Composable
 fun OneLine(text: String, modifier: Modifier = Modifier) {

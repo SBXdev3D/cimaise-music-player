@@ -18,7 +18,7 @@ Local music player for Android phones. Read `docs/PLAN.md` before starting: it h
 ## Rules
 
 - Match the mock-ups in `docs/mockups/`. No pill shapes, shadows or coloured section backgrounds.
-- Every visible text goes in `strings.xml`.
+- Every visible text goes in `strings.xml`, with its translation in each `values-*` folder. Lint fails if one is missing.
 - Do not add the internet permission.
 - `PlaybackService` rebuilds file addresses from track ids, because other apps can connect to the session. Keep it that way.
 - The database holds the user's listening history: any schema change needs a migration, never a destructive reset. Commit the files in `app/schemas`.

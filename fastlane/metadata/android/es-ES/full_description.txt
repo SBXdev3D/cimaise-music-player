@@ -1,0 +1,21 @@
+Cimaise reproduce los archivos de música de tu teléfono. Una cimaise es el riel del que cuelgan los cuadros en una galería: aquí los cuadros son las portadas, y la aplicación se mantiene en segundo plano.
+
+ESCUCHA
+- Reproductor a pantalla completa con modo aleatorio, repetición y una barra de posición precisa
+- Reproducción en segundo plano, con controles en la notificación, la pantalla de bloqueo, los auriculares y por Bluetooth
+- Tu playlist y tu posición en la canción se conservan al cerrar la aplicación o reiniciar el teléfono
+
+ENCUENTRA
+- Explora por álbum o artista
+- Busca mientras escribes, sin preocuparte por tildes, mayúsculas ni puntuación
+- Elige qué carpetas incluir y oculta las grabaciones cortas
+
+DISFRUTA
+- Consulta tus álbumes y artistas favoritos, y tu tiempo de escucha de la semana
+- Temas claro y oscuro
+
+EN PRIVADO
+- Sin cuenta, sin anuncios, sin seguimiento
+- La aplicación no tiene permiso de acceso a Internet: no puede enviar nada
+
+Cimaise reproduce los archivos que ya tienes. No ofrece streaming ni descargas.
