@@ -99,7 +99,8 @@ Each one ends with the build green and the app checked on a real phone.
 - [x] Every button has a name for screen readers
 - [ ] TalkBack tried on a phone
 - [x] Store texts (`fastlane/metadata`) and [privacy policy](PRIVACY.md)
-- [ ] Final icon, store screenshots
+- [x] Final icon
+- [ ] Store screenshots
 - [ ] Signing key (kept out of the repo)
 - [ ] Name checked in the INPI and EUIPO trademark databases
 - [ ] Closed test on Google Play
