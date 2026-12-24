@@ -414,7 +414,7 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, modifier: Modi
 
 /** Read again each time the app comes back to the front, so it is right from the first frame. */
 @Composable
-private fun rememberPosition(state: PlayerState, player: PlayerConnection): State<Long> {
+internal fun rememberPosition(state: PlayerState, player: PlayerConnection): State<Long> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     return produceState(player.positionMs, state.index, state.current?.mediaId, state.isPlaying, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

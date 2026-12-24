@@ -36,7 +36,17 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="shuffle">Shuffle</string>
-    <string name="remove_from_playlist">Remove %1$s from playlist</string>
+    <string name="remove">Remove</string>
+    <string name="removed">Removed %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="tracks_and_time_left">%1$s, %2$s left</string>
+    <string name="play_next">Play next</string>
+    <string name="plays_next">%1$s plays next</string>
+    <string name="add_to_playlist">Add to playlist</string>
+    <string name="added_to_playlist">%1$s added to playlist</string>
+    <string name="more_actions">More actions</string>
     <string name="clear">Clear</string>
     <string name="playlist_empty">Nothing is playing. Choose an album to fill the playlist.</string>
 

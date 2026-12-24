@@ -37,6 +37,7 @@ fun HomeScreen(
     onAlbum: (Long) -> Unit,
     onBand: (String) -> Unit,
     onSettings: () -> Unit,
+    actions: PlaylistActions,
 ) {
     val hasHistory = state.favouriteAlbums.isNotEmpty()
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
@@ -55,7 +56,7 @@ fun HomeScreen(
                 contentPadding = PaddingValues(horizontal = ScreenMargin),
             ) {
                 items(if (hasHistory) state.favouriteAlbums else state.recentAlbums, key = { it.id }) { album ->
-                    AlbumTile(album, { onAlbum(album.id) }, Modifier.width(216.dp))
+                    AlbumTile(album, { onAlbum(album.id) }, actions, Modifier.width(216.dp))
                 }
             }
         }

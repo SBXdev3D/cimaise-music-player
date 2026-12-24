@@ -16,7 +16,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Albums:** every album on the phone, sorted by date added, title or band
 - **Bands:** every band, with its albums
 - **Player:** full screen, with a seek bar, shuffle and repeat; swipe down to close it
-- **Playlist:** the tracks being played; jump to one, remove one, or clear it
+- **Playlist:** the tracks being played, kept when the app closes or the phone restarts; jump to one, drag to reorder, swipe to remove, or clear it. A long press on a track or an album adds it
 - **Settings:** theme, hiding short recordings, scanning again
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
 
@@ -24,7 +24,7 @@ No account, no ads. The app does not ask for internet access.
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: the playlist.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: search.
 
 ## Build
 
