@@ -20,6 +20,7 @@
     <string name="sort_title">제목</string>
     <string name="sort_band">아티스트</string>
     <string name="cover_size">커버 크기</string>
+    <string name="cover_size_list">목록</string>
     <string name="cover_size_small">작게</string>
     <string name="cover_size_medium">보통</string>
     <string name="cover_size_large">크게</string>
@@ -30,6 +31,9 @@
     <string name="player">플레이어</string>
     <string name="open_player">플레이어 열기</string>
     <string name="close_player">플레이어 닫기</string>
+    <string name="cover">커버</string>
+    <string name="show_cover">전체 화면으로 보기</string>
+    <string name="close_cover">커버 닫기</string>
     <string name="open_playlist">재생목록 열기</string>
     <string name="track_position">곡 재생 위치</string>
     <string name="position_of_duration">%2$s 중 %1$s</string>

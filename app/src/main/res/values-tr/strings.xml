@@ -20,6 +20,7 @@
     <string name="sort_title">Başlık</string>
     <string name="sort_band">Sanatçı</string>
     <string name="cover_size">Kapak boyutu</string>
+    <string name="cover_size_list">Liste</string>
     <string name="cover_size_small">Küçük</string>
     <string name="cover_size_medium">Orta</string>
     <string name="cover_size_large">Büyük</string>
@@ -30,6 +31,9 @@
     <string name="player">Oynatıcı</string>
     <string name="open_player">Oynatıcıyı aç</string>
     <string name="close_player">Oynatıcıyı kapat</string>
+    <string name="cover">Kapak</string>
+    <string name="show_cover">Tam ekran göster</string>
+    <string name="close_cover">Kapağı kapat</string>
     <string name="open_playlist">Çalma listesini aç</string>
     <string name="track_position">Parçadaki konum</string>
     <string name="position_of_duration">%1$s / %2$s</string>

@@ -20,6 +20,7 @@
     <string name="sort_title">Titre</string>
     <string name="sort_band">Artiste</string>
     <string name="cover_size">Taille des pochettes</string>
+    <string name="cover_size_list">Liste</string>
     <string name="cover_size_small">Petite</string>
     <string name="cover_size_medium">Moyenne</string>
     <string name="cover_size_large">Grande</string>
@@ -30,6 +31,9 @@
     <string name="player">Lecteur</string>
     <string name="open_player">Ouvrir le lecteur</string>
     <string name="close_player">Fermer le lecteur</string>
+    <string name="cover">Pochette</string>
+    <string name="show_cover">Afficher en plein écran</string>
+    <string name="close_cover">Fermer la pochette</string>
     <string name="open_playlist">Ouvrir la playlist</string>
     <string name="track_position">Position dans le titre</string>
     <string name="position_of_duration">%1$s sur %2$s</string>

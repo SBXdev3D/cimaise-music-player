@@ -20,6 +20,7 @@
     <string name="sort_title">शीर्षक</string>
     <string name="sort_band">कलाकार</string>
     <string name="cover_size">कवर का आकार</string>
+    <string name="cover_size_list">सूची</string>
     <string name="cover_size_small">छोटा</string>
     <string name="cover_size_medium">मध्यम</string>
     <string name="cover_size_large">बड़ा</string>
@@ -30,6 +31,9 @@
     <string name="player">प्लेयर</string>
     <string name="open_player">प्लेयर खोलें</string>
     <string name="close_player">प्लेयर बंद करें</string>
+    <string name="cover">कवर</string>
+    <string name="show_cover">पूरी स्क्रीन पर दिखाएँ</string>
+    <string name="close_cover">कवर बंद करें</string>
     <string name="open_playlist">प्लेलिस्ट खोलें</string>
     <string name="track_position">गाने में स्थिति</string>
     <string name="position_of_duration">%2$s में से %1$s</string>

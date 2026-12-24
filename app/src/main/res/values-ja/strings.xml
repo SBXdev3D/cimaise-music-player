@@ -20,6 +20,7 @@
     <string name="sort_title">タイトル</string>
     <string name="sort_band">アーティスト</string>
     <string name="cover_size">ジャケットのサイズ</string>
+    <string name="cover_size_list">リスト</string>
     <string name="cover_size_small">小</string>
     <string name="cover_size_medium">中</string>
     <string name="cover_size_large">大</string>
@@ -30,6 +31,9 @@
     <string name="player">プレーヤー</string>
     <string name="open_player">プレーヤーを開く</string>
     <string name="close_player">プレーヤーを閉じる</string>
+    <string name="cover">ジャケット</string>
+    <string name="show_cover">全画面で表示</string>
+    <string name="close_cover">ジャケットを閉じる</string>
     <string name="open_playlist">再生リストを開く</string>
     <string name="track_position">再生位置</string>
     <string name="position_of_duration">%1$s / %2$s</string>

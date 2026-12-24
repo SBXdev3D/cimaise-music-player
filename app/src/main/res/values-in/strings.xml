@@ -20,6 +20,7 @@
     <string name="sort_title">Judul</string>
     <string name="sort_band">Artis</string>
     <string name="cover_size">Ukuran sampul</string>
+    <string name="cover_size_list">Daftar</string>
     <string name="cover_size_small">Kecil</string>
     <string name="cover_size_medium">Sedang</string>
     <string name="cover_size_large">Besar</string>
@@ -30,6 +31,9 @@
     <string name="player">Pemutar</string>
     <string name="open_player">Buka pemutar</string>
     <string name="close_player">Tutup pemutar</string>
+    <string name="cover">Sampul</string>
+    <string name="show_cover">Tampilkan layar penuh</string>
+    <string name="close_cover">Tutup sampul</string>
     <string name="open_playlist">Buka playlist</string>
     <string name="track_position">Posisi dalam lagu</string>
     <string name="position_of_duration">%1$s dari %2$s</string>

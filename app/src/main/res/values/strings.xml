@@ -25,6 +25,7 @@
     <string name="sort_title">Title</string>
     <string name="sort_band">Band</string>
     <string name="cover_size">Cover size</string>
+    <string name="cover_size_list">List</string>
     <string name="cover_size_small">Small</string>
     <string name="cover_size_medium">Medium</string>
     <string name="cover_size_large">Large</string>
@@ -36,6 +37,9 @@
     <string name="player">Player</string>
     <string name="open_player">Open player</string>
     <string name="close_player">Close player</string>
+    <string name="cover">Cover</string>
+    <string name="show_cover">Show full screen</string>
+    <string name="close_cover">Close the cover</string>
     <string name="open_playlist">Open playlist</string>
     <string name="track_position">Position in track</string>
     <string name="position_of_duration">%1$s of %2$s</string>

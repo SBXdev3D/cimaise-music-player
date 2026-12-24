@@ -1,8 +1,10 @@
 package io.github.sbxdev3d.cimaise.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.MutatorMutex
@@ -57,6 +59,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -77,6 +80,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -200,6 +206,8 @@ fun PlayerSheet(state: PlayerState, player: PlayerConnection, sheet: PlayerSheet
     val close: () -> Unit = { scope.launch { sheet.settle(open = false) } }
     BackHandler(enabled = sheet.isOpen, onBack = close)
 
+    var coverAlone by rememberSaveable { mutableStateOf(false) }
+
     var height by remember { mutableFloatStateOf(1f) }
     val flick = with(LocalDensity.current) { 400.dp.toPx() }
     val title = stringResource(R.string.player)
@@ -228,11 +236,85 @@ fun PlayerSheet(state: PlayerState, player: PlayerConnection, sheet: PlayerSheet
                 .drawBehind {
                     if (sheet.progress < 1f) drawLine(line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx())
                 }
-                .semantics { paneTitle = title },
+                // Behind the cover alone, the player must not be read out.
+                .then(
+                    if (coverAlone) Modifier.clearAndSetSemantics { } else Modifier.semantics { paneTitle = title },
+                ),
         ) {
-            PlayerContent(item, state, player, close, onPlaylist, onCover = { sheet.fullCover = it })
+            PlayerContent(
+                item,
+                state,
+                player,
+                close,
+                onPlaylist,
+                onShowCover = { coverAlone = true },
+                onCover = { sheet.fullCover = it },
+            )
         }
         MovingCover(item.albumId, sheet, Modifier.align(AbsoluteAlignment.TopLeft))
+        CoverAlone(item.albumId, coverAlone, from = sheet.fullCover, onClose = { coverAlone = false })
+    }
+}
+
+/** The cover and nothing else. It grows out of its place in the player, given by [from]. */
+@Composable
+private fun CoverAlone(albumId: Long, shown: Boolean, from: Rect, onClose: () -> Unit) {
+    val grown by animateFloatAsState(if (shown) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow))
+    BackHandler(enabled = shown, onBack = onClose)
+    HideSystemBars(shown)
+    if (!shown && grown == 0f) return
+
+    val name = stringResource(R.string.cover)
+    val ground = MaterialTheme.colorScheme.background
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawBehind { drawRect(ground, alpha = grown.coerceIn(0f, 1f)) }
+            // While it closes, a tap already belongs to the player again.
+            .then(
+                if (shown) {
+                    Modifier
+                        .clickable(
+                            interactionSource = null,
+                            indication = null,
+                            onClickLabel = stringResource(R.string.close_cover),
+                            onClick = onClose,
+                        )
+                        .semantics { contentDescription = name }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        Cover(
+            albumId,
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    if (!from.isEmpty) {
+                        val scale = lerp(from.width / size.minDimension, 1f, grown)
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = lerp(from.center.x - size.width / 2, 0f, grown)
+                        translationY = lerp(from.center.y - size.height / 2, 0f, grown)
+                    }
+                },
+            shape = RectangleShape,
+            whole = true,
+        )
+    }
+}
+
+/** They come back for a moment with a swipe from the edge. */
+@Composable
+private fun HideSystemBars(hidden: Boolean) {
+    val window = LocalActivity.current?.window ?: return
+    if (!hidden) return
+    DisposableEffect(window) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose { bars.show(WindowInsetsCompat.Type.systemBars()) }
     }
 }
 
@@ -269,12 +351,21 @@ private fun PlayerContent(
     player: PlayerConnection,
     onClose: () -> Unit,
     onPlaylist: () -> Unit,
+    onShowCover: () -> Unit,
     onCover: (Rect) -> Unit,
 ) {
     // Unlike the position on screen, the position in this box does not change while the player slides.
     var box by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val coverName = stringResource(R.string.cover)
     val cover = Modifier
         .aspectRatio(1f)
+        .clickable(
+            interactionSource = null,
+            indication = null,
+            onClickLabel = stringResource(R.string.show_cover),
+            onClick = onShowCover,
+        )
+        .semantics { contentDescription = coverName }
         .onGloballyPositioned { place -> box?.takeIf { it.isAttached }?.let { onCover(it.localBoundingBoxOf(place)) } }
 
     BoxWithConstraints(

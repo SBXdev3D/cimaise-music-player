@@ -20,6 +20,7 @@
     <string name="sort_title">Título</string>
     <string name="sort_band">Artista</string>
     <string name="cover_size">Tamanho das capas</string>
+    <string name="cover_size_list">Lista</string>
     <string name="cover_size_small">Pequeno</string>
     <string name="cover_size_medium">Médio</string>
     <string name="cover_size_large">Grande</string>
@@ -30,6 +31,9 @@
     <string name="player">Player</string>
     <string name="open_player">Abrir o player</string>
     <string name="close_player">Fechar o player</string>
+    <string name="cover">Capa</string>
+    <string name="show_cover">Mostrar em tela cheia</string>
+    <string name="close_cover">Fechar a capa</string>
     <string name="open_playlist">Abrir a playlist</string>
     <string name="track_position">Posição na faixa</string>
     <string name="position_of_duration">%1$s de %2$s</string>
