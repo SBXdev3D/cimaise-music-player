@@ -64,6 +64,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
 
     val openAlbum = { id: Long -> nav.navigate("album/$id") }
     val openBand = { name: String -> nav.navigate("band/${Uri.encode(name)}") }
+    val openSearch = { nav.navigate("search") { launchSingleTop = true } }
     val back: () -> Unit = { nav.popBackStack() }
 
     val scope = rememberCoroutineScope()
@@ -110,14 +111,14 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             Message(stringResource(R.string.library_empty))
                         }
                     } else {
-                        HomeScreen(home, openAlbum, openBand, onSettings = { nav.navigate("settings") }, actions)
+                        HomeScreen(home, openAlbum, openBand, openSearch, onSettings = { nav.navigate("settings") }, actions)
                     }
                 }
                 composable(Tab.Albums.route) {
                     val sort by viewModel.albumSort.collectAsStateWithLifecycle()
-                    AlbumsScreen(music.albums, sort, { viewModel.albumSort.value = it }, openAlbum, actions)
+                    AlbumsScreen(music.albums, sort, { viewModel.albumSort.value = it }, openAlbum, openSearch, actions)
                 }
-                composable(Tab.Bands.route) { BandsScreen(music.bands, openBand) }
+                composable(Tab.Bands.route) { BandsScreen(music.bands, openBand, openSearch) }
                 composable(Tab.Playlist.route) {
                     PlaylistScreen(playerState, viewModel.player) { removed ->
                         notice = Notice(resources.getString(R.string.removed, removed.item.title)) {
@@ -141,6 +142,22 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                     music.band(entry.arguments?.getString("name").orEmpty())?.let {
                         BandScreen(it, openAlbum, actions, back)
                     }
+                }
+                composable("search") {
+                    val index by viewModel.searchIndex.collectAsStateWithLifecycle()
+                    SearchScreen(
+                        index,
+                        playingId = playerState.current?.mediaId?.toLongOrNull(),
+                        onAlbum = openAlbum,
+                        onBand = openBand,
+                        // The rest of its album follows, as when it is chosen on the album page.
+                        onTrack = { track ->
+                            val tracks = music.album(track.albumId)?.tracks ?: listOf(track)
+                            viewModel.player.play(tracks, tracks.indexOf(track).coerceAtLeast(0))
+                        },
+                        actions = actions,
+                        onBack = back,
+                    )
                 }
                 composable("settings") {
                     val theme by viewModel.settings.theme.collectAsStateWithLifecycle()

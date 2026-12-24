@@ -64,6 +64,7 @@ private fun style(size: Int, line: Int, weight: FontWeight, tight: Boolean = fal
 private val Type = Typography(
     headlineLarge = style(32, 40, FontWeight.Medium, tight = true),
     headlineMedium = style(28, 34, FontWeight.Medium, tight = true),
+    titleLarge = style(20, 28, FontWeight.Medium),
     titleMedium = style(17, 24, FontWeight.SemiBold),
     bodyLarge = style(16, 22, FontWeight.Medium),
     bodyMedium = style(14, 20, FontWeight.Normal),

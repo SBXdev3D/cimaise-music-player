@@ -47,11 +47,12 @@ fun AlbumsScreen(
     sort: AlbumSort,
     onSort: (AlbumSort) -> Unit,
     onAlbum: (Long) -> Unit,
+    onSearch: () -> Unit,
     actions: PlaylistActions,
 ) {
     val sorted = remember(albums, sort) { albums.sortedBy(sort) }
     Column {
-        ScreenHeader(stringResource(R.string.albums))
+        ScreenHeader(stringResource(R.string.albums)) { SearchAction(onSearch) }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -93,9 +94,9 @@ private fun AlbumGrid(albums: List<Album>, onAlbum: (Long) -> Unit, actions: Pla
 }
 
 @Composable
-fun BandsScreen(bands: List<Band>, onBand: (String) -> Unit) {
+fun BandsScreen(bands: List<Band>, onBand: (String) -> Unit, onSearch: () -> Unit) {
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
-        item { ScreenHeader(stringResource(R.string.bands)) }
+        item { ScreenHeader(stringResource(R.string.bands)) { SearchAction(onSearch) } }
         items(bands, key = { it.name }) { band ->
             LineRow(onClick = { onBand(band.name) }) {
                 Cover(band.albums.first().id, Modifier.size(40.dp), CircleShape)
@@ -166,14 +167,7 @@ fun AlbumScreen(
                     Modifier.widthIn(min = 20.dp),
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        track.title,
-                        style = if (track.id == playingId) {
-                            MaterialTheme.typography.titleMedium
-                        } else {
-                            MaterialTheme.typography.bodyLarge
-                        },
-                    )
+                    TrackTitle(track.title, track.id == playingId, maxLines = Int.MAX_VALUE)
                     if (track.artist != album.band) SmallLine(track.artist)
                 }
                 SmallLine(formatDuration(track.durationMs))

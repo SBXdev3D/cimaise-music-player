@@ -36,6 +36,7 @@ fun HomeScreen(
     state: HomeState,
     onAlbum: (Long) -> Unit,
     onBand: (String) -> Unit,
+    onSearch: () -> Unit,
     onSettings: () -> Unit,
     actions: PlaylistActions,
 ) {
@@ -43,6 +44,7 @@ fun HomeScreen(
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             ScreenHeader(stringResource(R.string.home)) {
+                SearchAction(onSearch)
                 ActionIcon(R.drawable.ic_settings, stringResource(R.string.settings), onClick = onSettings)
             }
         }

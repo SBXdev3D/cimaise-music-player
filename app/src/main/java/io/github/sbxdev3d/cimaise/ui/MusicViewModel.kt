@@ -8,9 +8,11 @@ import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
 import io.github.sbxdev3d.cimaise.data.Library
+import io.github.sbxdev3d.cimaise.data.SearchIndex
 import io.github.sbxdev3d.cimaise.data.dailyTotals
 import io.github.sbxdev3d.cimaise.data.weekStart
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -45,6 +48,12 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     /** Null until the first scan has finished. */
     private val _library = MutableStateFlow<Library?>(null)
     val library: StateFlow<Library?> = _library
+
+    /** Prepared when the search opens, then kept up to date until it closes. */
+    val searchIndex: StateFlow<SearchIndex?> = _library
+        .map { it?.let(::SearchIndex) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val albumSort = MutableStateFlow(AlbumSort.Recent)
 

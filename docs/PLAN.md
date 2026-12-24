@@ -69,9 +69,9 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 3. Search
 
-- [ ] One search across albums, bands and tracks, from Home, Albums and Bands
-- [ ] Ignores accents and capitals ("beyonce" finds "Beyoncé")
-- [ ] Results as you type
+- [x] One search across albums, bands and tracks, from Home, Albums and Bands
+- [x] Ignores accents and capitals ("beyonce" finds "Beyoncé")
+- [x] Results as you type
 
 ### 4. Library control
 
