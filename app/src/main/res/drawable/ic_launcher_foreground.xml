@@ -1,20 +1,25 @@
-<!-- A cover hanging from the gallery rail that gives the app its name. -->
+<!-- A C for Cimaise, drawn in one stroke around the centre of a record. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <path android:pathData="M75.56,35.13C71.69,31 66.57,28.1 61.11,26.9C55.64,25.69 49.85,26.2 44.73,28.28C39.6,30.36 35.17,34.01 32.16,38.58C29.16,43.14 27.59,48.6 27.7,54C27.81,59.4 29.59,64.72 32.7,69.05C35.81,73.39 40.24,76.72 45.19,78.51C50.15,80.29 55.62,80.53 60.65,79.21C65.69,77.89 70.27,75.02 73.62,71.13A5.6,5.6 0,0 0 65.3,63.64C63.29,65.71 60.66,67.13 57.89,67.69C55.11,68.24 52.21,67.93 49.67,66.84C47.13,65.75 44.97,63.89 43.54,61.6C42.1,59.32 41.39,56.63 41.5,54C41.61,51.37 42.53,48.82 44.07,46.76C45.61,44.71 47.77,43.17 50.14,42.38C52.51,41.58 55.09,41.54 57.43,42.21C59.77,42.88 61.86,44.27 63.37,46.1A8.2,8.2 0,0 0 75.56,35.13Z">
+        <aapt:attr name="android:fillColor">
+            <!-- The colours follow the stroke. Android counts clockwise from the right, so from its lower end. -->
+            <gradient
+                android:type="sweep"
+                android:centerX="54.6"
+                android:centerY="54">
+                <item android:color="#FF8A5BFF" android:offset="0.117" />
+                <item android:color="#FFE8408F" android:offset="0.372" />
+                <item android:color="#FFFF6B5E" android:offset="0.628" />
+                <item android:color="#FFFFD27A" android:offset="0.883" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:pathData="M0,36H108"
-        android:strokeColor="#FF14171A"
-        android:strokeWidth="2" />
-    <path
-        android:pathData="M54,36L40,50M54,36L68,50"
-        android:strokeColor="#FF14171A"
-        android:strokeWidth="1.5" />
-    <!-- The record is a hole in the cover, so it also shows in themed icons, which only keep the outline. -->
-    <path
-        android:fillColor="#FF14171A"
-        android:fillType="evenOdd"
-        android:pathData="M37,50h34v34h-34zM44,67a10,10 0,1 0,20 0a10,10 0,1 0,-20 0M51.5,67a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+        android:fillColor="#FFFFD27A"
+        android:pathData="M50,54a4.6,4.6 0,1 0 9.2,0a4.6,4.6 0,1 0 -9.2,0Z" />
 </vector>
