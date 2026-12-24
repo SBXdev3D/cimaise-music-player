@@ -19,7 +19,8 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Search:** albums, bands and tracks as you type, without minding accents, capitals or punctuation
 - **Playlist:** the tracks being played, kept when the app closes or the phone restarts; jump to one, drag to reorder, swipe to remove, or clear it. A long press on a track or an album adds it
 - **Settings:** theme, hide short recordings, choose folders, scan again
-- **Backup:** listening history and settings saved to a file, and restored from it, also on another phone. Tracks are recognised by title, artist and album; if you copy your music there later, restore the backup again
+- **Saved playlists:** keep the current playlist under a name, or add to one with a long press on an album or a track; import and export M3U files
+- **Backup:** listening history, saved playlists and settings saved to a file, and restored from it, also on another phone. Tracks are recognised by title, artist and album; if you copy your music there later, restore the backup again
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
 
 No account, no ads. The app does not ask for internet access: see the [privacy policy](docs/PRIVACY.md).
@@ -28,7 +29,7 @@ In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese,
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: saved playlists.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: favourite tracks.
 
 ## Build
 

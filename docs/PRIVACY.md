@@ -8,17 +8,19 @@
 
 - **Your music:** Cimaise asks for access to your audio files to list and play them. It never changes or deletes them.
 - **Your listening history:** which tracks you played, when, and for how long. It is used only to show your favourites and your listening time on the Home screen.
-- **Your playlist and settings.**
+- **Your playlists and settings.**
 
-To erase the history, the playlist and the settings, clear the app's storage in Android's settings or uninstall the app.
+To erase the history, the playlists and the settings, clear the app's storage in Android's settings or uninstall the app.
 
 ## Android's backup
 
-If backup is turned on in your phone's settings, Android itself can save the listening history and the settings of Cimaise to your own Google account or copy them to your next phone, as it does for other apps. Google's privacy policy applies to that backup, and the developer has no access to it. You can turn it off in your phone's settings. The playlist and your music files are not part of it.
+If backup is turned on in your phone's settings, Android itself can save the listening history, the saved playlists and the settings of Cimaise to your own Google account or copy them to your next phone, as it does for other apps. Google's privacy policy applies to that backup, and the developer has no access to it. You can turn it off in your phone's settings. The playlist being played and your music files are not part of it.
 
 ## Backups you make yourself
 
-"Save a backup" in the settings writes your listening history, the names of the tracks you played and your settings to a file, in the place you choose. The file is not encrypted: anyone who has it can read it. If you choose a folder that another app sends to the cloud, that app's privacy policy applies.
+"Save a backup" in the settings writes your listening history, the names of the tracks you played, your saved playlists and your settings to a file, in the place you choose. The file is not encrypted: anyone who has it can read it. If you choose a folder that another app sends to the cloud, that app's privacy policy applies.
+
+A playlist exported as an M3U file holds its name and, for each track, the artist, the title and the place of the file on your phone.
 
 ## Other apps and devices
 

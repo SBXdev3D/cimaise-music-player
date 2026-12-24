@@ -11,8 +11,14 @@ import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
 import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.Library
+import io.github.sbxdev3d.cimaise.data.PlayedTrack
+import io.github.sbxdev3d.cimaise.data.PlaylistDao
+import io.github.sbxdev3d.cimaise.data.PlaylistEntry
+import io.github.sbxdev3d.cimaise.data.PlaylistOnPhone
 import io.github.sbxdev3d.cimaise.data.SearchIndex
+import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.dailyTotals
+import io.github.sbxdev3d.cimaise.data.sortedByName
 import io.github.sbxdev3d.cimaise.data.weekStart
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -45,6 +52,9 @@ data class HomeState(
     val weekStart: LocalDate = LocalDate.now(),
     val week: List<Long> = List(7) { 0L },
 )
+
+/** A text to show once, by its number in the resources. */
+class UiMessage(val text: Int, vararg val details: Any)
 
 class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -132,25 +142,71 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         refresh()
     }
 
-    private val _messages = Channel<Int>(Channel.BUFFERED)
-
-    /** Texts to show once, by their number in the resources. */
-    val messages: Flow<Int> = _messages.receiveAsFlow()
+    private val _messages = Channel<UiMessage>(Channel.BUFFERED)
+    val messages: Flow<UiMessage> = _messages.receiveAsFlow()
 
     // In the scope of the app, so that leaving it halfway does not cut the file short.
     fun saveBackup(file: Uri) {
         cimaise.scope.launch {
-            _messages.send(if (cimaise.backups.save(file)) R.string.backup_saved else R.string.backup_failed)
+            say(if (cimaise.backups.save(file)) R.string.backup_saved else R.string.backup_failed)
         }
     }
 
     fun restoreBackup(file: Uri) {
         cimaise.scope.launch {
             val restored = cimaise.backups.restore(file)
-            _messages.send(if (restored) R.string.backup_restored else R.string.backup_unreadable)
+            say(if (restored) R.string.backup_restored else R.string.backup_unreadable)
             if (restored) viewModelScope.launch { refresh() }
         }
     }
+
+    /** The named playlists in alphabetical order, or null until they are read. */
+    val playlists: StateFlow<List<PlaylistOnPhone>?> = combine(
+        cimaise.playlists.follow(),
+        // Every track, also those left out of the library by the settings.
+        _library.filterNotNull().map { TrackFinder(cimaise.library.tracksById().values) },
+    ) { playlists, finder ->
+        playlists.map { PlaylistOnPhone.of(it, finder) }.sortedByName { it.name }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun createPlaylist(name: String, tracks: List<PlayedTrack>) = edit {
+        create(name, tracks)
+        say(R.string.saved_in, name)
+    }
+
+    fun addToPlaylist(playlist: PlaylistOnPhone, tracks: List<PlayedTrack>) = edit {
+        append(playlist.id, tracks)
+        say(R.string.saved_in, playlist.name)
+    }
+
+    fun renamePlaylist(id: Long, name: String) = edit { rename(id, name) }
+
+    fun deletePlaylist(playlist: PlaylistOnPhone) = edit { delete(playlist.id) }
+
+    fun putBack(deleted: PlaylistOnPhone) = edit { putBack(deleted.saved) }
+
+    fun moveInPlaylist(moved: PlaylistEntry, target: PlaylistEntry) =
+        edit { move(moved.saved.playlistId, moved.saved.id, target.saved.id) }
+
+    fun removeFromPlaylist(entry: PlaylistEntry) = edit { deleteTrack(entry.saved.id) }
+
+    fun putBack(removed: PlaylistEntry) = edit { putBack(removed.saved) }
+
+    fun importPlaylist(file: Uri) = edit {
+        val imported = cimaise.playlistFiles.import(file)
+        if (imported == null) say(R.string.import_failed) else say(R.string.imported, imported.found, imported.total)
+    }
+
+    fun exportPlaylist(file: Uri, playlist: PlaylistOnPhone) = edit {
+        say(if (cimaise.playlistFiles.export(file, playlist)) R.string.exported else R.string.export_failed)
+    }
+
+    /** In the scope of the app, so that a change is kept even when the app is left at once. */
+    private fun edit(change: suspend PlaylistDao.() -> Unit) {
+        cimaise.scope.launch { cimaise.playlists.change() }
+    }
+
+    private suspend fun say(text: Int, vararg details: Any) = _messages.send(UiMessage(text, *details))
 
     override fun onCleared() = player.release()
 

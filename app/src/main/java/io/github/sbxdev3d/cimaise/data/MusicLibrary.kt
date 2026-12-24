@@ -46,6 +46,25 @@ class MusicLibrary(private val context: Context) {
         }
     }
 
+    /** The full address of the file of each track. */
+    suspend fun paths(): Map<Long, String> = withContext(Dispatchers.IO) {
+        @Suppress("DEPRECATION") // Only to compare and write addresses, never to open the files.
+        val path = MediaStore.Audio.Media.DATA
+        try {
+            context.contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Audio.Media._ID, path),
+                "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+                null,
+                null,
+            )?.use { cursor ->
+                buildMap { while (cursor.moveToNext()) cursor.getString(1)?.let { put(cursor.getLong(0), it) } }
+            }.orEmpty()
+        } catch (_: SecurityException) {
+            emptyMap()
+        }
+    }
+
     fun trackIds(): Set<Long> = try {
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,

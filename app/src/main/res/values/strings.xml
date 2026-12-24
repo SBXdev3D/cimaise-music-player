@@ -62,6 +62,24 @@
     <string name="more_actions">More actions</string>
     <string name="clear">Clear</string>
     <string name="playlist_empty">Nothing is playing. Choose an album to fill the playlist.</string>
+    <string name="saved_playlists">Saved playlists</string>
+    <string name="save_current">Save the current playlist</string>
+    <string name="import_playlist">Import an M3U file</string>
+    <string name="no_saved_playlists">No saved playlist yet. Save the current one, or press and hold an album or a track.</string>
+    <string name="new_playlist">New playlist</string>
+    <string name="playlist_name">Name</string>
+    <string name="add_to_saved">Add to a saved playlist</string>
+    <string name="saved_in">Saved in %1$s</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="export_playlist">Export as M3U</string>
+    <string name="exported">Playlist exported</string>
+    <string name="export_failed">The playlist could not be exported</string>
+    <string name="imported">Playlist imported: %1$d of %2$d tracks found</string>
+    <string name="import_failed">No track of this file was found on the phone</string>
+    <string name="not_on_phone">Not on this phone: %1$d</string>
 
     <string name="permission_title">Find the music on this phone</string>
     <string name="permission_body">Cimaise needs access to your audio files to list and play them. Nothing leaves your phone.</string>
@@ -83,7 +101,7 @@
     <string name="outside_folders">Outside any folder</string>
     <string name="scan_again">Scan again</string>
     <string name="backup">Backup</string>
-    <string name="backup_content">Listening history and settings</string>
+    <string name="backup_content">Listening history, saved playlists and settings</string>
     <string name="backup_save">Save a backup</string>
     <string name="backup_restore">Restore a backup</string>
     <string name="backup_saved">Backup saved</string>

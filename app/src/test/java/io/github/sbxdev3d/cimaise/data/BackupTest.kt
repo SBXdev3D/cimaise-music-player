@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BackupTest {
-    private fun track(id: Long, title: String, album: Long = 10, durationMs: Long = 200_000) = Track(
+    private fun track(id: Long, title: String, album: Long = 10, durationMs: Long = 200_000L + title.length) = Track(
         id, title, "Halden Row", "Halden Row", "Low Tide", album, durationMs, number = 1, year = 2020, addedAt = 0,
     )
 
@@ -19,6 +19,7 @@ class BackupTest {
         SettingsCopy(ThemeChoice.Dark, CoverSize.Small, 60, setOf("Ringtones", "")),
         plays = listOf(play(1), play(2), play(3)),
         tracks = listOf(PlayedTrack(harbour), PlayedTrack(wind)),
+        playlists = listOf(PlaylistCopy("Evening", listOf(PlayedTrack(wind), PlayedTrack(harbour))), PlaylistCopy("Empty", emptyList())),
     )
 
     @Test
@@ -36,7 +37,18 @@ class BackupTest {
         assertNull(Backup.decode("[1, 2]"))
         assertNull(Backup.decode(text.dropLast(20)))
         assertNull(Backup.decode(text.replace("\"cimaise\"", "\"other\"")))
-        assertNull(Backup.decode(text.replace("\"version\":1", "\"version\":2")))
+        assertNull(Backup.decode(text.replace("\"version\":2", "\"version\":3")))
+    }
+
+    @Test
+    fun `reads the backups of version 0_9_0, without playlists`() {
+        val old = """{"app":"cimaise","version":1,"settings":{"theme":"Dark","coverSize":"Small","minSeconds":30,
+            "excludedFolders":[]},"tracks":[{"id":1,"title":"A","artist":"B","album":"C","durationMs":9}],
+            "plays":[{"track":1,"album":10,"band":"Halden Row","startedAt":1,"listenedMs":60000}]}"""
+        assertEquals(
+            Backup(SettingsCopy(ThemeChoice.Dark, CoverSize.Small), listOf(play(1)), listOf(PlayedTrack(1, "A", "B", "C", 9))),
+            Backup.decode(old),
+        )
     }
 
     @Test

@@ -120,7 +120,7 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 9. Everyday listening
 
-- [ ] Saved playlists, with import and export as M3U files. Included in the backup
+- [x] Saved playlists, with import and export as M3U files. Included in the backup. Tracks are kept with their names, so that they are found again on another phone
 - [ ] Favourite tracks, marked with a heart
 - [ ] Sleep timer, with "stop at the end of the track"
 - [ ] Home screen widget

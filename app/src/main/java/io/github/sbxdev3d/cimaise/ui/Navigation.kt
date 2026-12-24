@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,8 +52,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.playback.title
+import io.github.sbxdev3d.cimaise.playback.toPlayedTrack
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -86,8 +89,10 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     val resources = LocalResources.current
     var notice by remember { mutableStateOf<Notice?>(null) }
     LaunchedEffect(viewModel, resources) {
-        viewModel.messages.collect { notice = Notice(resources.getString(it)) }
+        viewModel.messages.collect { notice = Notice(resources.getString(it.text, *it.details)) }
     }
+    /** What is to be added to a named playlist, while the choice of the playlist is open. */
+    var saving by remember { mutableStateOf<List<PlayedTrack>?>(null) }
     val actions = remember(viewModel, resources) {
         fun announce(@StringRes text: Int, tracks: List<Track>) {
             val name = tracks.singleOrNull()?.title ?: tracks.first().album
@@ -102,6 +107,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 viewModel.player.add(it)
                 announce(R.string.added_to_playlist, it)
             },
+            save = { tracks -> saving = tracks.map(::PlayedTrack) },
         )
     }
 
@@ -144,11 +150,64 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 }
                 composable(Tab.Bands.route) { BandsScreen(music.bands, openBand, openSearch) }
                 composable(Tab.Playlist.route) {
-                    PlaylistScreen(playerState, viewModel.player) { removed ->
+                    PlaylistScreen(playerState, viewModel.player, onSaved = { nav.navigate("playlists") }) { removed ->
                         notice = Notice(resources.getString(R.string.removed, removed.item.title)) {
                             viewModel.player.undo(removed)
                         }
                     }
+                }
+                composable("playlists") {
+                    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+                    var naming by rememberSaveable { mutableStateOf(false) }
+                    // Any type: apps do not agree on the one of M3U files.
+                    val import = rememberLauncherForActivityResult(
+                        ActivityResultContracts.OpenDocument(),
+                    ) { file -> file?.let(viewModel::importPlaylist) }
+                    SavedPlaylistsScreen(
+                        playlists,
+                        onOpen = { nav.navigate("playlist/$it") },
+                        onSaveCurrent = { naming = true }.takeIf { playerState.queue.isNotEmpty() },
+                        onImport = { import.launch(arrayOf("*/*")) },
+                        onBack = back,
+                    )
+                    if (naming) {
+                        NameDialog(R.string.save_current, "", onDismiss = { naming = false }) { name ->
+                            viewModel.createPlaylist(name, playerState.queue.map { it.toPlayedTrack() })
+                        }
+                    }
+                }
+                composable("playlist/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+                    val playlist = playlists?.firstOrNull { it.id == entry.arguments?.getLong("id") }
+                    val export = rememberLauncherForActivityResult(
+                        ActivityResultContracts.CreateDocument("audio/x-mpegurl"),
+                    ) { file -> if (file != null && playlist != null) viewModel.exportPlaylist(file, playlist) }
+                    if (playlist == null) return@composable
+                    SavedPlaylistScreen(
+                        playlist,
+                        playingId = playerState.current?.mediaId?.toLongOrNull(),
+                        actions = SavedPlaylistActions(
+                            play = viewModel.player::play,
+                            shuffle = viewModel.player::shuffle,
+                            rename = { viewModel.renamePlaylist(playlist.id, it) },
+                            export = { export.launch("${playlist.name}.m3u") },
+                            delete = {
+                                back()
+                                viewModel.deletePlaylist(playlist)
+                                notice = Notice(resources.getString(R.string.removed, playlist.name)) {
+                                    viewModel.putBack(playlist)
+                                }
+                            },
+                            move = viewModel::moveInPlaylist,
+                            remove = { removed ->
+                                viewModel.removeFromPlaylist(removed)
+                                notice = Notice(resources.getString(R.string.removed, removed.track.title)) {
+                                    viewModel.putBack(removed)
+                                }
+                            },
+                        ),
+                        onBack = back,
+                    )
                 }
                 composable("album/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     music.album(entry.arguments?.getLong("id") ?: 0)?.let { album ->
@@ -219,6 +278,16 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
         NoticeBar(notice, onDone = { notice = null })
         MiniPlayer(playerState, viewModel.player, sheet, onClick = { scope.launch { sheet.settle(open = true) } })
         TabBar(route, onTab = nav::openTab)
+    }
+
+    saving?.let { tracks ->
+        val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+        SaveDialog(
+            playlists ?: return@let,
+            onAdd = { viewModel.addToPlaylist(it, tracks) },
+            onCreate = { viewModel.createPlaylist(it, tracks) },
+            onDismiss = { saving = null },
+        )
     }
 
     // Comes after the other screens, so that it covers them and is the first to receive Back.
