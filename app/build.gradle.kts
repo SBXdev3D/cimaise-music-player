@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.baselineprofile)
 }
 
 val appVersion = providers.gradleProperty("cimaise.version").get()
@@ -85,6 +86,9 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(libs.coil.compose)
+
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":benchmark"))
 
     testImplementation(libs.junit)
 }

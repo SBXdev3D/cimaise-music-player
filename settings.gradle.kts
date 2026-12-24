@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Cimaise"
 include(":app")
+// Measures the speed of the app and records its Baseline Profile. Nothing of it goes in the app.
+include(":benchmark")

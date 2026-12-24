@@ -1,6 +1,7 @@
 package io.github.sbxdev3d.cimaise.ui
 
 import android.net.Uri
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     val library by viewModel.library.collectAsStateWithLifecycle()
     val playerState by viewModel.player.state.collectAsStateWithLifecycle()
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
+
+    // Tells Android, and the benchmark, when the app is ready to use and not only on screen.
+    ReportDrawnWhen { library != null }
 
     val openAlbum = { id: Long -> nav.navigate("album/$id") }
     val openBand = { name: String -> nav.navigate("band/${Uri.encode(name)}") }
