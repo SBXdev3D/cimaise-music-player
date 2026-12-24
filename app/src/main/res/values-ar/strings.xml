@@ -43,6 +43,15 @@
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
     <string name="shuffle">عشوائي</string>
+    <string name="shuffle_everything">تشغيل الكل عشوائيًا</string>
+    <string name="favourite">مفضّل</string>
+    <string name="favourite_tracks">المقاطع المفضلة</string>
+    <string name="add_favourite">إضافة إلى المفضلة</string>
+    <string name="remove_favourite">إزالة من المفضلة</string>
+    <string name="sleep_timer">مؤقت النوم</string>
+    <string name="sleep_end">عند نهاية المقطع</string>
+    <string name="sleep_off">إيقاف المؤقت</string>
+    <string name="widget_description">غلاف المقطع وعنوانه، مع زري التشغيل والتالي</string>
     <string name="remove">إزالة</string>
     <string name="removed">تمت إزالة %1$s</string>
     <string name="undo">تراجع</string>

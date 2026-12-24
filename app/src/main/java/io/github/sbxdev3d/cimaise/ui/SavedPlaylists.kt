@@ -72,11 +72,11 @@ fun SavedPlaylistsScreen(
             item { ActionRow(R.drawable.ic_import, R.string.import_playlist, onImport) }
             if (playlists == null) return@LazyColumn
             if (playlists.isEmpty()) item { Message(stringResource(R.string.no_saved_playlists)) }
-            items(playlists, key = { it.id }) { playlist ->
+            items(playlists.filter { !it.isFavourites || it.saved.unordered.isNotEmpty() }, key = { it.id }) { playlist ->
                 LineRow(onClick = { onOpen(playlist.id) }) {
                     // Without tracks, no album has this number, and the drawn record is shown.
                     Cover(playlist.tracks.firstOrNull()?.albumId ?: -1, Modifier.size(44.dp))
-                    OneLine(playlist.name, Modifier.weight(1f))
+                    OneLine(nameOf(playlist), Modifier.weight(1f))
                     val count = playlist.entries.size
                     SmallLine(pluralStringResource(R.plurals.track_count, count, count))
                 }
@@ -92,6 +92,10 @@ private fun ActionRow(@DrawableRes icon: Int, @StringRes label: Int, onClick: ()
         Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
     }
 }
+
+@Composable
+fun nameOf(playlist: PlaylistOnPhone): String =
+    if (playlist.isFavourites) stringResource(R.string.favourite_tracks) else playlist.name
 
 /** What can be done with a named playlist. */
 class SavedPlaylistActions(
@@ -116,15 +120,16 @@ fun SavedPlaylistScreen(
     Column {
         var menuOpen by remember { mutableStateOf(false) }
         var renaming by rememberSaveable { mutableStateOf(false) }
-        ScreenHeader(playlist.name, onBack) {
-            Box {
+        ScreenHeader(nameOf(playlist), onBack) {
+            val canExport = entries.isNotEmpty()
+            if (!playlist.isFavourites || canExport) Box {
                 ActionIcon(R.drawable.ic_more, stringResource(R.string.more_actions)) { menuOpen = true }
                 PlainMenu(
                     menuOpen,
                     listOfNotNull(
-                        stringResource(R.string.rename) to { renaming = true },
-                        (stringResource(R.string.export_playlist) to actions.export).takeIf { entries.isNotEmpty() },
-                        stringResource(R.string.delete) to actions.delete,
+                        (stringResource(R.string.rename) to { renaming = true }).takeUnless { playlist.isFavourites },
+                        (stringResource(R.string.export_playlist) to actions.export).takeIf { canExport },
+                        (stringResource(R.string.delete) to actions.delete).takeUnless { playlist.isFavourites },
                     ),
                     onDismiss = { menuOpen = false },
                 )

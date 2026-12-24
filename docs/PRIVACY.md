@@ -8,7 +8,7 @@
 
 - **Your music:** Cimaise asks for access to your audio files to list and play them. It never changes or deletes them.
 - **Your listening history:** which tracks you played, when, and for how long. It is used only to show your favourites and your listening time on the Home screen.
-- **Your playlists and settings.**
+- **Your playlists, favourite tracks and settings.**
 
 To erase the history, the playlists and the settings, clear the app's storage in Android's settings or uninstall the app.
 
@@ -24,7 +24,7 @@ A playlist exported as an M3U file holds its name and, for each track, the artis
 
 ## Other apps and devices
 
-The title, artist and cover of the track being played are given to Android so that it can show them in the notification, on the lock screen and on connected Bluetooth devices.
+The title, artist and cover of the track being played are given to Android so that it can show them in the notification, on the lock screen, in the widget if you add it to your home screen, and on connected Bluetooth devices.
 
 ## Questions
 

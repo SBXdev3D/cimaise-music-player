@@ -16,6 +16,7 @@ import io.github.sbxdev3d.cimaise.data.PlaylistDao
 import io.github.sbxdev3d.cimaise.data.PlaylistEntry
 import io.github.sbxdev3d.cimaise.data.PlaylistOnPhone
 import io.github.sbxdev3d.cimaise.data.SearchIndex
+import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.dailyTotals
 import io.github.sbxdev3d.cimaise.data.sortedByName
@@ -56,6 +57,9 @@ data class HomeState(
 /** A text to show once, by its number in the resources. */
 class UiMessage(val text: Int, vararg val details: Any)
 
+/** More than two days of music. */
+private const val MAX_SHUFFLED = 1_000
+
 class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
     private val cimaise = app as CimaiseApp
@@ -65,6 +69,9 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     /** Null until the first scan has finished. */
     private val _library = MutableStateFlow<Library?>(null)
     val library: StateFlow<Library?> = _library
+
+    /** Every track on the phone, or null until the first scan has finished. */
+    private val tracks = MutableStateFlow<List<Track>?>(null)
 
     private val _folders = MutableStateFlow(emptyList<Folder>())
     val folders: StateFlow<List<Folder>> = _folders
@@ -126,10 +133,10 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun load() {
-        val (library, folders) =
-            cimaise.library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value)
-        _folders.value = folders
-        _library.value = library
+        val music = cimaise.library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value)
+        tracks.value = music.tracks
+        _folders.value = music.folders
+        _library.value = music.library
     }
 
     fun setFolderIncluded(folder: String, included: Boolean) {
@@ -160,14 +167,29 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** The named playlists in alphabetical order, or null until they are read. */
+    /** The favourite tracks, then the named playlists in alphabetical order. Null until they are read. */
     val playlists: StateFlow<List<PlaylistOnPhone>?> = combine(
         cimaise.playlists.follow(),
-        // Every track, also those left out of the library by the settings.
-        _library.filterNotNull().map { TrackFinder(cimaise.library.tracksById().values) },
+        tracks.filterNotNull().map(::TrackFinder),
     ) { playlists, finder ->
-        playlists.map { PlaylistOnPhone.of(it, finder) }.sortedByName { it.name }
+        playlists.map { PlaylistOnPhone.of(it, finder) }.sortedByName { it.name }.sortedByDescending { it.isFavourites }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** By number. */
+    val favourites: StateFlow<Set<Long>> = playlists
+        .map { all -> all?.firstOrNull { it.isFavourites }?.tracks.orEmpty().mapTo(HashSet()) { it.id } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun toggleFavourite(track: PlayedTrack) {
+        val known = playlists.value?.firstOrNull { it.isFavourites }?.entries.orEmpty().filter { it.track.id == track.id }
+        edit { if (known.isEmpty()) addFavourites(listOf(track)) else known.forEach { deleteTrack(it.saved.id) } }
+    }
+
+    /** Plays the whole library in a random order, or as much of it as a playlist can hold and stay quick. */
+    fun shuffleEverything() {
+        val all = library.value?.albums?.flatMap { it.tracks }.orEmpty()
+        player.shuffle(if (all.size > MAX_SHUFFLED) all.shuffled().take(MAX_SHUFFLED) else all)
+    }
 
     fun createPlaylist(name: String, tracks: List<PlayedTrack>) = edit {
         create(name, tracks)
@@ -197,8 +219,8 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         if (imported == null) say(R.string.import_failed) else say(R.string.imported, imported.found, imported.total)
     }
 
-    fun exportPlaylist(file: Uri, playlist: PlaylistOnPhone) = edit {
-        say(if (cimaise.playlistFiles.export(file, playlist)) R.string.exported else R.string.export_failed)
+    fun exportPlaylist(file: Uri, name: String, playlist: PlaylistOnPhone) = edit {
+        say(if (cimaise.playlistFiles.export(file, name, playlist.tracks)) R.string.exported else R.string.export_failed)
     }
 
     /** In the scope of the app, so that a change is kept even when the app is left at once. */

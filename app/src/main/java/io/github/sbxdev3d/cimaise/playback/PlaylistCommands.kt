@@ -20,6 +20,9 @@ object PlaylistCommands {
     val Move = SessionCommand("io.github.sbxdev3d.cimaise.MOVE", Bundle.EMPTY)
     val Insert = SessionCommand("io.github.sbxdev3d.cimaise.INSERT", Bundle.EMPTY)
 
+    /** Holds a [Sleep], or nothing to turn the timer off. */
+    val SetSleep = SessionCommand("io.github.sbxdev3d.cimaise.SLEEP", Bundle.EMPTY)
+
     fun move(from: Int, to: Int) = Bundle().apply {
         putInt(FROM, from)
         putInt(TO, to)
@@ -33,7 +36,7 @@ object PlaylistCommands {
     }
 
     /** False when the command is unknown. */
-    fun run(command: SessionCommand, args: Bundle, playlist: Playlist): Boolean {
+    fun run(command: SessionCommand, args: Bundle, playlist: Playlist, sleep: SleepTimer): Boolean {
         when (command) {
             Move -> playlist.move(args.getInt(FROM), args.getInt(TO))
             Insert -> playlist.insert(
@@ -43,6 +46,7 @@ object PlaylistCommands {
                 place = if (args.containsKey(PLACE)) args.getInt(PLACE) else null,
                 playIfEnded = args.getBoolean(PLAY_IF_ENDED),
             )
+            SetSleep -> sleep.set(Sleep.fromBundle(args))
             else -> return false
         }
         return true

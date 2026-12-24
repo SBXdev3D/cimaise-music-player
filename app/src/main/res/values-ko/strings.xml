@@ -43,6 +43,15 @@
     <string name="on">켜짐</string>
     <string name="off">꺼짐</string>
     <string name="shuffle">셔플</string>
+    <string name="shuffle_everything">전체 셔플</string>
+    <string name="favourite">즐겨찾기</string>
+    <string name="favourite_tracks">즐겨찾는 곡</string>
+    <string name="add_favourite">즐겨찾기에 추가</string>
+    <string name="remove_favourite">즐겨찾기에서 삭제</string>
+    <string name="sleep_timer">취침 타이머</string>
+    <string name="sleep_end">곡이 끝날 때</string>
+    <string name="sleep_off">타이머 끄기</string>
+    <string name="widget_description">곡의 커버와 제목, 재생 및 다음 버튼</string>
     <string name="remove">삭제</string>
     <string name="removed">%1$s 삭제됨</string>
     <string name="undo">실행취소</string>

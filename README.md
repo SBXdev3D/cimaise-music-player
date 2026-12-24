@@ -12,14 +12,16 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 
 ## What works today
 
-- **Home:** favourite albums and bands, and listening time for the week
+- **Home:** favourite albums and bands, and listening time for the week; one tap shuffles everything
 - **Albums:** every album on the phone, sorted by date added, title or band; small, medium or large covers or a compact list, by a button or by pinching
 - **Bands:** every band, with its albums
-- **Player:** full screen, with a seek bar, shuffle and repeat; tap the cover to see it alone, swipe down to close the player
+- **Player:** full screen, with a seek bar, shuffle, repeat and a sleep timer; tap the cover to see it alone, swipe down to close the player
 - **Search:** albums, bands and tracks as you type, without minding accents, capitals or punctuation
 - **Playlist:** the tracks being played, kept when the app closes or the phone restarts; jump to one, drag to reorder, swipe to remove, or clear it. A long press on a track or an album adds it
 - **Settings:** theme, hide short recordings, choose folders, scan again
 - **Saved playlists:** keep the current playlist under a name, or add to one with a long press on an album or a track; import and export M3U files
+- **Favourite tracks:** marked with a heart in the player or by a long press, and kept as a playlist
+- **Widget:** cover, title, Play and Next on the home screen
 - **Backup:** listening history, saved playlists and settings saved to a file, and restored from it, also on another phone. Tracks are recognised by title, artist and album; if you copy your music there later, restore the backup again
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
 
@@ -29,7 +31,7 @@ In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese,
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: favourite tracks.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: finding music by genre, year and folder.
 
 ## Build
 

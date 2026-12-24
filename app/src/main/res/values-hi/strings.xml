@@ -43,6 +43,15 @@
     <string name="on">चालू</string>
     <string name="off">बंद</string>
     <string name="shuffle">शफ़ल</string>
+    <string name="shuffle_everything">सब कुछ शफ़ल करें</string>
+    <string name="favourite">पसंदीदा</string>
+    <string name="favourite_tracks">पसंदीदा गाने</string>
+    <string name="add_favourite">पसंदीदा में जोड़ें</string>
+    <string name="remove_favourite">पसंदीदा से हटाएँ</string>
+    <string name="sleep_timer">स्लीप टाइमर</string>
+    <string name="sleep_end">गाने के अंत में</string>
+    <string name="sleep_off">टाइमर बंद करें</string>
+    <string name="widget_description">गाने का कवर और नाम, चलाने और अगले गाने के बटन के साथ</string>
     <string name="remove">हटाएँ</string>
     <string name="removed">%1$s हटाया गया</string>
     <string name="undo">वापस लाएँ</string>

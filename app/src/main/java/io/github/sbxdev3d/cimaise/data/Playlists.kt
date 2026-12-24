@@ -3,6 +3,7 @@ package io.github.sbxdev3d.cimaise.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Entity
@@ -20,7 +21,13 @@ import kotlinx.coroutines.withContext
 
 /** A playlist kept under a name. What is being played is a [SavedPlaylist], and has none. */
 @Entity(tableName = "playlists")
-data class NamedPlaylist(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String)
+data class NamedPlaylist(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Empty for the favourite tracks, which are named in the language of the phone. */
+    val name: String,
+    /** The one filled with the heart. There is one at most. */
+    @ColumnInfo(defaultValue = "0") val isFavourites: Boolean = false,
+)
 
 @Entity(
     tableName = "playlist_tracks",
@@ -91,6 +98,17 @@ interface PlaylistDao {
         insert(tracks.mapIndexed { i, track -> PlaylistTrack(playlistId = id, position = next + i, track = track) })
     }
 
+    @Query("SELECT id FROM playlists WHERE isFavourites LIMIT 1")
+    suspend fun favouritesId(): Long?
+
+    /** Adds those that are not there yet. */
+    @Transaction
+    suspend fun addFavourites(tracks: List<PlayedTrack>) {
+        val id = favouritesId() ?: insert(NamedPlaylist(name = "", isFavourites = true))
+        val known = tracks(id).mapTo(HashSet()) { it.track.names }
+        append(id, tracks.filter { known.add(it.names) })
+    }
+
     /** Puts back a deleted playlist as it was. */
     @Transaction
     suspend fun putBack(deleted: PlaylistWithTracks) {
@@ -130,6 +148,7 @@ data class PlaylistEntry(val saved: PlaylistTrack, val track: Track)
 data class PlaylistOnPhone(val saved: PlaylistWithTracks, val entries: List<PlaylistEntry>, val missing: Int) {
     val id: Long get() = saved.playlist.id
     val name: String get() = saved.playlist.name
+    val isFavourites: Boolean get() = saved.playlist.isFavourites
     val tracks: List<Track> get() = entries.map { it.track }
 
     companion object {
@@ -150,8 +169,8 @@ class PlaylistFiles(
     private val playlists: PlaylistDao,
     private val library: MusicLibrary,
 ) {
-    suspend fun export(file: Uri, playlist: PlaylistOnPhone): Boolean = withContext(Dispatchers.IO) {
-        context.writeFile(file, encodeM3u(playlist.name, playlist.tracks, library.paths()))
+    suspend fun export(file: Uri, name: String, tracks: List<Track>): Boolean = withContext(Dispatchers.IO) {
+        context.writeFile(file, encodeM3u(name, tracks, library.paths()))
     }
 
     /** Null when no track of the file is on the phone. */

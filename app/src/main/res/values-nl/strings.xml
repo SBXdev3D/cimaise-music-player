@@ -43,6 +43,15 @@
     <string name="on">Aan</string>
     <string name="off">Uit</string>
     <string name="shuffle">Shuffle</string>
+    <string name="shuffle_everything">Alles in willekeurige volgorde</string>
+    <string name="favourite">Favoriet</string>
+    <string name="favourite_tracks">Favoriete nummers</string>
+    <string name="add_favourite">Toevoegen aan favorieten</string>
+    <string name="remove_favourite">Verwijderen uit favorieten</string>
+    <string name="sleep_timer">Slaaptimer</string>
+    <string name="sleep_end">Aan het eind van het nummer</string>
+    <string name="sleep_off">Timer uitzetten</string>
+    <string name="widget_description">De hoes en titel van het nummer, met Afspelen en Volgende</string>
     <string name="remove">Verwijderen</string>
     <string name="removed">%1$s verwijderd</string>
     <string name="undo">Ongedaan maken</string>

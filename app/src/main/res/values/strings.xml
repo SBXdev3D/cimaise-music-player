@@ -49,6 +49,15 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="shuffle">Shuffle</string>
+    <string name="shuffle_everything">Shuffle everything</string>
+    <string name="favourite">Favourite</string>
+    <string name="favourite_tracks">Favourite tracks</string>
+    <string name="add_favourite">Add to favourites</string>
+    <string name="remove_favourite">Remove from favourites</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_end">At the end of the track</string>
+    <string name="sleep_off">Turn off the timer</string>
+    <string name="widget_description">The cover and title of the track, with Play and Next</string>
     <string name="remove">Remove</string>
     <string name="removed">Removed %1$s</string>
     <string name="undo">Undo</string>

@@ -43,6 +43,15 @@
     <string name="on">Attivato</string>
     <string name="off">Disattivato</string>
     <string name="shuffle">Casuale</string>
+    <string name="shuffle_everything">Tutto in ordine casuale</string>
+    <string name="favourite">Preferito</string>
+    <string name="favourite_tracks">Brani preferiti</string>
+    <string name="add_favourite">Aggiungi ai preferiti</string>
+    <string name="remove_favourite">Rimuovi dai preferiti</string>
+    <string name="sleep_timer">Timer di spegnimento</string>
+    <string name="sleep_end">Alla fine del brano</string>
+    <string name="sleep_off">Disattiva il timer</string>
+    <string name="widget_description">La copertina e il titolo del brano, con Riproduci e Successivo</string>
     <string name="remove">Rimuovi</string>
     <string name="removed">%1$s: rimosso</string>
     <string name="undo">Annulla</string>

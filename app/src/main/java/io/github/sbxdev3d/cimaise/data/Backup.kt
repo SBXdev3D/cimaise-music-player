@@ -9,7 +9,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /** A named playlist, away from the database. */
-data class PlaylistCopy(val name: String, val tracks: List<PlayedTrack>)
+data class PlaylistCopy(val name: String, val tracks: List<PlayedTrack>, val isFavourites: Boolean = false)
 
 /** The listening history, the named playlists and the settings, as text that can be kept anywhere. */
 data class Backup(
@@ -54,7 +54,14 @@ data class Backup(
         )
         .put(
             "playlists",
-            JSONArray(playlists.map { JSONObject().put("name", it.name).put("tracks", it.tracks.toJson()) }),
+            JSONArray(
+                playlists.map {
+                    JSONObject()
+                        .put("name", it.name)
+                        .put("favourites", it.isFavourites)
+                        .put("tracks", it.tracks.toJson())
+                },
+            ),
         )
         .put(
             "plays",
@@ -74,8 +81,8 @@ data class Backup(
     companion object {
         private const val APP = "cimaise"
         
-        /** 2 added the playlists. */
-        private const val VERSION = 2
+        /** 2 added the playlists, and 3 the favourite tracks. */
+        private const val VERSION = 3
         private const val DAY_MS = 86_400_000L
 
         /** Null when the text is something else, is damaged, or comes from a later version that saves more. */
@@ -105,7 +112,11 @@ data class Backup(
                     }.filter { it.startedAt > 0 && it.listenedMs in 1..DAY_MS },
                     tracks = root.getJSONArray("tracks").tracks(),
                     playlists = root.optJSONArray("playlists")?.objects().orEmpty().map {
-                        PlaylistCopy(it.getString("name"), it.getJSONArray("tracks").tracks())
+                        PlaylistCopy(
+                            it.getString("name"),
+                            it.getJSONArray("tracks").tracks(),
+                            it.optBoolean("favourites"),
+                        )
                     },
                 )
             }
@@ -186,12 +197,16 @@ class BackupFiles(
         val text = context.readFile(file, MAX_BYTES)?.decodeToString()
         val backup = text?.let(Backup::decode) ?: return@withContext false
         plays.save(changesToRestore(backup.playsFor(library.tracksById().values), plays.all()))
-        playlistsToRestore(backup.playlists, copies()).forEach { playlists.create(it.name, it.tracks) }
+        val (favourites, named) = backup.playlists.partition { it.isFavourites }
+        favourites.forEach { playlists.addFavourites(it.tracks) }
+        playlistsToRestore(named, copies()).forEach { playlists.create(it.name, it.tracks) }
         settings.restore(backup.settings)
         true
     }
 
-    private suspend fun copies() = playlists.all().map { list -> PlaylistCopy(list.playlist.name, list.tracks.map { it.track }) }
+    private suspend fun copies() = playlists.all().map { list ->
+        PlaylistCopy(list.playlist.name, list.tracks.map { it.track }, list.playlist.isFavourites)
+    }
 
     private companion object {
         /** About 300,000 listens. */

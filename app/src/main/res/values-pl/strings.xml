@@ -43,6 +43,15 @@
     <string name="on">Włączone</string>
     <string name="off">Wyłączone</string>
     <string name="shuffle">Losowo</string>
+    <string name="shuffle_everything">Odtwarzaj wszystko losowo</string>
+    <string name="favourite">Ulubiony</string>
+    <string name="favourite_tracks">Ulubione utwory</string>
+    <string name="add_favourite">Dodaj do ulubionych</string>
+    <string name="remove_favourite">Usuń z ulubionych</string>
+    <string name="sleep_timer">Wyłącznik czasowy</string>
+    <string name="sleep_end">Na końcu utworu</string>
+    <string name="sleep_off">Wyłącz odliczanie</string>
+    <string name="widget_description">Okładka i tytuł utworu, z przyciskami Odtwórz i Następny</string>
     <string name="remove">Usuń</string>
     <string name="removed">Usunięto: %1$s</string>
     <string name="undo">Cofnij</string>
