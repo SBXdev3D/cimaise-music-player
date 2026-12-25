@@ -30,8 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
@@ -108,9 +106,7 @@ private fun TimedLine(line: LyricLine, isCurrent: Boolean, onClick: () -> Unit) 
                 if (line.text.isEmpty()) {
                     Modifier
                 } else {
-                    Modifier
-                        .clickable(onClickLabel = stringResource(R.string.play_from_here), onClick = onClick)
-                        .semantics { selected = isCurrent }
+                    Modifier.clickable(onClickLabel = stringResource(R.string.play_from_here), onClick = onClick)
                 },
             )
             .heightIn(min = 48.dp)

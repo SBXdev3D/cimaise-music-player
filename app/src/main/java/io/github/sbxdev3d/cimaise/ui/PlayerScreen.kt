@@ -463,7 +463,9 @@ private fun PlayerContent(
                         .fillMaxWidth(),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(cover) { lyrics() }
+                    Box(cover)
+                    // As wide as the title, also where the cover is not.
+                    Box(Modifier.matchParentSize()) { lyrics() }
                 }
                 TrackTitle(item, titleLines = 2, isFavourite, onFavourite, Modifier.padding(top = if (roomy) 36.dp else 20.dp))
                 LeftToRight {
