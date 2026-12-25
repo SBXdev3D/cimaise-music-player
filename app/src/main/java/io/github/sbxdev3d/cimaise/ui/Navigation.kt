@@ -32,10 +32,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,6 +59,7 @@ import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.Track
+import io.github.sbxdev3d.cimaise.playback.isInLibrary
 import io.github.sbxdev3d.cimaise.playback.title
 import io.github.sbxdev3d.cimaise.playback.toPlayedTrack
 import kotlinx.coroutines.launch
@@ -97,7 +100,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     /** What is to be added to a named playlist, while the choice of the playlist is open. */
     var saving by remember { mutableStateOf<List<PlayedTrack>?>(null) }
     val favourites by viewModel.favourites.collectAsStateWithLifecycle()
-    val actions = remember(viewModel, resources, favourites) {
+    val context = LocalContext.current
+    val delete by rememberUpdatedState(rememberDeletion(viewModel))
+    val actions = remember(viewModel, resources, favourites, context) {
         fun announce(@StringRes text: Int, tracks: List<Track>) {
             val name = tracks.singleOrNull()?.title ?: tracks.first().album
             notice = Notice(resources.getString(text, name))
@@ -114,6 +119,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
             save = { tracks -> saving = tracks.map(::PlayedTrack) },
             favourites = favourites,
             toggleFavourite = { viewModel.toggleFavourite(PlayedTrack(it)) },
+            share = { context.startActivity(viewModel.files.sharing(it)) },
+            details = viewModel::showDetails,
+            delete = { delete(it) },
         )
     }
 
@@ -197,13 +205,13 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                     SavedPlaylistsScreen(
                         playlists,
                         onOpen = { nav.navigate("playlist/$it") },
-                        onSaveCurrent = { naming = true }.takeIf { playerState.queue.isNotEmpty() },
+                        onSaveCurrent = { naming = true }.takeIf { playerState.queue.any { it.isInLibrary } },
                         onImport = { import.launch(arrayOf("*/*")) },
                         onBack = back,
                     )
                     if (naming) {
                         NameDialog(R.string.save_current, "", onDismiss = { naming = false }) { name ->
-                            viewModel.createPlaylist(name, playerState.queue.map { it.toPlayedTrack() })
+                            viewModel.createPlaylist(name, playerState.queue.filter { it.isInLibrary }.map { it.toPlayedTrack() })
                         }
                     }
                 }
@@ -405,6 +413,13 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
         )
     }
 
+    val details by viewModel.details.collectAsStateWithLifecycle()
+    details?.let { DetailsDialog(it, onDismiss = { viewModel.details.value = null }) }
+
+    LaunchedEffect(viewModel, sheet) {
+        viewModel.opened.collect { launch { sheet.settle(open = true) } }
+    }
+
     // Comes after the other screens, so that it covers them and is the first to receive Back.
     if (library != null) {
         PlayerSheet(
@@ -412,7 +427,8 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
             viewModel.player,
             sheet,
             isFavourite = playerState.current?.mediaId?.toLongOrNull() in favourites,
-            onFavourite = { playerState.current?.let { viewModel.toggleFavourite(it.toPlayedTrack()) } },
+            onFavourite = playerState.current?.takeIf { it.isInLibrary }
+                ?.let { item -> { viewModel.toggleFavourite(item.toPlayedTrack()) } },
             onPlaylist = {
                 nav.openTab(Tab.Playlist)
                 scope.launch { sheet.settle(open = false) }

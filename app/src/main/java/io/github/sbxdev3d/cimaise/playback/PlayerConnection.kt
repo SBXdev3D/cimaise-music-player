@@ -13,6 +13,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import io.github.sbxdev3d.cimaise.data.Track
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.ExecutionException
 import kotlin.random.Random
@@ -62,15 +63,16 @@ class PlayerConnection(context: Context) : Player.Listener {
 
     private fun onConnected() {
         if (connection.isCancelled) return
-        controller = try {
+        val connected = try {
             connection.get()
         } catch (_: ExecutionException) {
             return
-        }.also {
-            it.addListener(this)
-            _state.update { state -> state.copy(sleep = Sleep.fromBundle(it.sessionExtras)) }
-            publish(it, queueChanged = true)
         }
+        // Before the state is published: what waits for the connection uses it at once.
+        controller = connected
+        connected.addListener(this)
+        _state.update { it.copy(sleep = Sleep.fromBundle(connected.sessionExtras)) }
+        publish(connected, queueChanged = true)
     }
 
     override fun onEvents(player: Player, events: Player.Events) {
@@ -192,6 +194,23 @@ class PlayerConnection(context: Context) : Player.Listener {
 
     fun move(from: Int, to: Int) {
         controller?.sendCustomCommand(PlaylistCommands.Move, PlaylistCommands.move(from, to))
+    }
+
+    /** Plays [track] at once, inside the playlist. Returns when the screens can show it. */
+    suspend fun open(track: Track) {
+        state.first { it.connected }
+        val item = track.toMediaItem()
+        controller?.sendCustomCommand(PlaylistCommands.Open, PlaylistCommands.open(item))
+        state.first { it.current?.mediaId == item.mediaId }
+    }
+
+    /** Takes a track that was deleted out of the playlist. */
+    fun removeAll(trackId: Long) {
+        controller?.run {
+            for (place in mediaItemCount - 1 downTo 0) {
+                if (getMediaItemAt(place).mediaId == trackId.toString()) removeMediaItem(place)
+            }
+        }
     }
 
     /** Adds [tracks] after the current one, or plays them if the playlist is empty. */

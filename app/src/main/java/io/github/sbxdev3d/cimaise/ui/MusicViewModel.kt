@@ -24,6 +24,8 @@ import io.github.sbxdev3d.cimaise.data.PlaylistOnPhone
 import io.github.sbxdev3d.cimaise.data.Review
 import io.github.sbxdev3d.cimaise.data.SearchIndex
 import io.github.sbxdev3d.cimaise.data.Track
+import io.github.sbxdev3d.cimaise.data.TrackDetails
+import io.github.sbxdev3d.cimaise.data.TrackFiles
 import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.dailyTotals
 import io.github.sbxdev3d.cimaise.data.listening
@@ -32,6 +34,7 @@ import io.github.sbxdev3d.cimaise.data.review
 import io.github.sbxdev3d.cimaise.data.reviewYear
 import io.github.sbxdev3d.cimaise.data.sortedByName
 import io.github.sbxdev3d.cimaise.data.weekStart
+import io.github.sbxdev3d.cimaise.playback.OpenedFiles
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -51,6 +54,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -70,6 +74,11 @@ data class HomeState(
 
 /** A text to show once, by its number in the resources. */
 class UiMessage(val text: Int, vararg val details: Any)
+
+/** [confirmed] is for the versions of Android where the app asks. */
+data class TrackToDelete(val track: Track, val confirmed: Boolean = false)
+
+private const val OPEN_TIMEOUT_MS = 10_000L
 
 /** More than two days of music. */
 private const val MAX_TRACKS = 1_000
@@ -232,6 +241,54 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     fun saveBackup(file: Uri) {
         cimaise.scope.launch {
             say(if (cimaise.backups.save(file)) R.string.backup_saved else R.string.backup_failed)
+        }
+    }
+
+    val files = TrackFiles(app, cimaise.library)
+
+    /** Kept here because Android's question covers the screen, which can be turned meanwhile. */
+    val deleting = MutableStateFlow<TrackToDelete?>(null)
+
+    /** For the versions of Android where the app deletes the file itself. */
+    fun deleteFile() {
+        val track = deleting.value?.track ?: return
+        viewModelScope.launch { onDeleted(files.delete(track.id)) }
+    }
+
+    fun onDeleted(done: Boolean) {
+        val track = deleting.value?.track ?: return refresh()
+        deleting.value = null
+        if (done) {
+            player.removeAll(track.id)
+            refresh()
+        }
+        viewModelScope.launch { say(if (done) R.string.deleted else R.string.delete_failed, track.title) }
+    }
+
+    /** The track whose details are shown. */
+    val details = MutableStateFlow<TrackDetails?>(null)
+
+    fun showDetails(track: Track) {
+        viewModelScope.launch {
+            val found = files.details(track)
+            if (found == null) say(R.string.open_failed) else details.value = found
+        }
+    }
+
+    private val _opened = Channel<Unit>(Channel.CONFLATED)
+
+    /** Something was opened from another app and is now playing. */
+    val opened: Flow<Unit> = _opened.receiveAsFlow()
+
+    /** Plays a file given by another app: the track of the library when it is one. */
+    fun open(file: Uri) {
+        viewModelScope.launch {
+            val known = files.idOf(file)?.let { cimaise.library.tracksById()[it] }
+            val track = known ?: files.read(file, OpenedFiles.add(file))
+            if (track == null) return@launch say(R.string.open_failed)
+            if (known == null) OpenedFiles.keepReadable(cimaise, file)
+            withTimeoutOrNull(OPEN_TIMEOUT_MS) { player.open(track) } ?: return@launch
+            _opened.send(Unit)
         }
     }
 

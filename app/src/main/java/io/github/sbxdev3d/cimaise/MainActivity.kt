@@ -59,6 +59,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Not again when the screen is turned, or when the app is brought back from the recent ones.
+        val isNew = savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+        if (isNew) openFile(intent)
         setContent {
             val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
             val dark = when (theme) {
@@ -78,6 +81,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openFile(intent)
+    }
+
+    /** Plays the file that another app has asked to open. */
+    private fun openFile(intent: Intent) {
+        if (intent.action == Intent.ACTION_VIEW) intent.data?.let(viewModel::open)
     }
 }
 

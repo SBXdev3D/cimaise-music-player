@@ -35,6 +35,9 @@ class PlaylistActions(
     /** The favourite tracks, by number. */
     val favourites: Set<Long> = emptySet(),
     val toggleFavourite: (Track) -> Unit = {},
+    val share: (Track) -> Unit = {},
+    val details: (Track) -> Unit = {},
+    val delete: (Track) -> Unit = {},
 )
 
 /** Opens under the item it is placed in. */
@@ -47,15 +50,18 @@ fun PlaylistMenu(
     offset: DpOffset = DpOffset.Zero,
 ) = PlainMenu(
     expanded,
-    listOfNotNull(
-        stringResource(R.string.play_next) to { actions.playNext(tracks) },
-        stringResource(R.string.add_to_playlist) to { actions.add(tracks) },
-        stringResource(R.string.add_to_saved) to { actions.save(tracks) },
+    buildList {
+        add(stringResource(R.string.play_next) to { actions.playNext(tracks) })
+        add(stringResource(R.string.add_to_playlist) to { actions.add(tracks) })
+        add(stringResource(R.string.add_to_saved) to { actions.save(tracks) })
         tracks.singleOrNull()?.let { track ->
             val label = if (track.id in actions.favourites) R.string.remove_favourite else R.string.add_favourite
-            stringResource(label) to { actions.toggleFavourite(track) }
-        },
-    ),
+            add(stringResource(label) to { actions.toggleFavourite(track) })
+            add(stringResource(R.string.share) to { actions.share(track) })
+            add(stringResource(R.string.details) to { actions.details(track) })
+            add(stringResource(R.string.delete) to { actions.delete(track) })
+        }
+    },
     onDismiss,
     offset,
 )

@@ -247,7 +247,7 @@ fun NameDialog(@StringRes title: Int, name: String, onDismiss: () -> Unit, onNam
         }
     }
     val label = stringResource(R.string.playlist_name)
-    PlainDialog(title, onDismiss, onSave = save.takeIf { typed.isNotEmpty() }) {
+    PlainDialog(title, onDismiss, onConfirm = save.takeIf { typed.isNotEmpty() }) {
         Column {
             BasicTextField(
                 state = field,
@@ -280,10 +280,12 @@ fun NameDialog(@StringRes title: Int, name: String, onDismiss: () -> Unit, onNam
 }
 
 @Composable
-private fun PlainDialog(
+internal fun PlainDialog(
     @StringRes title: Int,
     onDismiss: () -> Unit,
-    onSave: (() -> Unit)? = null,
+    onConfirm: (() -> Unit)? = null,
+    @StringRes confirm: Int = R.string.save,
+    @StringRes dismiss: Int = R.string.cancel,
     content: @Composable () -> Unit,
 ) {
     val corners = RoundedCornerShape(8.dp)
@@ -292,15 +294,15 @@ private fun PlainDialog(
         title = { Text(stringResource(title), style = MaterialTheme.typography.titleLarge) },
         text = content,
         confirmButton = {
-            if (onSave != null) {
-                TextButton(onSave, shape = corners) {
-                    Text(stringResource(R.string.save), style = MaterialTheme.typography.bodyLarge)
+            if (onConfirm != null) {
+                TextButton(onConfirm, shape = corners) {
+                    Text(stringResource(confirm), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         },
         dismissButton = {
             TextButton(onDismiss, shape = corners) {
-                Text(stringResource(R.string.cancel), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(dismiss), style = MaterialTheme.typography.bodyLarge)
             }
         },
         shape = corners,

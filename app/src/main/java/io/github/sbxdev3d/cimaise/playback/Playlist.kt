@@ -81,6 +81,20 @@ class Playlist(
         if (ended && playIfEnded) player.seekToDefaultPosition(target)
     }
 
+    /** Plays [items] at once, after the current track. True when nothing was playing before. */
+    fun open(items: List<MediaItem>): Boolean {
+        if (items.isEmpty()) return false
+        val wasPlaying = player.playWhenReady &&
+            (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING)
+        val index = player.currentMediaItemIndex
+        val position = if (player.mediaItemCount == 0) 0 else order().indexOf(index) + 1
+        insert(items, position)
+        player.seekToDefaultPosition(if (position == 0) 0 else index + 1)
+        player.prepare()
+        player.play()
+        return !wasPlaying
+    }
+
     fun restore(saved: SavedPlaylist, items: List<MediaItem>) {
         player.repeatMode = saved.repeatMode
         player.shuffleModeEnabled = saved.shuffledOrder.isNotEmpty()

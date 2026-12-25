@@ -147,9 +147,9 @@ Each one ends with the build green and the app checked on a real phone.
 ### 13. Files and safety
 
 - [x] Automatic backup, every week, in a folder of your choice. The last four are kept
-- [ ] Play a file opened from another app, such as a file manager
-- [ ] Share a track, or delete it after Android's own confirmation, from a long press
-- [ ] Details of a track: format, bitrate, size and folder
+- [x] Play a file opened from another app, such as a file manager
+- [x] Share a track, or delete it after Android's own confirmation, from a long press
+- [x] Details of a track: format, bitrate, size and folder
 
 ### 14. In the car and by voice
 
