@@ -25,6 +25,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Sound:** equaliser, the same volume for all tracks (with ReplayGain tags), crossfade between tracks, and playback speed from 0.75× to 2×
 - **Widget:** cover, title, Play and Next on the home screen
 - **Backup:** listening history, saved playlists and settings saved to a file, and restored from it, also on another phone. Tracks are recognised by title, artist and album; if you copy your music there later, restore the backup again
+- **Your listening:** time, top albums, bands and tracks for any month or year, from "This week" on Home, and a review of the year
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
 
 No account, no ads. The app does not ask for internet access: see the [privacy policy](docs/PRIVACY.md).

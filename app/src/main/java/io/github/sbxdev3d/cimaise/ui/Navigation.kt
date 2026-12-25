@@ -52,6 +52,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.playback.title
@@ -134,6 +135,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
             NavHost(nav, startDestination = Tab.Home.route, modifier = Modifier.fillMaxSize()) {
                 composable(Tab.Home.route) {
                     val home by viewModel.home.collectAsStateWithLifecycle()
+                    val yearToReview by viewModel.yearToReview.collectAsStateWithLifecycle()
                     if (music.albums.isEmpty()) {
                         Column {
                             ScreenHeader(stringResource(R.string.home)) {
@@ -152,6 +154,12 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             onSettings = { nav.navigate("settings") },
                             onShuffle = viewModel::shuffleEverything,
                             onBrowse = { nav.navigate("browse") },
+                            onListening = {
+                                viewModel.period.value = Period.month(LocalDate.now())
+                                nav.navigate("listening")
+                            },
+                            yearToReview,
+                            onReview = { nav.navigate("review/$it") },
                             actions,
                         )
                     }
@@ -257,6 +265,30 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             back,
                         )
                     }
+                }
+                composable("listening") {
+                    val period by viewModel.period.collectAsStateWithLifecycle()
+                    val listening by viewModel.listening.collectAsStateWithLifecycle()
+                    val firstDay by viewModel.firstDay.collectAsStateWithLifecycle()
+                    ListeningScreen(
+                        period,
+                        // Not the numbers of another month under the name of this one.
+                        listening?.takeIf { it.period == period },
+                        firstDay,
+                        onPeriod = { viewModel.period.value = it },
+                        openAlbum,
+                        openBand,
+                        onReview = { nav.navigate("review/$it") },
+                        playerState.current?.mediaId?.toLongOrNull(),
+                        browsing,
+                        back,
+                    )
+                }
+                composable("review/{year}", listOf(navArgument("year") { type = NavType.IntType })) { entry ->
+                    val year = entry.arguments?.getInt("year") ?: return@composable
+                    val flow = remember(year) { viewModel.review(Period.year(LocalDate.of(year, 1, 1))) }
+                    val review by flow.collectAsStateWithLifecycle(null)
+                    ReviewScreen(year, review, openAlbum, openBand, browsing, back)
                 }
                 composable("browse") {
                     val browse by viewModel.browse.collectAsStateWithLifecycle()

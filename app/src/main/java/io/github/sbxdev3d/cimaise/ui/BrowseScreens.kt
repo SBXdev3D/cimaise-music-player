@@ -89,7 +89,7 @@ fun BrowseScreen(
 
 /** The chosen one is told by its weight, as in the bar at the bottom. */
 @Composable
-private fun Choice(@StringRes label: Int, selected: Boolean, onSelect: () -> Unit) {
+fun Choice(@StringRes label: Int, selected: Boolean, onSelect: () -> Unit) {
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier

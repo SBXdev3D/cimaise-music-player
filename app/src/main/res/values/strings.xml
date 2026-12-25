@@ -20,6 +20,25 @@
     <string name="this_week">This week</string>
     <string name="no_listening_yet">Play an album to start your listening stats.</string>
     <string name="week_chart">Listening per day this week</string>
+    <string name="listening">Your listening</string>
+    <string name="month">Month</string>
+    <string name="earlier">Earlier</string>
+    <string name="later">Later</string>
+    <string name="top_albums">Top albums</string>
+    <string name="top_bands">Top bands</string>
+    <string name="top_tracks">Top tracks</string>
+    <string name="no_listening">No listening in this period.</string>
+    <string name="review">%1$s in review</string>
+    <string name="album_of_the_year">Album of the year</string>
+    <string name="band_of_the_year">Band of the year</string>
+    <string name="track_of_the_year">Track of the year</string>
+    <string name="listening_time">Listening time</string>
+    <string name="days_with_music">Days with music</string>
+    <string name="longest_run">Most days in a row</string>
+    <string name="busiest_month">Busiest month</string>
+    <string name="tracks_played">Tracks played</string>
+    <string name="albums_played">Albums played</string>
+    <string name="new_albums">Albums heard for the first time</string>
 
     <string name="sort_recent">Recently added</string>
     <string name="sort_title">Title</string>
