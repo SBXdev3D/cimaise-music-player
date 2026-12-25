@@ -421,10 +421,26 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     }
 }
 
-private fun NavController.openTab(tab: Tab) = navigate(tab.route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true
-    restoreState = true
+/** Goes back to where the tab was left or, from inside the same tab, to its first screen. */
+private fun NavController.openTab(tab: Tab) {
+    if (isOpen(tab)) {
+        // Home is under every other tab, which then keeps its place.
+        val leavesAnother = Tab.entries.any { it != tab && it != Tab.Home && isOpen(it) }
+        popBackStack(tab.route, inclusive = false, saveState = leavesAnother)
+        return
+    }
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+private fun NavController.isOpen(tab: Tab): Boolean = try {
+    getBackStackEntry(tab.route)
+    true
+} catch (_: IllegalArgumentException) {
+    false
 }
 
 @Composable
