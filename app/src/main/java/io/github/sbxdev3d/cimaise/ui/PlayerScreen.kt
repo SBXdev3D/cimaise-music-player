@@ -209,7 +209,8 @@ fun PlayerSheet(
     player: PlayerConnection,
     sheet: PlayerSheetState,
     isFavourite: Boolean,
-    onFavourite: () -> Unit,
+    /** Null when the track cannot be one. */
+    onFavourite: (() -> Unit)?,
     onPlaylist: () -> Unit,
 ) {
     val item = state.current
@@ -368,7 +369,7 @@ private fun PlayerContent(
     state: PlayerState,
     player: PlayerConnection,
     isFavourite: Boolean,
-    onFavourite: () -> Unit,
+    onFavourite: (() -> Unit)?,
     onClose: () -> Unit,
     onPlaylist: () -> Unit,
     onShowCover: () -> Unit,
@@ -547,18 +548,20 @@ private fun TrackTitle(
     item: MediaItem,
     titleLines: Int,
     isFavourite: Boolean,
-    onFavourite: () -> Unit,
+    onFavourite: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     // The heart is in line with the end of the seek bar.
     Row(modifier.padding(start = ScreenMargin, end = 12.dp)) {
         TrackNames(item, titleLines, Modifier.weight(1f))
-        ActionIcon(
-            if (isFavourite) R.drawable.ic_heart_filled else R.drawable.ic_heart,
-            stringResource(R.string.favourite),
-            state = stringResource(if (isFavourite) R.string.on else R.string.off),
-            onClick = onFavourite,
-        )
+        if (onFavourite != null) {
+            ActionIcon(
+                if (isFavourite) R.drawable.ic_heart_filled else R.drawable.ic_heart,
+                stringResource(R.string.favourite),
+                state = stringResource(if (isFavourite) R.string.on else R.string.off),
+                onClick = onFavourite,
+            )
+        }
     }
 }
 

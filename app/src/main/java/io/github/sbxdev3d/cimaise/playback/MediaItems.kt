@@ -28,7 +28,8 @@ fun Track.toMediaItem(): MediaItem = MediaItem.Builder()
             .setTitle(title)
             .setArtist(artist)
             .setAlbumTitle(album)
-            .setArtworkUri(albumArt(albumId))
+            // Without it, Android shows the cover that is in the file.
+            .setArtworkUri(if (id > 0) albumArt(albumId) else null)
             .setExtras(
                 Bundle().apply {
                     putLong(ALBUM_ID, albumId)
@@ -41,7 +42,11 @@ fun Track.toMediaItem(): MediaItem = MediaItem.Builder()
     .build()
 
 /** Media3 leaves the address out of what the screens send, and [PlaybackService] puts it back. */
-fun MediaItem.withAddress(): MediaItem? = mediaId.toLongOrNull()?.let { buildUpon().setUri(trackUri(it)).build() }
+fun MediaItem.withAddress(): MediaItem? {
+    val id = mediaId.toLongOrNull() ?: return null
+    val address = if (id < 0) OpenedFiles.find(id) else trackUri(id)
+    return address?.let { buildUpon().setUri(it).build() }
+}
 
 val MediaItem.albumId: Long get() = mediaMetadata.extras?.getLong(ALBUM_ID) ?: 0
 val MediaItem.band: String get() = mediaMetadata.extras?.getString(BAND).orEmpty()

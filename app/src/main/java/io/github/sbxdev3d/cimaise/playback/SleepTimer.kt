@@ -3,6 +3,7 @@ package io.github.sbxdev3d.cimaise.playback
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -56,7 +57,22 @@ class SleepTimer(
     private var sleep: Sleep? = null
     private var waiting: Job? = null
 
+    /** Whether choosing another track turns the timer off. */
+    private var onlyThisTrack = false
+
+    /** Unless the timer is already on. */
+    fun stopAfterThisTrack() {
+        if (sleep != null) return
+        set(Sleep.AtEndOfTrack)
+        onlyThisTrack = true
+    }
+
+    override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+        if (onlyThisTrack) set(null)
+    }
+
     fun set(new: Sleep?) {
+        onlyThisTrack = false
         waiting?.cancel()
         waiting = null
         player.volume = 1f

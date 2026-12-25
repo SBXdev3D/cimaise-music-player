@@ -171,6 +171,7 @@ class PlaybackService : MediaSessionService() {
                     MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                         .add(PlaylistCommands.Move)
                         .add(PlaylistCommands.Insert)
+                        .add(PlaylistCommands.Open)
                         .add(PlaylistCommands.SetSleep)
                         .build(),
                 )
@@ -184,6 +185,14 @@ class PlaybackService : MediaSessionService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
+            if (customCommand == PlaylistCommands.Open) {
+                scope.launch {
+                    // Or the last playlist would be lost when the app has just started.
+                    restoring.join()
+                    PlaylistCommands.run(customCommand, args, playlist, sleep)
+                }
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
             val done = PlaylistCommands.run(customCommand, args, playlist, sleep)
             return Futures.immediateFuture(
                 SessionResult(if (done) SessionResult.RESULT_SUCCESS else SessionError.ERROR_NOT_SUPPORTED),
