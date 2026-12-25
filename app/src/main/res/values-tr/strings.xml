@@ -142,6 +142,11 @@
     <string name="backup_content">Dinleme geçmişi, kayıtlı çalma listeleri ve ayarlar</string>
     <string name="backup_save">Yedek kaydet</string>
     <string name="backup_restore">Yedeği geri yükle</string>
+    <string name="auto_backup">Otomatik yedekleme</string>
+    <string name="auto_backup_detail">Her hafta, seçtiğiniz bir klasöre. Son dört yedek saklanır.</string>
+    <string name="backup_folder">Yedekleme klasörü</string>
+    <string name="last_backup">Son yedek: %1$s</string>
+    <string name="auto_backup_failed">Son otomatik yedekleme başarısız oldu. Klasörü yeniden seçin.</string>
     <string name="backup_saved">Yedek kaydedildi</string>
     <string name="backup_failed">Yedek kaydedilemedi</string>
     <string name="backup_restored">Yedek geri yüklendi</string>

@@ -8,6 +8,7 @@ import io.github.sbxdev3d.cimaise.CimaiseApp
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.AlbumSort
+import io.github.sbxdev3d.cimaise.data.AutoBackupState
 import io.github.sbxdev3d.cimaise.data.Band
 import io.github.sbxdev3d.cimaise.data.BandSort
 import io.github.sbxdev3d.cimaise.data.Browse
@@ -191,6 +192,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     /** Keeps the library up to date for as long as the app is in front. */
     suspend fun followChanges() {
         refresh()
+        cimaise.scope.launch { if (!cimaise.autoBackup.saveIfDue()) say(R.string.backup_failed) }
         cimaise.library.changes().collect {
             // Files often come many at a time.
             delay(1_000)
@@ -231,6 +233,19 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         cimaise.scope.launch {
             say(if (cimaise.backups.save(file)) R.string.backup_saved else R.string.backup_failed)
         }
+    }
+
+    /** Null when it is off. */
+    val autoBackup: StateFlow<AutoBackupState?> get() = cimaise.autoBackup.state
+
+    fun startAutoBackup(folder: Uri) {
+        cimaise.scope.launch {
+            say(if (cimaise.autoBackup.start(folder)) R.string.backup_saved else R.string.backup_failed)
+        }
+    }
+
+    fun stopAutoBackup() {
+        cimaise.scope.launch { cimaise.autoBackup.stop() }
     }
 
     fun restoreBackup(file: Uri) {

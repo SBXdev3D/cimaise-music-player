@@ -62,7 +62,7 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
 
-        recorder = PlayRecorder(player, app.plays, app.scope).also(player::addListener)
+        recorder = PlayRecorder(player, app.plays, app.scope) { app.autoBackup.saveIfDue() }.also(player::addListener)
         playlist = Playlist(player, app.playlistStore, scope).also(player::addListener)
         sleep = SleepTimer(player, scope) {
             sound.canMix = it != Sleep.AtEndOfTrack

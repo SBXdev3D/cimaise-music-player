@@ -142,6 +142,11 @@
     <string name="backup_content">Historial de escucha, playlists guardadas y ajustes</string>
     <string name="backup_save">Guardar una copia</string>
     <string name="backup_restore">Restaurar una copia</string>
+    <string name="auto_backup">Copia automática</string>
+    <string name="auto_backup_detail">Cada semana, en la carpeta que elijas. Se conservan las cuatro últimas.</string>
+    <string name="backup_folder">Carpeta de copias</string>
+    <string name="last_backup">Última copia: %1$s</string>
+    <string name="auto_backup_failed">La última copia automática ha fallado. Vuelve a elegir la carpeta.</string>
     <string name="backup_saved">Copia guardada</string>
     <string name="backup_failed">No se pudo guardar la copia</string>
     <string name="backup_restored">Copia restaurada</string>

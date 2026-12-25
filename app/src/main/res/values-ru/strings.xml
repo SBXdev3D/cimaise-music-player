@@ -142,6 +142,11 @@
     <string name="backup_content">История прослушивания, сохранённые плейлисты и настройки</string>
     <string name="backup_save">Сохранить копию</string>
     <string name="backup_restore">Восстановить из копии</string>
+    <string name="auto_backup">Автоматическое копирование</string>
+    <string name="auto_backup_detail">Каждую неделю, в выбранную вами папку. Хранятся четыре последние копии.</string>
+    <string name="backup_folder">Папка для копий</string>
+    <string name="last_backup">Последняя копия: %1$s</string>
+    <string name="auto_backup_failed">Не удалось создать последнюю автоматическую копию. Выберите папку ещё раз.</string>
     <string name="backup_saved">Копия сохранена</string>
     <string name="backup_failed">Не удалось сохранить копию</string>
     <string name="backup_restored">Данные восстановлены</string>

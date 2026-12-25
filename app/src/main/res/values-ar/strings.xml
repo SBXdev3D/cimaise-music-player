@@ -142,6 +142,11 @@
     <string name="backup_content">سجل الاستماع وقوائم التشغيل المحفوظة والإعدادات</string>
     <string name="backup_save">حفظ نسخة احتياطية</string>
     <string name="backup_restore">استعادة نسخة احتياطية</string>
+    <string name="auto_backup">نسخ احتياطي تلقائي</string>
+    <string name="auto_backup_detail">كل أسبوع، في مجلد تختاره. يُحتفظ بآخر أربع نسخ.</string>
+    <string name="backup_folder">مجلد النسخ الاحتياطي</string>
+    <string name="last_backup">آخر نسخة احتياطية: %1$s</string>
+    <string name="auto_backup_failed">فشل آخر نسخ احتياطي تلقائي. اختر المجلد مرة أخرى.</string>
     <string name="backup_saved">تم حفظ النسخة الاحتياطية</string>
     <string name="backup_failed">تعذر حفظ النسخة الاحتياطية</string>
     <string name="backup_restored">تمت استعادة النسخة الاحتياطية</string>

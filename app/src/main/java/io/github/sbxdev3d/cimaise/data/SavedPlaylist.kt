@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.IOException
 
 /** The playlist as it was left. Only track ids are kept: the rest is read from the phone's library again. */
 data class SavedPlaylist(
@@ -95,25 +94,4 @@ class PlaylistStore(context: Context, private val scope: CoroutineScope) {
 
     /** For callers that cannot wait. Prefer [load]. */
     fun read(): SavedPlaylist? = playlist.read()?.let { SavedPlaylist.decode(it, position.read()) }
-
-    private fun AtomicFile.read(): String? = try {
-        readFully().decodeToString()
-    } catch (_: IOException) {
-        null
-    }
-
-    /** A full disk must not stop the music: the last state written stays. */
-    private fun AtomicFile.write(text: String) {
-        val stream = try {
-            startWrite()
-        } catch (_: IOException) {
-            return
-        }
-        try {
-            stream.write(text.encodeToByteArray())
-            finishWrite(stream)
-        } catch (_: IOException) {
-            failWrite(stream)
-        }
-    }
 }

@@ -1,6 +1,7 @@
 package io.github.sbxdev3d.cimaise
 
 import android.app.Application
+import io.github.sbxdev3d.cimaise.data.AutoBackup
 import io.github.sbxdev3d.cimaise.data.BackupFiles
 import io.github.sbxdev3d.cimaise.data.CimaiseDatabase
 import io.github.sbxdev3d.cimaise.data.MusicLibrary
@@ -25,4 +26,5 @@ class CimaiseApp : Application() {
     val playlists by lazy { database.playlists() }
     val playlistFiles by lazy { PlaylistFiles(this, playlists, library) }
     val backups by lazy { BackupFiles(this, settings, plays, playlists, library) }
+    val autoBackup by lazy { AutoBackup(this, backups) }
 }

@@ -142,6 +142,11 @@
     <string name="backup_content">再生履歴、保存した再生リスト、設定</string>
     <string name="backup_save">バックアップを保存</string>
     <string name="backup_restore">バックアップを復元</string>
+    <string name="auto_backup">自動バックアップ</string>
+    <string name="auto_backup_detail">毎週、選んだフォルダに保存します。最新の4件が残ります。</string>
+    <string name="backup_folder">バックアップ先フォルダ</string>
+    <string name="last_backup">前回のバックアップ: %1$s</string>
+    <string name="auto_backup_failed">前回の自動バックアップに失敗しました。フォルダを選び直してください。</string>
     <string name="backup_saved">バックアップを保存しました</string>
     <string name="backup_failed">バックアップを保存できませんでした</string>
     <string name="backup_restored">バックアップを復元しました</string>

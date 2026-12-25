@@ -1,5 +1,6 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -27,9 +29,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.AutoBackupState
 import io.github.sbxdev3d.cimaise.data.CROSSFADES
 import io.github.sbxdev3d.cimaise.data.SoundSettings
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
+import java.util.Date
 
 @Composable
 fun SettingsScreen(
@@ -46,6 +50,9 @@ fun SettingsScreen(
     onScan: () -> Unit,
     onSaveBackup: () -> Unit,
     onRestoreBackup: () -> Unit,
+    autoBackup: AutoBackupState?,
+    onBackupFolder: () -> Unit,
+    onStopAutoBackup: () -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -69,22 +76,8 @@ fun SettingsScreen(
             OneLine(stringResource(R.string.equaliser), Modifier.weight(1f))
             SmallLine(stringResource(if (sound.hasEqualiser) R.string.on else R.string.off))
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(sound.sameVolume, role = Role.Switch) { onSound(sound.copy(sameVolume = it)) }
-                .padding(horizontal = ScreenMargin, vertical = 10.dp)
-                .heightIn(min = 40.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.same_volume), style = MaterialTheme.typography.bodyLarge)
-                Explanation(R.string.same_volume_detail)
-            }
-            if (sound.sameVolume) {
-                Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(22.dp))
-            }
+        SwitchRow(R.string.same_volume, R.string.same_volume_detail, sound.sameVolume) {
+            onSound(sound.copy(sameVolume = it))
         }
         Choices(
             R.string.crossfade,
@@ -123,13 +116,49 @@ fun SettingsScreen(
         )
         LineRow(onClick = onSaveBackup) { OneLine(stringResource(R.string.backup_save)) }
         LineRow(onClick = onRestoreBackup) { OneLine(stringResource(R.string.backup_restore)) }
+        SwitchRow(R.string.auto_backup, R.string.auto_backup_detail, autoBackup != null) {
+            if (it) onBackupFolder() else onStopAutoBackup()
+        }
+        if (autoBackup != null) {
+            LineRow(onClick = onBackupFolder) {
+                OneLine(stringResource(R.string.backup_folder))
+                SmallLine(autoBackup.folderName, Modifier.weight(1f), textAlign = TextAlign.End)
+            }
+            val text = if (autoBackup.hasFailed) {
+                stringResource(R.string.auto_backup_failed)
+            } else {
+                val date = DateFormat.getMediumDateFormat(LocalContext.current).format(Date(autoBackup.savedAt))
+                stringResource(R.string.last_backup, date)
+            }
+            Explanation(text, Modifier.padding(horizontal = ScreenMargin, vertical = 10.dp))
+        }
+    }
+}
+
+/** A setting that is on or off, with a check mark when it is on. */
+@Composable
+private fun SwitchRow(@StringRes title: Int, @StringRes detail: Int, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(on, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = ScreenMargin, vertical = 10.dp)
+            .heightIn(min = 40.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+            Explanation(stringResource(detail))
+        }
+        if (on) Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(22.dp))
     }
 }
 
 @Composable
-private fun Explanation(@StringRes text: Int, modifier: Modifier = Modifier) {
+private fun Explanation(text: String, modifier: Modifier = Modifier) {
     Text(
-        stringResource(text),
+        text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
@@ -145,7 +174,7 @@ private fun <T> Choices(
     @StringRes detail: Int? = null,
 ) {
     SectionTitle(title, Modifier.padding(top = 28.dp))
-    if (detail != null) Explanation(detail, Modifier.padding(horizontal = ScreenMargin, vertical = 4.dp))
+    if (detail != null) Explanation(stringResource(detail), Modifier.padding(horizontal = ScreenMargin, vertical = 4.dp))
     Column(Modifier.selectableGroup()) {
         options.forEach { (value, label) ->
             Row(

@@ -142,6 +142,11 @@
     <string name="backup_content">Histórico de audição, playlists salvas e configurações</string>
     <string name="backup_save">Salvar um backup</string>
     <string name="backup_restore">Restaurar um backup</string>
+    <string name="auto_backup">Backup automático</string>
+    <string name="auto_backup_detail">Toda semana, em uma pasta à sua escolha. Os quatro últimos são mantidos.</string>
+    <string name="backup_folder">Pasta de backup</string>
+    <string name="last_backup">Último backup: %1$s</string>
+    <string name="auto_backup_failed">O último backup automático falhou. Escolha a pasta novamente.</string>
     <string name="backup_saved">Backup salvo</string>
     <string name="backup_failed">Não foi possível salvar o backup</string>
     <string name="backup_restored">Backup restaurado</string>
