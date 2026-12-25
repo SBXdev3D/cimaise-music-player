@@ -15,6 +15,7 @@ import io.github.sbxdev3d.cimaise.data.Browse
 import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.Listening
+import io.github.sbxdev3d.cimaise.data.MAX_TRACKS
 import io.github.sbxdev3d.cimaise.data.Music
 import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
@@ -27,6 +28,7 @@ import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.TrackDetails
 import io.github.sbxdev3d.cimaise.data.TrackFiles
 import io.github.sbxdev3d.cimaise.data.TrackFinder
+import io.github.sbxdev3d.cimaise.data.VoiceRequest
 import io.github.sbxdev3d.cimaise.data.dailyTotals
 import io.github.sbxdev3d.cimaise.data.listening
 import io.github.sbxdev3d.cimaise.data.rediscover
@@ -36,6 +38,7 @@ import io.github.sbxdev3d.cimaise.data.sortedByName
 import io.github.sbxdev3d.cimaise.data.weekStart
 import io.github.sbxdev3d.cimaise.playback.OpenedFiles
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
+import io.github.sbxdev3d.cimaise.playback.readCatalogue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -47,6 +50,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -54,6 +58,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.LocalDate
@@ -79,9 +84,6 @@ class UiMessage(val text: Int, vararg val details: Any)
 data class TrackToDelete(val track: Track, val confirmed: Boolean = false)
 
 private const val OPEN_TIMEOUT_MS = 10_000L
-
-/** More than two days of music. */
-private const val MAX_TRACKS = 1_000
 
 /** An hour. */
 private const val MIN_REVIEW_MS = 3_600_000L
@@ -289,6 +291,16 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             if (known == null) OpenedFiles.keepReadable(cimaise, file)
             withTimeoutOrNull(OPEN_TIMEOUT_MS) { player.open(track) } ?: return@launch
             _opened.send(Unit)
+        }
+    }
+
+    /** Plays what the assistant has been asked for. */
+    fun play(request: VoiceRequest) {
+        viewModelScope.launch {
+            val choice = withContext(Dispatchers.Default) { cimaise.readCatalogue().find(request) }
+                ?: return@launch say(R.string.nothing_found, request.words)
+            player.state.first { it.connected }
+            if (choice.shuffle) player.shuffle(choice.tracks) else player.play(choice.tracks, choice.start)
         }
     }
 
