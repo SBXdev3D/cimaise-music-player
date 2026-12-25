@@ -142,6 +142,11 @@
     <string name="backup_content">Riwayat mendengarkan, playlist tersimpan, dan pengaturan</string>
     <string name="backup_save">Simpan cadangan</string>
     <string name="backup_restore">Pulihkan cadangan</string>
+    <string name="auto_backup">Pencadangan otomatis</string>
+    <string name="auto_backup_detail">Setiap minggu, di folder pilihan Anda. Empat yang terakhir disimpan.</string>
+    <string name="backup_folder">Folder cadangan</string>
+    <string name="last_backup">Cadangan terakhir: %1$s</string>
+    <string name="auto_backup_failed">Pencadangan otomatis terakhir gagal. Pilih folder lagi.</string>
     <string name="backup_saved">Cadangan disimpan</string>
     <string name="backup_failed">Cadangan tidak dapat disimpan</string>
     <string name="backup_restored">Cadangan dipulihkan</string>

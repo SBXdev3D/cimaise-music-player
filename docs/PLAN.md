@@ -144,10 +144,31 @@ Each one ends with the build green and the app checked on a real phone.
 - [x] Wider statistics: month and year, top tracks
 - [x] A yearly review
 
+### 13. Files and safety
+
+- [x] Automatic backup, every week, in a folder of your choice. The last four are kept
+- [ ] Play a file opened from another app, such as a file manager
+- [ ] Share a track, or delete it after Android's own confirmation, from a long press
+- [ ] Details of a track: format, bitrate, size and folder
+
+### 14. In the car and by voice
+
+- [ ] Android Auto: albums, bands and playlists on the car's screen
+- [ ] "Play … on Cimaise" with the phone's assistant
+
+### 15. Lyrics
+
+- [ ] Lyrics from the file or an `.lrc` file beside it, in the player
+- [ ] Lines that follow the music when they have timings
+
+### 16. Large collections
+
+- [ ] Playlists that fill themselves: most played, recently added, never played
+- [ ] Audiobooks and long recordings: the position in each is kept, with buttons to go 15 seconds back and 30 seconds forward
+- [ ] Browse by composer
+
 ### Later
 
-- Lyrics, from the file or an `.lrc` file beside it
-- Android Auto
 - Tag editing
 - Tablets and foldables, which would widen the scope beyond phones
 

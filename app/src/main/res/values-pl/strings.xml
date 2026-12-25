@@ -142,6 +142,11 @@
     <string name="backup_content">Historia słuchania, zapisane playlisty i ustawienia</string>
     <string name="backup_save">Zapisz kopię zapasową</string>
     <string name="backup_restore">Przywróć kopię zapasową</string>
+    <string name="auto_backup">Automatyczna kopia zapasowa</string>
+    <string name="auto_backup_detail">Co tydzień, w wybranym folderze. Zachowywane są cztery ostatnie.</string>
+    <string name="backup_folder">Folder kopii zapasowych</string>
+    <string name="last_backup">Ostatnia kopia: %1$s</string>
+    <string name="auto_backup_failed">Ostatnia automatyczna kopia zapasowa nie powiodła się. Wybierz folder ponownie.</string>
     <string name="backup_saved">Zapisano kopię zapasową</string>
     <string name="backup_failed">Nie udało się zapisać kopii zapasowej</string>
     <string name="backup_restored">Przywrócono kopię zapasową</string>

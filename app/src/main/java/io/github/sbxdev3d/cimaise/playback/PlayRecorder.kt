@@ -14,6 +14,7 @@ class PlayRecorder(
     private val player: Player,
     private val plays: PlayDao,
     private val scope: CoroutineScope,
+    private val onSaved: suspend () -> Unit,
 ) : Player.Listener {
 
     private var item: MediaItem? = null
@@ -46,7 +47,10 @@ class PlayRecorder(
                 startedAt = startedAt,
                 listenedMs = listenedMs,
             )
-            scope.launch { plays.insert(play) }
+            scope.launch {
+                plays.insert(play)
+                onSaved()
+            }
         }
         listenedMs = 0
         startedAt = 0

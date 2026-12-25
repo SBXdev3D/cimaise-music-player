@@ -142,6 +142,11 @@
     <string name="backup_content">Luistergeschiedenis, opgeslagen playlists en instellingen</string>
     <string name="backup_save">Back-up opslaan</string>
     <string name="backup_restore">Back-up terugzetten</string>
+    <string name="auto_backup">Automatische back-up</string>
+    <string name="auto_backup_detail">Elke week, in een map naar keuze. De laatste vier blijven bewaard.</string>
+    <string name="backup_folder">Back-upmap</string>
+    <string name="last_backup">Laatste back-up: %1$s</string>
+    <string name="auto_backup_failed">De laatste automatische back-up is mislukt. Kies de map opnieuw.</string>
     <string name="backup_saved">Back-up opgeslagen</string>
     <string name="backup_failed">De back-up kon niet worden opgeslagen</string>
     <string name="backup_restored">Back-up teruggezet</string>

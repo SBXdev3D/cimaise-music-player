@@ -142,6 +142,11 @@
     <string name="backup_content">Historique d’écoute, playlists enregistrées et réglages</string>
     <string name="backup_save">Enregistrer une sauvegarde</string>
     <string name="backup_restore">Restaurer une sauvegarde</string>
+    <string name="auto_backup">Sauvegarde automatique</string>
+    <string name="auto_backup_detail">Chaque semaine, dans un dossier de votre choix. Les quatre dernières sont conservées.</string>
+    <string name="backup_folder">Dossier de sauvegarde</string>
+    <string name="last_backup">Dernière sauvegarde : %1$s</string>
+    <string name="auto_backup_failed">La dernière sauvegarde automatique a échoué. Choisissez à nouveau le dossier.</string>
     <string name="backup_saved">Sauvegarde enregistrée</string>
     <string name="backup_failed">La sauvegarde n’a pas pu être enregistrée</string>
     <string name="backup_restored">Sauvegarde restaurée</string>

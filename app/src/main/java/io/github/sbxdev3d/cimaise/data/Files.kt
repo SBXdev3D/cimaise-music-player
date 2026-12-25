@@ -2,6 +2,7 @@ package io.github.sbxdev3d.cimaise.data
 
 import android.content.Context
 import android.net.Uri
+import android.util.AtomicFile
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -37,4 +38,29 @@ internal inline fun <T> opening(block: () -> T?): T? = try {
     null
 } catch (_: IllegalStateException) {
     null
+} catch (_: IllegalArgumentException) {
+    null
+} catch (_: UnsupportedOperationException) {
+    null
+}
+
+internal fun AtomicFile.read(): String? = try {
+    readFully().decodeToString()
+} catch (_: IOException) {
+    null
+}
+
+/** A full disk must not stop the music: the last state written stays. */
+internal fun AtomicFile.write(text: String) {
+    val stream = try {
+        startWrite()
+    } catch (_: IOException) {
+        return
+    }
+    try {
+        stream.write(text.encodeToByteArray())
+        finishWrite(stream)
+    } catch (_: IOException) {
+        failWrite(stream)
+    }
 }

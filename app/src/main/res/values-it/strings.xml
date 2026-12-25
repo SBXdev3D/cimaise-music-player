@@ -142,6 +142,11 @@
     <string name="backup_content">Cronologia di ascolto, playlist salvate e impostazioni</string>
     <string name="backup_save">Salva un backup</string>
     <string name="backup_restore">Ripristina un backup</string>
+    <string name="auto_backup">Backup automatico</string>
+    <string name="auto_backup_detail">Ogni settimana, in una cartella a tua scelta. Vengono conservati gli ultimi quattro.</string>
+    <string name="backup_folder">Cartella dei backup</string>
+    <string name="last_backup">Ultimo backup: %1$s</string>
+    <string name="auto_backup_failed">L’ultimo backup automatico non è riuscito. Scegli di nuovo la cartella.</string>
     <string name="backup_saved">Backup salvato</string>
     <string name="backup_failed">Impossibile salvare il backup</string>
     <string name="backup_restored">Backup ripristinato</string>

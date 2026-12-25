@@ -24,7 +24,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Favourite tracks:** marked with a heart in the player or by a long press, and kept as a playlist
 - **Sound:** equaliser, the same volume for all tracks (with ReplayGain tags), crossfade between tracks, and playback speed from 0.75× to 2×
 - **Widget:** cover, title, Play and Next on the home screen
-- **Backup:** listening history, saved playlists and settings saved to a file, and restored from it, also on another phone. Tracks are recognised by title, artist and album; if you copy your music there later, restore the backup again
+- **Backup:** listening history, saved playlists and settings saved to a file, and restored from it, also on another phone. Tracks are recognised by title, artist and album; if you copy your music there later, restore the backup again. It can also be saved by itself every week, in a folder of your choice
 - **Your listening:** time, top albums, bands and tracks for any month or year, from "This week" on Home, and a review of the year
 - **Playback:** in the background, with notification, lock screen, headphone and Bluetooth controls
 
@@ -34,7 +34,7 @@ In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese,
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: wider statistics and a yearly review.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: opening, sharing and deleting files.
 
 ## Build
 

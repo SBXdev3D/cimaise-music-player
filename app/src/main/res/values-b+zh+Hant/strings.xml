@@ -142,6 +142,11 @@
     <string name="backup_content">收聽記錄、已儲存的播放清單與設定</string>
     <string name="backup_save">儲存備份</string>
     <string name="backup_restore">還原備份</string>
+    <string name="auto_backup">自動備份</string>
+    <string name="auto_backup_detail">每週儲存到您選擇的資料夾，保留最近四份。</string>
+    <string name="backup_folder">備份資料夾</string>
+    <string name="last_backup">上次備份：%1$s</string>
+    <string name="auto_backup_failed">上次自動備份失敗。請重新選擇資料夾。</string>
     <string name="backup_saved">備份已儲存</string>
     <string name="backup_failed">無法儲存備份</string>
     <string name="backup_restored">備份已還原</string>

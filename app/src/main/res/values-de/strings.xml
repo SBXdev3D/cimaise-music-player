@@ -142,6 +142,11 @@
     <string name="backup_content">Hörverlauf, gespeicherte Playlists und Einstellungen</string>
     <string name="backup_save">Sicherung speichern</string>
     <string name="backup_restore">Sicherung wiederherstellen</string>
+    <string name="auto_backup">Automatische Sicherung</string>
+    <string name="auto_backup_detail">Jede Woche, in einem Ordner Ihrer Wahl. Die letzten vier bleiben erhalten.</string>
+    <string name="backup_folder">Sicherungsordner</string>
+    <string name="last_backup">Letzte Sicherung: %1$s</string>
+    <string name="auto_backup_failed">Die letzte automatische Sicherung ist fehlgeschlagen. Wählen Sie den Ordner erneut aus.</string>
     <string name="backup_saved">Sicherung gespeichert</string>
     <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_restored">Sicherung wiederhergestellt</string>

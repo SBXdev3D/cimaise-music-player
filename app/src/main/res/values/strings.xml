@@ -150,6 +150,11 @@
     <string name="backup_content">Listening history, saved playlists and settings</string>
     <string name="backup_save">Save a backup</string>
     <string name="backup_restore">Restore a backup</string>
+    <string name="auto_backup">Automatic backup</string>
+    <string name="auto_backup_detail">Every week, in a folder you choose. The last four are kept.</string>
+    <string name="backup_folder">Backup folder</string>
+    <string name="last_backup">Last backup: %1$s</string>
+    <string name="auto_backup_failed">The last automatic backup failed. Choose the folder again.</string>
     <string name="backup_saved">Backup saved</string>
     <string name="backup_failed">The backup could not be saved</string>
     <string name="backup_restored">Backup restored</string>

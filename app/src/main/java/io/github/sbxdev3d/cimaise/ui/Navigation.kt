@@ -1,5 +1,7 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -362,6 +364,10 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                     val restoreBackup = rememberLauncherForActivityResult(
                         ActivityResultContracts.OpenDocument(),
                     ) { file -> file?.let(viewModel::restoreBackup) }
+                    val autoBackup by viewModel.autoBackup.collectAsStateWithLifecycle()
+                    val backupFolder = rememberLauncherForActivityResult(
+                        ChooseFolder(),
+                    ) { folder -> folder?.let(viewModel::startAutoBackup) }
                     SettingsScreen(
                         theme = theme,
                         onTheme = viewModel.settings::setTheme,
@@ -375,6 +381,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                         albumCount = music.albums.size,
                         onScan = viewModel::refresh,
                         onSaveBackup = { saveBackup.launch("cimaise-${LocalDate.now()}.json") },
+                        autoBackup = autoBackup,
+                        onBackupFolder = { backupFolder.launch(null) },
+                        onStopAutoBackup = viewModel::stopAutoBackup,
                         onRestoreBackup = { restoreBackup.launch(arrayOf("*/*")) },
                         onBack = back,
                     )
@@ -412,10 +421,26 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     }
 }
 
-private fun NavController.openTab(tab: Tab) = navigate(tab.route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true
-    restoreState = true
+/** Goes back to where the tab was left or, from inside the same tab, to its first screen. */
+private fun NavController.openTab(tab: Tab) {
+    if (isOpen(tab)) {
+        // Home is under every other tab, which then keeps its place.
+        val leavesAnother = Tab.entries.any { it != tab && it != Tab.Home && isOpen(it) }
+        popBackStack(tab.route, inclusive = false, saveState = leavesAnother)
+        return
+    }
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+private fun NavController.isOpen(tab: Tab): Boolean = try {
+    getBackStackEntry(tab.route)
+    true
+} catch (_: IllegalArgumentException) {
+    false
 }
 
 @Composable
@@ -452,4 +477,10 @@ private fun TabBar(route: String?, onTab: (Tab) -> Unit) {
             }
         }
     }
+}
+
+/** Until Android 9, the phone's own storage is only listed when asked for. */
+private class ChooseFolder : ActivityResultContracts.OpenDocumentTree() {
+    override fun createIntent(context: Context, input: Uri?): Intent =
+        super.createIntent(context, input).putExtra("android.content.extra.SHOW_ADVANCED", true)
 }

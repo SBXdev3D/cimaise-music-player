@@ -1,6 +1,6 @@
 # Privacy policy
 
-*Cimaise, the music player for Android. Last changed on 24 December 2026.*
+*Cimaise, the music player for Android. Last changed on 25 December 2026.*
 
 **Cimaise collects nothing.** There is no account, no advertising and no tracking, and the developer receives no data about you. The app does not have Android's internet permission, so it cannot send anything itself.
 
@@ -19,6 +19,8 @@ If backup is turned on in your phone's settings, Android itself can save the lis
 ## Backups you make yourself
 
 "Save a backup" in the settings writes your listening history, the names of the tracks you played, your saved playlists and your settings to a file, in the place you choose. The file is not encrypted: anyone who has it can read it. If you choose a folder that another app sends to the cloud, that app's privacy policy applies.
+
+If you turn on "Automatic backup", the same file is saved every week in the folder you chose. Cimaise can reach that folder only, keeps its last four backups there and deletes the older ones it made. Backups stay in the folder when you turn this off or uninstall the app.
 
 A playlist exported as an M3U file holds its name and, for each track, the artist, the title and the place of the file on your phone.
 
