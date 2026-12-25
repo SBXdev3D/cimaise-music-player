@@ -46,7 +46,7 @@ You need a recent Android Studio, or JDK 17+ and the Android SDK.
 ./gradlew testDebugUnitTest
 ```
 
-GitHub Actions runs the tests, lint and build on every push to `main`. Each run keeps a debug APK for 14 days, under **Actions > Build > Artifacts**.
+Nothing runs by itself on GitHub: run the tests, lint and build on your computer before each merge. GitHub Actions can also run them, when started by hand under **Actions > Build > Run workflow**. Each run keeps a debug APK for 14 days, under **Actions > Build > Artifacts**.
 
 Runs on Android 8.0 (API 26) and later.
 
@@ -63,7 +63,7 @@ An emulator only tells whether a change helps or not. For real numbers, use a ph
 
 ## Releases
 
-Every push to `main`, so every merged pull request, publishes a [release](../../releases) with its APK. The last number of the version goes up by itself. To start a new series, such as 0.3.0, change `cimaise.version` in `gradle.properties`.
+Every merge to `main` gets a [release](../../releases) with its APK. It does not come by itself: run the **Build** workflow by hand on `main`, or build the APK on your computer with the version that `git tag | .github/next-version.sh` prints, and publish it as `v` and that version. The last number goes up by itself. To start a new series, such as 0.3.0, change `cimaise.version` in `gradle.properties`.
 
 Releases need a signing key. Until there is one, they hold a debug build, which can't be installed over another version: the old one must be removed first, and its listening history goes with it. Save a backup in the settings before, and restore it after. To set the key up, once:
 

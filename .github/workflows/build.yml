@@ -1,9 +1,7 @@
 name: Build
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+# Only by hand (Actions > Build > Run workflow), to spare the account's minutes. On main it also makes a release.
+on: workflow_dispatch
 
 permissions:
   contents: read
@@ -39,7 +37,7 @@ jobs:
           retention-days: 14
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30

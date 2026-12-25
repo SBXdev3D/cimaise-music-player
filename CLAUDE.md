@@ -5,7 +5,7 @@ Local music player for Android phones. Read `docs/PLAN.md` before starting: it h
 ## Commands
 
 ```sh
-./gradlew testDebugUnitTest lintDebug assembleDebug   # the same checks as CI
+./gradlew testDebugUnitTest lintDebug assembleDebug   # run before each merge: GitHub does not
 ./gradlew installDebug                                # on a connected phone or emulator
 ```
 
@@ -22,5 +22,5 @@ Local music player for Android phones. Read `docs/PLAN.md` before starting: it h
 - Do not add the internet permission.
 - `PlaybackService` rebuilds file addresses from track ids, because other apps can connect to the session. Keep it that way.
 - The database holds the user's listening history: any schema change needs a migration, never a destructive reset. Commit the files in `app/schemas`.
-- The app version is `cimaise.version` in `gradle.properties`. Each merge to `main` publishes a release and raises the last number by itself, so only change it to start a new series, such as a milestone.
+- The app version is `cimaise.version` in `gradle.properties`. GitHub builds only when started by hand, so publish a release after each merge to `main` as the README says. `.github/next-version.sh` raises the last number by itself, so only change `cimaise.version` to start a new series, such as a milestone.
 - Library versions live in `gradle/libs.versions.toml`.
