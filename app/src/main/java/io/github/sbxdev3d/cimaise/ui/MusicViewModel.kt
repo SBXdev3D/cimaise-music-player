@@ -14,6 +14,7 @@ import io.github.sbxdev3d.cimaise.data.Browse
 import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.Listening
+import io.github.sbxdev3d.cimaise.data.Music
 import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.PlaylistDao
@@ -198,7 +199,15 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun load() {
-        val music = cimaise.library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value)
+        show(readLibrary())
+        // Reading the files takes a while the first time, so the music is shown before.
+        if (cimaise.library.findYears(tracks.value.orEmpty())) show(readLibrary())
+    }
+
+    private suspend fun readLibrary() =
+        cimaise.library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value)
+
+    private fun show(music: Music) {
         tracks.value = music.tracks
         _folders.value = music.folders
         _library.value = music.library

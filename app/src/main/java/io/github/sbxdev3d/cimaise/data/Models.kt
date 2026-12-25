@@ -19,6 +19,8 @@ data class Track(
     val path: String = "",
     /** As written in the file. There can be several, or none. */
     val genres: List<String> = emptyList(),
+    /** Changes when the file does. */
+    val modifiedAt: Long = 0,
 ) {
     /** The top one of the folders that hold the file. */
     val folder: String get() = path.substringBefore('/')

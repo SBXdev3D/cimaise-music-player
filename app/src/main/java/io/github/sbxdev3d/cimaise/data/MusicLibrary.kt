@@ -24,9 +24,11 @@ class Music(
 /** Reads the music on the phone from Android's own media index, which stays fast on large libraries. */
 class MusicLibrary(private val context: Context) {
 
+    private val years = Years(context)
+
     suspend fun load(minDurationMs: Long, excludedFolders: Set<String>): Music =
         withContext(Dispatchers.IO) {
-            val tracks = queryTracks(if (hasGenre) emptyMap() else queryGenres())
+            val tracks = years.complete(queryTracks(if (hasGenre) emptyMap() else queryGenres()))
             val longEnough = tracks.filter { it.durationMs >= minDurationMs }
             val library = buildLibrary(
                 longEnough.filter { it.folder !in excludedFolders },
@@ -34,6 +36,9 @@ class MusicLibrary(private val context: Context) {
             )
             Music(library, foldersOf(longEnough), tracks)
         }
+
+    /** Looks in the files for the years that Android does not give. Tells whether [load] would now find more. */
+    suspend fun findYears(tracks: List<Track>): Boolean = years.search(tracks)
 
     /** Tells when music is added to the phone, changed or removed. */
     fun changes(): Flow<Unit> = callbackFlow {
@@ -127,6 +132,7 @@ class MusicLibrary(private val context: Context) {
             add(MediaStore.Audio.Media.TRACK)
             add(MediaStore.Audio.Media.YEAR)
             add(MediaStore.Audio.Media.DATE_ADDED)
+            add(MediaStore.Audio.Media.DATE_MODIFIED)
             add(pathColumn)
             if (hasAlbumArtist) add(ALBUM_ARTIST)
             if (hasGenre) add(GENRE)
@@ -152,6 +158,7 @@ class MusicLibrary(private val context: Context) {
             val number = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val year = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val added = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val modified = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
             val path = cursor.getColumnIndexOrThrow(pathColumn)
             val albumArtist = if (hasAlbumArtist) cursor.getColumnIndexOrThrow(ALBUM_ARTIST) else -1
             val genre = if (hasGenre) cursor.getColumnIndexOrThrow(GENRE) else -1
@@ -171,6 +178,7 @@ class MusicLibrary(private val context: Context) {
                     addedAt = cursor.getLong(added),
                     path = folderPath(cursor.getString(path).orEmpty()),
                     genres = if (genre >= 0) genresOf(cursor.getString(genre)) else genres[cursor.getLong(id)].orEmpty(),
+                    modifiedAt = cursor.getLong(modified),
                 )
             }
         }
