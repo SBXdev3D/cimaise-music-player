@@ -43,6 +43,15 @@
     <string name="on">Aktif</string>
     <string name="off">Nonaktif</string>
     <string name="shuffle">Acak</string>
+    <string name="shuffle_everything">Acak semua</string>
+    <string name="favourite">Favorit</string>
+    <string name="favourite_tracks">Lagu favorit</string>
+    <string name="add_favourite">Tambahkan ke favorit</string>
+    <string name="remove_favourite">Hapus dari favorit</string>
+    <string name="sleep_timer">Timer tidur</string>
+    <string name="sleep_end">Di akhir lagu</string>
+    <string name="sleep_off">Matikan timer</string>
+    <string name="widget_description">Sampul dan judul lagu, dengan tombol Putar dan Berikutnya</string>
     <string name="remove">Hapus</string>
     <string name="removed">%1$s dihapus</string>
     <string name="undo">Urungkan</string>

@@ -43,6 +43,15 @@
     <string name="on">Activé</string>
     <string name="off">Désactivé</string>
     <string name="shuffle">Aléatoire</string>
+    <string name="shuffle_everything">Tout lire en aléatoire</string>
+    <string name="favourite">Favori</string>
+    <string name="favourite_tracks">Titres favoris</string>
+    <string name="add_favourite">Ajouter aux favoris</string>
+    <string name="remove_favourite">Retirer des favoris</string>
+    <string name="sleep_timer">Minuterie de sommeil</string>
+    <string name="sleep_end">À la fin du titre</string>
+    <string name="sleep_off">Désactiver la minuterie</string>
+    <string name="widget_description">La pochette et le titre du morceau, avec Lecture et Suivant</string>
     <string name="remove">Retirer</string>
     <string name="removed">%1$s retiré</string>
     <string name="undo">Annuler</string>

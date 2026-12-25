@@ -121,10 +121,10 @@ Each one ends with the build green and the app checked on a real phone.
 ### 9. Everyday listening
 
 - [x] Saved playlists, with import and export as M3U files. Included in the backup. Tracks are kept with their names, so that they are found again on another phone
-- [ ] Favourite tracks, marked with a heart
-- [ ] Sleep timer, with "stop at the end of the track"
-- [ ] Home screen widget
-- [ ] "Shuffle everything" on Home
+- [x] Favourite tracks, marked with a heart
+- [x] Sleep timer, with "stop at the end of the track"
+- [x] Home screen widget
+- [x] "Shuffle everything" on Home
 
 ### 10. Finding music
 

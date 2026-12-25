@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -23,6 +24,7 @@ import io.github.sbxdev3d.cimaise.CimaiseApp
 import io.github.sbxdev3d.cimaise.MainActivity
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.SavedPlaylist
+import io.github.sbxdev3d.cimaise.playback.PlayerWidget.Companion.isOn
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -34,8 +36,10 @@ class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var recorder: PlayRecorder? = null
     private lateinit var playlist: Playlist
+    private lateinit var sleep: SleepTimer
     private lateinit var restoring: Job
     private val scope = MainScope()
+    private var showing: Job? = null
 
     @androidx.annotation.OptIn(UnstableApi::class)
     override fun onCreate() {
@@ -57,6 +61,21 @@ class PlaybackService : MediaSessionService() {
 
         recorder = PlayRecorder(player, app.plays, app.scope).also(player::addListener)
         playlist = Playlist(player, app.playlistStore, scope).also(player::addListener)
+        sleep = SleepTimer(player, scope) { session?.sessionExtras = it.toBundle() }.also(player::addListener)
+        player.addListener(
+            object : Player.Listener {
+                override fun onEvents(player: Player, events: Player.Events) {
+                    if (events.containsAny(
+                            Player.EVENT_MEDIA_ITEM_TRANSITION,
+                            Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                            Player.EVENT_PLAYBACK_STATE_CHANGED,
+                        )
+                    ) {
+                        showInWidget(player.currentMediaItem, player.isOn)
+                    }
+                }
+            },
+        )
         restoring = scope.launch {
             val found = loadLast(app)
             // Something may have been played in the meantime.
@@ -84,7 +103,15 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
+    /** Outlives the service, so that the widget does not keep saying that the music plays. */
+    private fun showInWidget(item: MediaItem?, isOn: Boolean) {
+        showing?.cancel()
+        showing = (application as CimaiseApp).scope.launch { PlayerWidget.show(applicationContext, item, isOn) }
+    }
+
     override fun onDestroy() {
+        // Without a restored playlist there is nothing new to show.
+        session?.player?.currentMediaItem?.let { showInWidget(it, isOn = false) }
         playlist.save()
         scope.cancel()
         recorder?.flush()
@@ -119,6 +146,7 @@ class PlaybackService : MediaSessionService() {
                     MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                         .add(PlaylistCommands.Move)
                         .add(PlaylistCommands.Insert)
+                        .add(PlaylistCommands.SetSleep)
                         .build(),
                 )
             }
@@ -131,7 +159,7 @@ class PlaybackService : MediaSessionService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
-            val done = PlaylistCommands.run(customCommand, args, playlist)
+            val done = PlaylistCommands.run(customCommand, args, playlist, sleep)
             return Futures.immediateFuture(
                 SessionResult(if (done) SessionResult.RESULT_SUCCESS else SessionError.ERROR_NOT_SUPPORTED),
             )

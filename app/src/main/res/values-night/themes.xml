@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#14171A</color>
+    <color name="widget_text">#F2F4F5</color>
+    <color name="widget_text_soft">#A4ABB2</color>
+    <color name="widget_cover">#22272B</color>
 
     <style name="Theme.Cimaise" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>

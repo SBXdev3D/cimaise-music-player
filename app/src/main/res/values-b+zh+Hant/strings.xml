@@ -43,6 +43,15 @@
     <string name="on">已開啟</string>
     <string name="off">已關閉</string>
     <string name="shuffle">隨機播放</string>
+    <string name="shuffle_everything">全部隨機播放</string>
+    <string name="favourite">收藏</string>
+    <string name="favourite_tracks">收藏的曲目</string>
+    <string name="add_favourite">加入收藏</string>
+    <string name="remove_favourite">取消收藏</string>
+    <string name="sleep_timer">睡眠定時器</string>
+    <string name="sleep_end">本曲結束時</string>
+    <string name="sleep_off">關閉定時器</string>
+    <string name="widget_description">曲目的封面和標題，附播放和下一首按鈕</string>
     <string name="remove">移除</string>
     <string name="removed">已移除「%1$s」</string>
     <string name="undo">復原</string>

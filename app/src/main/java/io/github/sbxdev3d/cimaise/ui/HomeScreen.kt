@@ -37,6 +37,7 @@ fun HomeScreen(
     onBand: (String) -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    onShuffle: () -> Unit,
     actions: PlaylistActions,
 ) {
     val hasHistory = state.favouriteAlbums.isNotEmpty()
@@ -48,9 +49,17 @@ fun HomeScreen(
             }
         }
         item {
+            TextAction(
+                R.drawable.ic_shuffle,
+                stringResource(R.string.shuffle_everything),
+                onShuffle,
+                Modifier.padding(horizontal = ScreenMargin),
+            )
+        }
+        item {
             SectionTitle(
                 if (hasHistory) R.string.favourite_albums else R.string.recently_added,
-                Modifier.padding(top = 16.dp, bottom = 14.dp),
+                Modifier.padding(top = 12.dp, bottom = 14.dp),
             )
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),

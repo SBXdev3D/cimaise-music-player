@@ -1,5 +1,6 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Spring
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -69,7 +71,9 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
@@ -92,8 +96,10 @@ import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.formatDuration
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
 import io.github.sbxdev3d.cimaise.playback.PlayerState
+import io.github.sbxdev3d.cimaise.playback.Sleep
 import io.github.sbxdev3d.cimaise.playback.albumId
 import io.github.sbxdev3d.cimaise.playback.artist
+import io.github.sbxdev3d.cimaise.playback.minutesLeft
 import io.github.sbxdev3d.cimaise.playback.title
 import io.github.sbxdev3d.cimaise.playback.trackDurationMs
 import kotlinx.coroutines.delay
@@ -195,7 +201,14 @@ private fun LeftToRight(content: @Composable () -> Unit) =
 
 /** The full-screen player. It slides up from the bottom while the cover grows out of the mini player. */
 @Composable
-fun PlayerSheet(state: PlayerState, player: PlayerConnection, sheet: PlayerSheetState, onPlaylist: () -> Unit) {
+fun PlayerSheet(
+    state: PlayerState,
+    player: PlayerConnection,
+    sheet: PlayerSheetState,
+    isFavourite: Boolean,
+    onFavourite: () -> Unit,
+    onPlaylist: () -> Unit,
+) {
     val item = state.current
     LaunchedEffect(state.connected, item == null) {
         if (state.connected && item == null) sheet.close()
@@ -245,6 +258,8 @@ fun PlayerSheet(state: PlayerState, player: PlayerConnection, sheet: PlayerSheet
                 item,
                 state,
                 player,
+                isFavourite,
+                onFavourite,
                 close,
                 onPlaylist,
                 onShowCover = { coverAlone = true },
@@ -349,6 +364,8 @@ private fun PlayerContent(
     item: MediaItem,
     state: PlayerState,
     player: PlayerConnection,
+    isFavourite: Boolean,
+    onFavourite: () -> Unit,
     onClose: () -> Unit,
     onPlaylist: () -> Unit,
     onShowCover: () -> Unit,
@@ -386,8 +403,8 @@ private fun PlayerContent(
                         .fillMaxHeight(),
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    PlayerHeader(onClose, onPlaylist)
-                    TrackTitle(item, titleLines = 1)
+                    PlayerHeader(state, player, onClose, onPlaylist)
+                    TrackTitle(item, titleLines = 1, isFavourite, onFavourite)
                     LeftToRight {
                         SeekBar(state, player)
                         Controls(state, player)
@@ -398,7 +415,7 @@ private fun PlayerContent(
             // Short phones give the space to the cover rather than to the gaps.
             val roomy = maxHeight >= 720.dp
             Column {
-                PlayerHeader(onClose, onPlaylist, Modifier.padding(top = 16.dp))
+                PlayerHeader(state, player, onClose, onPlaylist, Modifier.padding(top = 16.dp))
                 Box(
                     Modifier
                         .weight(1f, fill = false)
@@ -408,7 +425,7 @@ private fun PlayerContent(
                 ) {
                     Box(cover)
                 }
-                TrackTitle(item, titleLines = 2, Modifier.padding(top = if (roomy) 36.dp else 20.dp))
+                TrackTitle(item, titleLines = 2, isFavourite, onFavourite, Modifier.padding(top = if (roomy) 36.dp else 20.dp))
                 LeftToRight {
                     SeekBar(state, player, Modifier.padding(top = if (roomy) 18.dp else 4.dp))
                     Controls(state, player, Modifier.padding(top = if (roomy) 32.dp else 8.dp, bottom = 16.dp))
@@ -419,7 +436,13 @@ private fun PlayerContent(
 }
 
 @Composable
-private fun PlayerHeader(onClose: () -> Unit, onPlaylist: () -> Unit, modifier: Modifier = Modifier) {
+private fun PlayerHeader(
+    state: PlayerState,
+    player: PlayerConnection,
+    onClose: () -> Unit,
+    onPlaylist: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
@@ -427,13 +450,87 @@ private fun PlayerHeader(onClose: () -> Unit, onPlaylist: () -> Unit, modifier: 
             .padding(horizontal = 12.dp),
     ) {
         ActionIcon(R.drawable.ic_down, stringResource(R.string.close_player), onClick = onClose)
-        ActionIcon(R.drawable.ic_playlist, stringResource(R.string.open_playlist), onClick = onPlaylist)
+        Row {
+            SleepAction(state.sleep, player::setSleep)
+            ActionIcon(R.drawable.ic_playlist, stringResource(R.string.open_playlist), onClick = onPlaylist)
+        }
     }
 }
 
 @Composable
-private fun TrackTitle(item: MediaItem, titleLines: Int, modifier: Modifier = Modifier) {
-    Column(modifier.padding(horizontal = ScreenMargin)) {
+private fun SleepAction(sleep: Sleep?, onSleep: (Sleep?) -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val left by produceState("", sleep) {
+        while (sleep is Sleep.At) {
+            val ms = sleep.at - SystemClock.elapsedRealtime()
+            value = minutesLeft(ms).toString()
+            // Until the number changes.
+            delay((ms - 1).mod(60_000L) + 1)
+        }
+    }
+    val state = when (sleep) {
+        is Sleep.At -> stringResource(R.string.minutes, left.toIntOrNull() ?: 1)
+        Sleep.AtEndOfTrack -> stringResource(R.string.sleep_end)
+        null -> stringResource(R.string.off)
+    }
+    val name = stringResource(R.string.sleep_timer)
+    Box {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .clickable(role = Role.Button) { menuOpen = true }
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 12.dp)
+                .clearAndSetSemantics {
+                    contentDescription = name
+                    stateDescription = state
+                },
+        ) {
+            val color = with(MaterialTheme.colorScheme) { if (sleep == null) onSurfaceVariant else onBackground }
+            Icon(painterResource(R.drawable.ic_sleep), contentDescription = null, tint = color)
+            if (sleep is Sleep.At) Text(state, style = MaterialTheme.typography.labelLarge)
+            if (sleep == Sleep.AtEndOfTrack) {
+                Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(18.dp))
+            }
+        }
+        PlainMenu(
+            menuOpen,
+            buildList {
+                listOf(15, 30, 45, 60).forEach { minutes ->
+                    add(stringResource(R.string.minutes, minutes) to { onSleep(Sleep.after(minutes)) })
+                }
+                add(stringResource(R.string.sleep_end) to { onSleep(Sleep.AtEndOfTrack) })
+                if (sleep != null) add(stringResource(R.string.sleep_off) to { onSleep(null) })
+            },
+            onDismiss = { menuOpen = false },
+        )
+    }
+}
+
+@Composable
+private fun TrackTitle(
+    item: MediaItem,
+    titleLines: Int,
+    isFavourite: Boolean,
+    onFavourite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // The heart is in line with the end of the seek bar.
+    Row(modifier.padding(start = ScreenMargin, end = 12.dp)) {
+        TrackNames(item, titleLines, Modifier.weight(1f))
+        ActionIcon(
+            if (isFavourite) R.drawable.ic_heart_filled else R.drawable.ic_heart,
+            stringResource(R.string.favourite),
+            state = stringResource(if (isFavourite) R.string.on else R.string.off),
+            onClick = onFavourite,
+        )
+    }
+}
+
+@Composable
+private fun TrackNames(item: MediaItem, titleLines: Int, modifier: Modifier = Modifier) {
+    Column(modifier) {
         Text(
             item.title,
             style = MaterialTheme.typography.headlineMedium,

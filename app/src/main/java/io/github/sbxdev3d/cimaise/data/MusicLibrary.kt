@@ -12,18 +12,27 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 
+/** What was read from the phone. */
+class Music(
+    val library: Library,
+    /** Every folder with music in it, those left out of [library] too. */
+    val folders: List<Folder>,
+    /** Every track, also those that the settings leave out of [library]. */
+    val tracks: List<Track>,
+)
+
 /** Reads the music on the phone from Android's own media index, which stays fast on large libraries. */
 class MusicLibrary(private val context: Context) {
 
-    /** The library, and every folder with music in it, those of [excludedFolders] too. */
-    suspend fun load(minDurationMs: Long, excludedFolders: Set<String>): Pair<Library, List<Folder>> =
+    suspend fun load(minDurationMs: Long, excludedFolders: Set<String>): Music =
         withContext(Dispatchers.IO) {
-            val tracks = queryTracks(minDurationMs)
+            val tracks = queryTracks()
+            val longEnough = tracks.filter { it.durationMs >= minDurationMs }
             val library = buildLibrary(
-                tracks.filter { it.folder !in excludedFolders },
+                longEnough.filter { it.folder !in excludedFolders },
                 various = context.getString(R.string.various_artists),
             )
-            library to foldersOf(tracks)
+            Music(library, foldersOf(longEnough), tracks)
         }
 
     /** Tells when music is added to the phone, changed or removed. */
@@ -40,7 +49,7 @@ class MusicLibrary(private val context: Context) {
     /** Every track by id, whatever its length. Empty without access to the phone's music. */
     suspend fun tracksById(): Map<Long, Track> = withContext(Dispatchers.IO) {
         try {
-            queryTracks(minDurationMs = 0).associateBy { it.id }
+            queryTracks().associateBy { it.id }
         } catch (_: SecurityException) {
             emptyMap()
         }
@@ -77,7 +86,7 @@ class MusicLibrary(private val context: Context) {
         emptySet()
     }
 
-    private fun queryTracks(minDurationMs: Long): List<Track> {
+    private fun queryTracks(): List<Track> {
         val hasAlbumArtist = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         @Suppress("DEPRECATION") // The only place Android 9 and earlier tell.
         val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -106,8 +115,8 @@ class MusicLibrary(private val context: Context) {
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             columns,
-            "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} >= ?",
-            arrayOf(minDurationMs.toString()),
+            "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} >= 0",
+            null,
             null,
         )?.use { cursor ->
             val id = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)

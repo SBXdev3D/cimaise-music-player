@@ -93,7 +93,8 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     }
     /** What is to be added to a named playlist, while the choice of the playlist is open. */
     var saving by remember { mutableStateOf<List<PlayedTrack>?>(null) }
-    val actions = remember(viewModel, resources) {
+    val favourites by viewModel.favourites.collectAsStateWithLifecycle()
+    val actions = remember(viewModel, resources, favourites) {
         fun announce(@StringRes text: Int, tracks: List<Track>) {
             val name = tracks.singleOrNull()?.title ?: tracks.first().album
             notice = Notice(resources.getString(text, name))
@@ -108,6 +109,8 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 announce(R.string.added_to_playlist, it)
             },
             save = { tracks -> saving = tracks.map(::PlayedTrack) },
+            favourites = favourites,
+            toggleFavourite = { viewModel.toggleFavourite(PlayedTrack(it)) },
         )
     }
 
@@ -132,7 +135,15 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             Message(stringResource(R.string.library_empty))
                         }
                     } else {
-                        HomeScreen(home, openAlbum, openBand, openSearch, onSettings = { nav.navigate("settings") }, actions)
+                        HomeScreen(
+                            home,
+                            openAlbum,
+                            openBand,
+                            openSearch,
+                            onSettings = { nav.navigate("settings") },
+                            onShuffle = viewModel::shuffleEverything,
+                            actions,
+                        )
                     }
                 }
                 composable(Tab.Albums.route) {
@@ -179,9 +190,10 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 composable("playlist/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
                     val playlist = playlists?.firstOrNull { it.id == entry.arguments?.getLong("id") }
+                    val name = playlist?.let { nameOf(it) }.orEmpty()
                     val export = rememberLauncherForActivityResult(
                         ActivityResultContracts.CreateDocument("audio/x-mpegurl"),
-                    ) { file -> if (file != null && playlist != null) viewModel.exportPlaylist(file, playlist) }
+                    ) { file -> if (file != null && playlist != null) viewModel.exportPlaylist(file, name, playlist) }
                     if (playlist == null) return@composable
                     SavedPlaylistScreen(
                         playlist,
@@ -190,7 +202,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             play = viewModel.player::play,
                             shuffle = viewModel.player::shuffle,
                             rename = { viewModel.renamePlaylist(playlist.id, it) },
-                            export = { export.launch("${playlist.name}.m3u") },
+                            export = { export.launch("$name.m3u") },
                             delete = {
                                 back()
                                 viewModel.deletePlaylist(playlist)
@@ -283,7 +295,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
     saving?.let { tracks ->
         val playlists by viewModel.playlists.collectAsStateWithLifecycle()
         SaveDialog(
-            playlists ?: return@let,
+            playlists?.filter { !it.isFavourites } ?: return@let,
             onAdd = { viewModel.addToPlaylist(it, tracks) },
             onCreate = { viewModel.createPlaylist(it, tracks) },
             onDismiss = { saving = null },
@@ -296,6 +308,8 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
             playerState,
             viewModel.player,
             sheet,
+            isFavourite = playerState.current?.mediaId?.toLongOrNull() in favourites,
+            onFavourite = { playerState.current?.let { viewModel.toggleFavourite(it.toPlayedTrack()) } },
             onPlaylist = {
                 nav.openTab(Tab.Playlist)
                 scope.launch { sheet.settle(open = false) }

@@ -43,6 +43,15 @@
     <string name="on">オン</string>
     <string name="off">オフ</string>
     <string name="shuffle">シャッフル</string>
+    <string name="shuffle_everything">すべてシャッフル</string>
+    <string name="favourite">お気に入り</string>
+    <string name="favourite_tracks">お気に入りの曲</string>
+    <string name="add_favourite">お気に入りに追加</string>
+    <string name="remove_favourite">お気に入りから削除</string>
+    <string name="sleep_timer">スリープタイマー</string>
+    <string name="sleep_end">曲の終わりで停止</string>
+    <string name="sleep_off">タイマーをオフ</string>
+    <string name="widget_description">曲のジャケットとタイトル、再生と次の曲のボタン</string>
     <string name="remove">削除</string>
     <string name="removed">「%1$s」を削除しました</string>
     <string name="undo">元に戻す</string>

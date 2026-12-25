@@ -43,6 +43,15 @@
     <string name="on">Activado</string>
     <string name="off">Desactivado</string>
     <string name="shuffle">Aleatorio</string>
+    <string name="shuffle_everything">Todo en aleatorio</string>
+    <string name="favourite">Favorita</string>
+    <string name="favourite_tracks">Canciones favoritas</string>
+    <string name="add_favourite">Añadir a favoritas</string>
+    <string name="remove_favourite">Quitar de favoritas</string>
+    <string name="sleep_timer">Temporizador</string>
+    <string name="sleep_end">Al final de la canción</string>
+    <string name="sleep_off">Desactivar el temporizador</string>
+    <string name="widget_description">La portada y el título de la canción, con Reproducir y Siguiente</string>
     <string name="remove">Quitar</string>
     <string name="removed">%1$s: quitado</string>
     <string name="undo">Deshacer</string>

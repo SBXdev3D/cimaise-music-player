@@ -2,6 +2,7 @@ package io.github.sbxdev3d.cimaise.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -28,6 +29,7 @@ data class PlayerState(
     val durationMs: Long = 0,
     val shuffle: Boolean = false,
     @param:Player.RepeatMode val repeat: Int = Player.REPEAT_MODE_OFF,
+    val sleep: Sleep? = null,
 ) {
     val current: MediaItem? get() = queue.getOrNull(index)
 }
@@ -45,6 +47,12 @@ class PlayerConnection(context: Context) : Player.Listener {
     private val connection: ListenableFuture<MediaController> = MediaController.Builder(
         context,
         SessionToken(context, ComponentName(context, PlaybackService::class.java)),
+    ).setListener(
+        object : MediaController.Listener {
+            override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
+                _state.update { it.copy(sleep = Sleep.fromBundle(extras)) }
+            }
+        },
     ).buildAsync()
 
     init {
@@ -59,6 +67,7 @@ class PlayerConnection(context: Context) : Player.Listener {
             return
         }.also {
             it.addListener(this)
+            _state.update { state -> state.copy(sleep = Sleep.fromBundle(it.sessionExtras)) }
             publish(it, queueChanged = true)
         }
     }
@@ -91,6 +100,7 @@ class PlayerConnection(context: Context) : Player.Listener {
                 ?: player.currentMediaItem?.trackDurationMs ?: 0,
             shuffle = shuffle,
             repeat = player.repeatMode,
+            sleep = old.sleep,
         )
     }
 
@@ -199,6 +209,10 @@ class PlayerConnection(context: Context) : Player.Listener {
             PlaylistCommands.Insert,
             PlaylistCommands.insert(items, position, place, playIfEnded),
         )
+    }
+
+    fun setSleep(sleep: Sleep?) {
+        controller?.sendCustomCommand(PlaylistCommands.SetSleep, sleep.toBundle())
     }
 
     fun clear() {

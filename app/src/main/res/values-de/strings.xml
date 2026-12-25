@@ -43,6 +43,15 @@
     <string name="on">An</string>
     <string name="off">Aus</string>
     <string name="shuffle">Zufall</string>
+    <string name="shuffle_everything">Alles zufällig abspielen</string>
+    <string name="favourite">Favorit</string>
+    <string name="favourite_tracks">Lieblingstitel</string>
+    <string name="add_favourite">Zu Favoriten hinzufügen</string>
+    <string name="remove_favourite">Aus Favoriten entfernen</string>
+    <string name="sleep_timer">Einschlaftimer</string>
+    <string name="sleep_end">Am Ende des Titels</string>
+    <string name="sleep_off">Timer ausschalten</string>
+    <string name="widget_description">Cover und Name des Titels, mit Wiedergabe und Weiter</string>
     <string name="remove">Entfernen</string>
     <string name="removed">%1$s entfernt</string>
     <string name="undo">Rückgängig</string>
