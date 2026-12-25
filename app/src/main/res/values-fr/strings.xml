@@ -166,6 +166,10 @@
     <string name="backup_failed">La sauvegarde n’a pas pu être enregistrée</string>
     <string name="backup_restored">Sauvegarde restaurée</string>
     <string name="backup_unreadable">Ce fichier n’est pas une sauvegarde Cimaise</string>
+    <string name="about">À propos</string>
+    <string name="version">Version</string>
+    <string name="build_date">Date de compilation</string>
+    <string name="by">Par %1$s</string>
     <string name="disc">Disque %1$d</string>
     <string name="various_artists">Artistes divers</string>
     <string name="unknown_band">Artiste inconnu</string>

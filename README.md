@@ -20,7 +20,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Lyrics:** in the player, from the file or an LRC file with the same name beside it. When they have timings, they follow the music, and a tap on a line goes there
 - **Search:** albums, bands and tracks as you type, without minding accents, capitals or punctuation
 - **Playlist:** the tracks being played, kept when the app closes or the phone restarts; jump to one, drag to reorder, swipe to remove, or clear it. A long press on a track or an album adds it
-- **Settings:** theme, hide short recordings, choose folders, scan again
+- **Settings:** theme, hide short recordings, choose folders, scan again, and the version with its build date
 - **Saved playlists:** keep the current playlist under a name, or add to one with a long press on an album or a track; import and export M3U files
 - **Favourite tracks:** marked with a heart in the player or by a long press, and kept as a playlist
 - **Sound:** equaliser, the same volume for all tracks (with ReplayGain tags), crossfade between tracks, and playback speed from 0.75× to 2×

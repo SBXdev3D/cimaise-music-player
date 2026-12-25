@@ -166,6 +166,10 @@
     <string name="backup_failed">बैकअप सहेजा नहीं जा सका</string>
     <string name="backup_restored">बैकअप बहाल किया गया</string>
     <string name="backup_unreadable">यह फ़ाइल Cimaise का बैकअप नहीं है</string>
+    <string name="about">ऐप के बारे में</string>
+    <string name="version">वर्शन</string>
+    <string name="build_date">बिल्ड की तारीख</string>
+    <string name="by">%1$s द्वारा</string>
     <string name="disc">डिस्क %1$d</string>
     <string name="various_artists">विभिन्न कलाकार</string>
     <string name="unknown_band">अज्ञात कलाकार</string>

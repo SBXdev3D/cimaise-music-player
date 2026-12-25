@@ -166,6 +166,10 @@
     <string name="backup_failed">تعذر حفظ النسخة الاحتياطية</string>
     <string name="backup_restored">تمت استعادة النسخة الاحتياطية</string>
     <string name="backup_unreadable">هذا الملف ليس نسخة احتياطية من Cimaise</string>
+    <string name="about">حول التطبيق</string>
+    <string name="version">الإصدار</string>
+    <string name="build_date">تاريخ الإنشاء</string>
+    <string name="by">من %1$s</string>
     <string name="disc">القرص %1$d</string>
     <string name="various_artists">فنانون متنوعون</string>
     <string name="unknown_band">فنان غير معروف</string>

@@ -2,7 +2,7 @@
 
 *Cimaise, the music player for Android. Last changed on 25 December 2026.*
 
-**Cimaise collects nothing.** There is no account, no advertising and no tracking, and the developer receives no data about you. The app does not have Android's internet permission, so it cannot send anything itself.
+**Cimaise collects nothing.** There is no account, no advertising and no tracking, and the developer receives no data about you. The app does not have Android's internet permission, so it cannot send anything itself. The link to the developer's GitHub page, in the settings, opens in your browser.
 
 ## What stays on your phone
 

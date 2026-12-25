@@ -166,6 +166,10 @@
     <string name="backup_failed">Impossibile salvare il backup</string>
     <string name="backup_restored">Backup ripristinato</string>
     <string name="backup_unreadable">Questo file non è un backup di Cimaise</string>
+    <string name="about">Informazioni</string>
+    <string name="version">Versione</string>
+    <string name="build_date">Data di compilazione</string>
+    <string name="by">Di %1$s</string>
     <string name="disc">Disco %1$d</string>
     <string name="various_artists">Artisti vari</string>
     <string name="unknown_band">Artista sconosciuto</string>

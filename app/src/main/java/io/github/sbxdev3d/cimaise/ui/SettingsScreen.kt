@@ -22,17 +22,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.sbxdev3d.cimaise.BuildConfig
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.AutoBackupState
 import io.github.sbxdev3d.cimaise.data.CROSSFADES
 import io.github.sbxdev3d.cimaise.data.SoundSettings
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 
 @Composable
@@ -132,6 +136,36 @@ fun SettingsScreen(
             }
             Explanation(text, Modifier.padding(horizontal = ScreenMargin, vertical = 10.dp))
         }
+        About()
+    }
+}
+
+private const val GITHUB_PAGE = "github.com/SBXdev3D"
+
+@Composable
+private fun About() {
+    SectionTitle(R.string.about, Modifier.padding(top = 28.dp))
+    LineRow {
+        OneLine(stringResource(R.string.version), Modifier.weight(1f))
+        SmallLine(BuildConfig.VERSION_NAME)
+    }
+    LineRow {
+        OneLine(stringResource(R.string.build_date), Modifier.weight(1f))
+        val day = LocalDate.parse(BuildConfig.BUILD_DATE).atStartOfDay(ZoneId.systemDefault())
+        SmallLine(DateFormat.getMediumDateFormat(LocalContext.current).format(Date.from(day.toInstant())))
+    }
+    val browser = LocalUriHandler.current
+    LineRow(
+        onClick = {
+            try {
+                browser.openUri("https://$GITHUB_PAGE")
+            } catch (_: IllegalArgumentException) {
+                // No browser on this phone. The address can still be read.
+            }
+        },
+    ) {
+        OneLine(stringResource(R.string.by, "SBXDev"), Modifier.weight(1f))
+        SmallLine(GITHUB_PAGE)
     }
 }
 

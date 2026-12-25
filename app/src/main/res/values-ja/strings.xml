@@ -166,6 +166,10 @@
     <string name="backup_failed">バックアップを保存できませんでした</string>
     <string name="backup_restored">バックアップを復元しました</string>
     <string name="backup_unreadable">Cimaise のバックアップではないファイルです</string>
+    <string name="about">このアプリについて</string>
+    <string name="version">バージョン</string>
+    <string name="build_date">ビルド日</string>
+    <string name="by">作者: %1$s</string>
     <string name="disc">ディスク %1$d</string>
     <string name="various_artists">さまざまなアーティスト</string>
     <string name="unknown_band">不明なアーティスト</string>

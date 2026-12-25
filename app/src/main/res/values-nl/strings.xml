@@ -166,6 +166,10 @@
     <string name="backup_failed">De back-up kon niet worden opgeslagen</string>
     <string name="backup_restored">Back-up teruggezet</string>
     <string name="backup_unreadable">Dit bestand is geen back-up van Cimaise</string>
+    <string name="about">Over</string>
+    <string name="version">Versie</string>
+    <string name="build_date">Builddatum</string>
+    <string name="by">Door %1$s</string>
     <string name="disc">Disc %1$d</string>
     <string name="various_artists">Diverse artiesten</string>
     <string name="unknown_band">Onbekende artiest</string>

@@ -166,6 +166,10 @@
     <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_restored">Sicherung wiederhergestellt</string>
     <string name="backup_unreadable">Diese Datei ist keine Cimaise-Sicherung</string>
+    <string name="about">Über die App</string>
+    <string name="version">Version</string>
+    <string name="build_date">Erstellt am</string>
+    <string name="by">Von %1$s</string>
     <string name="disc">Disc %1$d</string>
     <string name="various_artists">Verschiedene Künstler</string>
     <string name="unknown_band">Unbekannter Künstler</string>

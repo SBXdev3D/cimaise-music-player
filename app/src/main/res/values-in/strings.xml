@@ -166,6 +166,10 @@
     <string name="backup_failed">Cadangan tidak dapat disimpan</string>
     <string name="backup_restored">Cadangan dipulihkan</string>
     <string name="backup_unreadable">File ini bukan cadangan Cimaise</string>
+    <string name="about">Tentang</string>
+    <string name="version">Versi</string>
+    <string name="build_date">Tanggal build</string>
+    <string name="by">Oleh %1$s</string>
     <string name="disc">Disk %1$d</string>
     <string name="various_artists">Berbagai artis</string>
     <string name="unknown_band">Artis tidak dikenal</string>
