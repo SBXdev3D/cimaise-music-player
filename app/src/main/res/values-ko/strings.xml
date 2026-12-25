@@ -19,6 +19,12 @@
     <string name="sort_recent">최근 추가</string>
     <string name="sort_title">제목</string>
     <string name="sort_band">아티스트</string>
+    <string name="sort_year">연도</string>
+    <string name="browse">둘러보기</string>
+    <string name="genres">장르</string>
+    <string name="years">연도</string>
+    <string name="not_in_files">음악 파일에 이 정보가 없습니다.</string>
+    <string name="rediscover">다시 듣기</string>
     <string name="cover_size">커버 크기</string>
     <string name="cover_size_list">목록</string>
     <string name="cover_size_small">작게</string>

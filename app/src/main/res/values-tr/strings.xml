@@ -19,6 +19,12 @@
     <string name="sort_recent">Son eklenenler</string>
     <string name="sort_title">Başlık</string>
     <string name="sort_band">Sanatçı</string>
+    <string name="sort_year">Yıl</string>
+    <string name="browse">Göz at</string>
+    <string name="genres">Türler</string>
+    <string name="years">Yıllar</string>
+    <string name="not_in_files">Müzik dosyalarınızda bu bilgi yok.</string>
+    <string name="rediscover">Yeniden keşfet</string>
     <string name="cover_size">Kapak boyutu</string>
     <string name="cover_size_list">Liste</string>
     <string name="cover_size_small">Küçük</string>

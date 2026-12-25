@@ -59,12 +59,12 @@ class LibraryTest {
     }
 
     @Test
-    fun `the top folder is found on every version of Android`() {
-        assertEquals("Music", topFolder("Music/Halden Row/Low Tide Radio/"))
-        assertEquals("Music", topFolder("/storage/emulated/0/Music/Halden Row/01.mp3"))
-        assertEquals("Download", topFolder("/storage/1A2B-3C4D/Download/01.mp3"))
-        assertEquals("", topFolder("/storage/emulated/0/01.mp3"))
-        assertEquals("", topFolder("/"))
+    fun `the folder is found on every version of Android`() {
+        assertEquals("Music/Halden Row/Low Tide Radio", folderPath("Music/Halden Row/Low Tide Radio/"))
+        assertEquals("Music/Halden Row", folderPath("/storage/emulated/0/Music/Halden Row/01.mp3"))
+        assertEquals("Download", folderPath("/storage/1A2B-3C4D/Download/01.mp3"))
+        assertEquals("", folderPath("/storage/emulated/0/01.mp3"))
+        assertEquals("", folderPath("/"))
     }
 
     @Test

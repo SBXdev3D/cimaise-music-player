@@ -19,6 +19,12 @@
     <string name="sort_recent">Ajouts récents</string>
     <string name="sort_title">Titre</string>
     <string name="sort_band">Artiste</string>
+    <string name="sort_year">Année</string>
+    <string name="browse">Parcourir</string>
+    <string name="genres">Genres</string>
+    <string name="years">Années</string>
+    <string name="not_in_files">Vos fichiers ne contiennent pas cette information.</string>
+    <string name="rediscover">À redécouvrir</string>
     <string name="cover_size">Taille des pochettes</string>
     <string name="cover_size_list">Liste</string>
     <string name="cover_size_small">Petite</string>

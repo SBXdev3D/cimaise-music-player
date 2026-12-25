@@ -26,7 +26,7 @@ class MusicLibrary(private val context: Context) {
 
     suspend fun load(minDurationMs: Long, excludedFolders: Set<String>): Music =
         withContext(Dispatchers.IO) {
-            val tracks = queryTracks()
+            val tracks = queryTracks(if (hasGenre) emptyMap() else queryGenres())
             val longEnough = tracks.filter { it.durationMs >= minDurationMs }
             val library = buildLibrary(
                 longEnough.filter { it.folder !in excludedFolders },
@@ -86,7 +86,30 @@ class MusicLibrary(private val context: Context) {
         emptySet()
     }
 
-    private fun queryTracks(): List<Track> {
+    /** The genres of each track, for Android 10 and earlier, which keep them apart. */
+    private fun queryGenres(): Map<Long, List<String>> {
+        val names = context.contentResolver.query(
+            MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Audio.Genres._ID, MediaStore.Audio.Genres.NAME),
+            null,
+            null,
+            null,
+        )?.use { cursor -> buildMap { while (cursor.moveToNext()) put(cursor.getLong(0), genresOf(cursor.getString(1))) } }
+        val found = HashMap<Long, List<String>>()
+        names.orEmpty().forEach { (id, genres) ->
+            context.contentResolver.query(
+                MediaStore.Audio.Genres.Members.getContentUri("external", id),
+                arrayOf(MediaStore.Audio.Genres.Members.AUDIO_ID),
+                null,
+                null,
+                null,
+            )?.use { cursor -> while (cursor.moveToNext()) found.merge(cursor.getLong(0), genres) { a, b -> a + b } }
+        }
+        return found
+    }
+
+    /** [genres] is for the versions of Android that do not give them with the track. */
+    private fun queryTracks(genres: Map<Long, List<String>> = emptyMap()): List<Track> {
         val hasAlbumArtist = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         @Suppress("DEPRECATION") // The only place Android 9 and earlier tell.
         val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -106,6 +129,7 @@ class MusicLibrary(private val context: Context) {
             add(MediaStore.Audio.Media.DATE_ADDED)
             add(pathColumn)
             if (hasAlbumArtist) add(ALBUM_ARTIST)
+            if (hasGenre) add(GENRE)
         }.toTypedArray()
 
         val unknownBand = context.getString(R.string.unknown_band)
@@ -130,6 +154,7 @@ class MusicLibrary(private val context: Context) {
             val added = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
             val path = cursor.getColumnIndexOrThrow(pathColumn)
             val albumArtist = if (hasAlbumArtist) cursor.getColumnIndexOrThrow(ALBUM_ARTIST) else -1
+            val genre = if (hasGenre) cursor.getColumnIndexOrThrow(GENRE) else -1
 
             while (cursor.moveToNext()) {
                 val trackArtist = cursor.getString(artist).known() ?: unknownBand
@@ -144,7 +169,8 @@ class MusicLibrary(private val context: Context) {
                     number = cursor.getInt(number),
                     year = cursor.getInt(year),
                     addedAt = cursor.getLong(added),
-                    folder = topFolder(cursor.getString(path).orEmpty()),
+                    path = folderPath(cursor.getString(path).orEmpty()),
+                    genres = if (genre >= 0) genresOf(cursor.getString(genre)) else genres[cursor.getLong(id)].orEmpty(),
                 )
             }
         }
@@ -157,5 +183,7 @@ class MusicLibrary(private val context: Context) {
 
     private companion object {
         const val ALBUM_ARTIST = "album_artist"
+        const val GENRE = "genre"
+        val hasGenre = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
     }
 }

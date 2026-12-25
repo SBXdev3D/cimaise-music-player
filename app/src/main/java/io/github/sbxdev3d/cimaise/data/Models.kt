@@ -15,9 +15,14 @@ data class Track(
     val number: Int,
     val year: Int,
     val addedAt: Long,
-    /** The top folder that holds the file, or empty when it is in none. */
-    val folder: String = "",
+    /** The folder that holds the file, such as "Music/Halden Row", or empty when it is in none. */
+    val path: String = "",
+    /** As written in the file. There can be several, or none. */
+    val genres: List<String> = emptyList(),
 ) {
+    /** The top one of the folders that hold the file. */
+    val folder: String get() = path.substringBefore('/')
+
     /** 0 when the file does not say. */
     val disc: Int get() = number / 1000
     val numberOnDisc: Int get() = number % 1000
@@ -53,6 +58,8 @@ data class Library(
 
 enum class AlbumSort { Recent, Title, Band }
 
+enum class BandSort { Year, Title }
+
 /** A top folder of the phone or its memory card, with the music it holds. */
 data class Folder(val name: String, val trackCount: Int)
 
@@ -61,9 +68,9 @@ fun foldersOf(tracks: List<Track>): List<Folder> =
 
 private val storageRoot = Regex("^/storage/(emulated/\\d+|[^/]+)/")
 
-/** "Music" for "Music/Halden Row/", as well as for the full address that Android 9 and earlier give. */
-fun topFolder(path: String): String =
-    path.replace(storageRoot, "").trimStart('/').substringBefore('/', missingDelimiterValue = "")
+/** "Music/Halden Row" for "Music/Halden Row/", and for the full address that Android 9 and earlier give. */
+fun folderPath(path: String): String =
+    path.replace(storageRoot, "").trimStart('/').substringBeforeLast('/', missingDelimiterValue = "")
 
 /** In the order of the phone's language: "Émilie" comes between "Elena" and "Fanny". */
 fun <T> Iterable<T>.sortedByName(name: (T) -> String): List<T> {
@@ -100,4 +107,9 @@ fun List<Album>.sortedBy(sort: AlbumSort): List<Album> = when (sort) {
     AlbumSort.Recent -> sortedByDescending { it.addedAt }
     AlbumSort.Title -> sortedByName { it.title }
     AlbumSort.Band -> sortedBy { it.year }.sortedByName { it.band }
+}
+
+fun List<Album>.sortedBy(sort: BandSort): List<Album> = when (sort) {
+    BandSort.Year -> sortedByDescending { it.year }
+    BandSort.Title -> sortedByName { it.title }
 }

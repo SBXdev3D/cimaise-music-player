@@ -19,6 +19,12 @@
     <string name="sort_recent">Onlangs toegevoegd</string>
     <string name="sort_title">Titel</string>
     <string name="sort_band">Artiest</string>
+    <string name="sort_year">Jaar</string>
+    <string name="browse">Bladeren</string>
+    <string name="genres">Genres</string>
+    <string name="years">Jaren</string>
+    <string name="not_in_files">Je muziekbestanden bevatten deze informatie niet.</string>
+    <string name="rediscover">Herontdekken</string>
     <string name="cover_size">Hoesgrootte</string>
     <string name="cover_size_list">Lijst</string>
     <string name="cover_size_small">Klein</string>

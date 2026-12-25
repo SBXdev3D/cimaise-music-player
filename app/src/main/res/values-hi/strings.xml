@@ -19,6 +19,12 @@
     <string name="sort_recent">हाल ही में जोड़े गए</string>
     <string name="sort_title">शीर्षक</string>
     <string name="sort_band">कलाकार</string>
+    <string name="sort_year">साल</string>
+    <string name="browse">ब्राउज़ करें</string>
+    <string name="genres">शैलियाँ</string>
+    <string name="years">साल</string>
+    <string name="not_in_files">आपकी संगीत फ़ाइलों में यह जानकारी नहीं है।</string>
+    <string name="rediscover">फिर से खोजें</string>
     <string name="cover_size">कवर का आकार</string>
     <string name="cover_size_list">सूची</string>
     <string name="cover_size_small">छोटा</string>

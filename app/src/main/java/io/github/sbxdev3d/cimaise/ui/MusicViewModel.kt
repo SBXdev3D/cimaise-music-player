@@ -9,6 +9,8 @@ import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
+import io.github.sbxdev3d.cimaise.data.BandSort
+import io.github.sbxdev3d.cimaise.data.Browse
 import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
@@ -19,6 +21,7 @@ import io.github.sbxdev3d.cimaise.data.SearchIndex
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.dailyTotals
+import io.github.sbxdev3d.cimaise.data.rediscover
 import io.github.sbxdev3d.cimaise.data.sortedByName
 import io.github.sbxdev3d.cimaise.data.weekStart
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
@@ -52,13 +55,14 @@ data class HomeState(
     val recentAlbums: List<Album> = emptyList(),
     val weekStart: LocalDate = LocalDate.now(),
     val week: List<Long> = List(7) { 0L },
+    val rediscover: List<Album> = emptyList(),
 )
 
 /** A text to show once, by its number in the resources. */
 class UiMessage(val text: Int, vararg val details: Any)
 
 /** More than two days of music. */
-private const val MAX_SHUFFLED = 1_000
+private const val MAX_TRACKS = 1_000
 
 class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -82,9 +86,17 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Prepared when the screen for browsing opens. */
+    val browse: StateFlow<Browse?> = _library
+        .map { it?.let(::Browse) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val bandSort = MutableStateFlow(BandSort.Year)
     val albumSort = MutableStateFlow(AlbumSort.Recent)
 
     private val currentWeek = MutableStateFlow(thisWeek())
+    private val today = MutableStateFlow(LocalDate.now())
     private var scan: Job? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -94,12 +106,17 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             .map { start to dailyTotals(it, start, zone) }
     }
 
+    private val rediscovered = combine(_library, cimaise.plays.albumListens(), today) { library, listens, day ->
+        rediscover(library?.albums.orEmpty(), listens, System.currentTimeMillis(), day.toEpochDay())
+    }.flowOn(Dispatchers.Default)
+
     val home: StateFlow<HomeState> = combine(
         _library,
         cimaise.plays.topAlbums(limit = 20),
         cimaise.plays.topBands(limit = 20),
         week,
-    ) { library, albums, bands, (start, days) ->
+        rediscovered,
+    ) { library, albums, bands, (start, days), rediscovered ->
         val music = library ?: Library()
         HomeState(
             // Music can be deleted from the phone after it was played, so missing entries are skipped.
@@ -110,12 +127,14 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             recentAlbums = music.albums.take(8),
             weekStart = start,
             week = days,
+            rediscover = rediscovered,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
     /** Reads the library again. */
     fun refresh() {
         currentWeek.value = thisWeek()
+        today.value = LocalDate.now()
         scan?.cancel()
         scan = viewModelScope.launch {
             load()
@@ -186,10 +205,14 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Plays the whole library in a random order, or as much of it as a playlist can hold and stay quick. */
-    fun shuffleEverything() {
-        val all = library.value?.albums?.flatMap { it.tracks }.orEmpty()
-        player.shuffle(if (all.size > MAX_SHUFFLED) all.shuffled().take(MAX_SHUFFLED) else all)
-    }
+    fun shuffleEverything() = shuffle(library.value?.albums?.flatMap { it.tracks }.orEmpty())
+
+    fun shuffle(tracks: List<Track>) =
+        player.shuffle(if (tracks.size > MAX_TRACKS) tracks.shuffled().take(MAX_TRACKS) else tracks)
+
+    /** From a long list, only the tracks that follow the one chosen are kept. */
+    fun play(tracks: List<Track>, start: Int) =
+        if (tracks.size > MAX_TRACKS) player.play(tracks.drop(start).take(MAX_TRACKS)) else player.play(tracks, start)
 
     fun createPlaylist(name: String, tracks: List<PlayedTrack>) = edit {
         create(name, tracks)

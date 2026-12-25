@@ -26,6 +26,7 @@ data class Play(
 )
 
 data class AlbumTime(val albumId: Long, val totalMs: Long)
+data class AlbumListens(val albumId: Long, val lastAt: Long, val totalMs: Long)
 data class BandTime(val band: String, val totalMs: Long)
 data class PlayTime(val startedAt: Long, val listenedMs: Long)
 
@@ -43,6 +44,9 @@ interface PlayDao {
 
     @Query("SELECT albumId, SUM(listenedMs) AS totalMs FROM plays GROUP BY albumId ORDER BY totalMs DESC LIMIT :limit")
     fun topAlbums(limit: Int): Flow<List<AlbumTime>>
+
+    @Query("SELECT albumId, MAX(startedAt) AS lastAt, SUM(listenedMs) AS totalMs FROM plays GROUP BY albumId")
+    fun albumListens(): Flow<List<AlbumListens>>
 
     @Query("SELECT band, SUM(listenedMs) AS totalMs FROM plays GROUP BY band ORDER BY totalMs DESC LIMIT :limit")
     fun topBands(limit: Int): Flow<List<BandTime>>

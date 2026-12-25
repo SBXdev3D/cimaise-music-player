@@ -19,6 +19,12 @@
     <string name="sort_recent">Zuletzt hinzugefügt</string>
     <string name="sort_title">Titel</string>
     <string name="sort_band">Künstler</string>
+    <string name="sort_year">Jahr</string>
+    <string name="browse">Stöbern</string>
+    <string name="genres">Genres</string>
+    <string name="years">Jahre</string>
+    <string name="not_in_files">Deine Musikdateien enthalten diese Angabe nicht.</string>
+    <string name="rediscover">Wiederentdecken</string>
     <string name="cover_size">Covergröße</string>
     <string name="cover_size_list">Liste</string>
     <string name="cover_size_small">Klein</string>

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,7 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onShuffle: () -> Unit,
+    onBrowse: () -> Unit,
     actions: PlaylistActions,
 ) {
     val hasHistory = state.favouriteAlbums.isNotEmpty()
@@ -49,12 +51,13 @@ fun HomeScreen(
             }
         }
         item {
-            TextAction(
-                R.drawable.ic_shuffle,
-                stringResource(R.string.shuffle_everything),
-                onShuffle,
-                Modifier.padding(horizontal = ScreenMargin),
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(28.dp),
+                modifier = Modifier.padding(horizontal = ScreenMargin),
+            ) {
+                TextAction(R.drawable.ic_shuffle, stringResource(R.string.shuffle_everything), onShuffle)
+                TextAction(R.drawable.ic_browse, stringResource(R.string.browse), onBrowse)
+            }
         }
         item {
             SectionTitle(
@@ -82,6 +85,19 @@ fun HomeScreen(
         }
         item {
             if (hasHistory) Week(state.weekStart, state.week) else Message(stringResource(R.string.no_listening_yet))
+        }
+        if (state.rediscover.isNotEmpty()) {
+            item {
+                SectionTitle(R.string.rediscover, Modifier.padding(top = 28.dp, bottom = 14.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(horizontal = ScreenMargin),
+                ) {
+                    items(state.rediscover, key = { it.id }) { album ->
+                        AlbumTile(album, { onAlbum(album.id) }, actions, Modifier.width(140.dp))
+                    }
+                }
+            }
         }
     }
 }

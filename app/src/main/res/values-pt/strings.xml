@@ -19,6 +19,12 @@
     <string name="sort_recent">Adicionados recentemente</string>
     <string name="sort_title">Título</string>
     <string name="sort_band">Artista</string>
+    <string name="sort_year">Ano</string>
+    <string name="browse">Explorar</string>
+    <string name="genres">Gêneros</string>
+    <string name="years">Anos</string>
+    <string name="not_in_files">Seus arquivos de música não contêm essa informação.</string>
+    <string name="rediscover">Para redescobrir</string>
     <string name="cover_size">Tamanho das capas</string>
     <string name="cover_size_list">Lista</string>
     <string name="cover_size_small">Pequeno</string>

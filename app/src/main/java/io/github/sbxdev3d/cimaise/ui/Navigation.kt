@@ -114,6 +114,15 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
         )
     }
 
+    val browsing = remember(viewModel, nav, actions) {
+        BrowseActions(
+            play = viewModel::play,
+            shuffle = viewModel::shuffle,
+            openFolder = { nav.navigate("folder/${Uri.encode(it)}") },
+            playlist = actions,
+        )
+    }
+
     // Behind the open player, the other screens must not be read out.
     Column(Modifier.fillMaxSize().then(if (playerShown) Modifier.clearAndSetSemantics { } else Modifier)) {
         Box(
@@ -142,6 +151,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                             openSearch,
                             onSettings = { nav.navigate("settings") },
                             onShuffle = viewModel::shuffleEverything,
+                            onBrowse = { nav.navigate("browse") },
                             actions,
                         )
                     }
@@ -234,8 +244,48 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                     }
                 }
                 composable("band/{name}") { entry ->
+                    val sort by viewModel.bandSort.collectAsStateWithLifecycle()
                     music.band(entry.arguments?.getString("name").orEmpty())?.let {
-                        BandScreen(it, coverSize, viewModel.settings::setCoverSize, openAlbum, actions, back)
+                        BandScreen(
+                            it,
+                            sort,
+                            onSort = { new -> viewModel.bandSort.value = new },
+                            coverSize,
+                            viewModel.settings::setCoverSize,
+                            openAlbum,
+                            actions,
+                            back,
+                        )
+                    }
+                }
+                composable("browse") {
+                    val browse by viewModel.browse.collectAsStateWithLifecycle()
+                    BrowseScreen(
+                        browse,
+                        playingId = playerState.current?.mediaId?.toLongOrNull(),
+                        onGenre = { nav.navigate("genre/${Uri.encode(it)}") },
+                        onYear = { nav.navigate("year/$it") },
+                        browsing,
+                        back,
+                    )
+                }
+                composable("genre/{name}") { entry ->
+                    val browse by viewModel.browse.collectAsStateWithLifecycle()
+                    browse?.genre(entry.arguments?.getString("name").orEmpty())?.let {
+                        GroupScreen(it, coverSize, viewModel.settings::setCoverSize, openAlbum, browsing, back)
+                    }
+                }
+                composable("year/{name}") { entry ->
+                    val browse by viewModel.browse.collectAsStateWithLifecycle()
+                    browse?.year(entry.arguments?.getString("name").orEmpty())?.let {
+                        GroupScreen(it, coverSize, viewModel.settings::setCoverSize, openAlbum, browsing, back)
+                    }
+                }
+                composable("folder/{path}") { entry ->
+                    val browse by viewModel.browse.collectAsStateWithLifecycle()
+                    val path = entry.arguments?.getString("path").orEmpty()
+                    remember(browse, path) { browse?.folder(path) }?.let {
+                        FolderScreen(it, playerState.current?.mediaId?.toLongOrNull(), browsing, back)
                     }
                 }
                 composable("search") {
