@@ -13,11 +13,13 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
+import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
@@ -26,19 +28,22 @@ import io.github.sbxdev3d.cimaise.MainActivity
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.SavedPlaylist
 import io.github.sbxdev3d.cimaise.playback.PlayerWidget.Companion.isOn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Plays music in the background and connects it to the notification, lock screen and headphones. */
-class PlaybackService : MediaSessionService() {
+class PlaybackService : MediaLibraryService() {
 
-    private var session: MediaSession? = null
+    private var session: MediaLibrarySession? = null
     private var recorder: PlayRecorder? = null
     private lateinit var playlist: Playlist
     private lateinit var sleep: SleepTimer
     private lateinit var restoring: Job
+    private lateinit var catalogue: CatalogueItems
     private val scope = MainScope()
     private var showing: Job? = null
 
@@ -108,8 +113,8 @@ class PlaybackService : MediaSessionService() {
             DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) },
         )
 
-        session = MediaSession.Builder(this, player)
-            .setCallback(SessionCallback())
+        catalogue = CatalogueItems(app, scope)
+        session = MediaLibrarySession.Builder(this, player, SessionCallback())
             .setSessionActivity(
                 PendingIntent.getActivity(
                     this,
@@ -119,9 +124,10 @@ class PlaybackService : MediaSessionService() {
                 ),
             )
             .build()
+        catalogue.onChange = { session?.notifyChildrenChanged(it, Int.MAX_VALUE, null) }
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     /** Prepares again the sound that waits to be heard. */
     private fun Player.hearChangeNow() {
@@ -159,24 +165,137 @@ class PlaybackService : MediaSessionService() {
     }
 
     @androidx.annotation.OptIn(UnstableApi::class)
-    private inner class SessionCallback : MediaSession.Callback {
-        /** Other apps get the usual controls. Editing the playlist by position is for Cimaise's own screens. */
+    private inner class SessionCallback : MediaLibrarySession.Callback {
+        /**
+         * Other apps get the usual controls. The library is for those that Android trusts with the media, such as
+         * the car, and editing the playlist by position is for Cimaise's own screens.
+         */
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
         ): MediaSession.ConnectionResult {
             val result = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
-            if (controller.packageName == packageName) {
-                result.setAvailableSessionCommands(
-                    MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+            when {
+                controller.packageName == packageName -> result.setAvailableSessionCommands(
+                    MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                         .add(PlaylistCommands.Move)
                         .add(PlaylistCommands.Insert)
                         .add(PlaylistCommands.Open)
                         .add(PlaylistCommands.SetSleep)
                         .build(),
                 )
+                controller.isTrusted || session.isAutoCompanionController(controller) -> result.setAvailableSessionCommands(
+                    MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS,
+                )
+                else -> result.setAvailableSessionCommands(
+                    MediaSession.ConnectionResult.DEFAULT_UNTRUSTED_SESSION_COMMANDS,
+                )
             }
             return result.build()
+        }
+
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            catalogue.showCoversTo(browser.packageName)
+            return Futures.immediateFuture(LibraryResult.ofItem(catalogue.root(), params))
+        }
+
+        override fun onGetItem(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            mediaId: String,
+        ): ListenableFuture<LibraryResult<MediaItem>> = answer {
+            catalogue.find(mediaId)?.let { LibraryResult.ofItem(it, null) }
+                ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+        }
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = answer {
+            catalogue.children(parentId)?.let { LibraryResult.ofItemList(it.page(page, pageSize), params) }
+                ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+        }
+
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> {
+            scope.launch { session.notifySearchResultChanged(browser, query, catalogue.search(query).size, params) }
+            return Futures.immediateFuture(LibraryResult.ofVoid())
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = answer {
+            LibraryResult.ofItemList(catalogue.search(query).page(page, pageSize), params)
+        }
+
+        private fun List<MediaItem>.page(page: Int, size: Int): List<MediaItem> {
+            val start = (page.toLong() * size).coerceAtMost(this.size.toLong()).toInt()
+            return subList(start, (start.toLong() + size).coerceAtMost(this.size.toLong()).toInt())
+        }
+
+        private fun <T> answer(find: suspend () -> T): ListenableFuture<T> {
+            val answer = SettableFuture.create<T>()
+            scope.launch { answer.set(find()) }
+            return answer
+        }
+
+        /** A choice made in the car or by voice stands for the album or the playlist around it. */
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: List<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val item = mediaItems.singleOrNull()?.takeIf { it.mediaId.toLongOrNull() == null }
+                ?: return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+            val answer = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            scope.launch {
+                // Or it would bring back the last playlist in the middle of this one.
+                restoring.join()
+                val music = catalogue.catalogue()
+                val request = item.requestMetadata
+                val choice = withContext(Dispatchers.Default) {
+                    if (request.searchQuery != null) {
+                        music.find(voiceRequest(request.searchQuery, request.extras))
+                    } else {
+                        music.choose(item.mediaId)
+                    }
+                }
+                if (choice == null) {
+                    answer.setException(IllegalArgumentException("Nothing to play"))
+                    return@launch
+                }
+                val start = if (choice.shuffle) choice.tracks.indices.random() else choice.start
+                mediaSession.player.shuffleModeEnabled = false
+                answer.set(
+                    MediaSession.MediaItemsWithStartPosition(
+                        choice.tracks.mapNotNull { it.toMediaItem().withAddress() },
+                        start,
+                        0,
+                    ),
+                )
+                // The session has just set the items. The random order starts from the current one.
+                mediaSession.player.shuffleModeEnabled = choice.shuffle
+            }
+            return answer
         }
 
         override fun onCustomCommand(

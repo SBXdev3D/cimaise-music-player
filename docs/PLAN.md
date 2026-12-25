@@ -153,8 +153,8 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 14. In the car and by voice
 
-- [ ] Android Auto: albums, bands and playlists on the car's screen
-- [ ] "Play … on Cimaise" with the phone's assistant
+- [x] Android Auto: albums, bands and playlists on the car's screen
+- [x] "Play … on Cimaise" with the phone's assistant
 
 ### 15. Lyrics
 

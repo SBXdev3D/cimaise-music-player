@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -41,6 +42,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.coroutineScope
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
+import io.github.sbxdev3d.cimaise.playback.voiceRequest
 import io.github.sbxdev3d.cimaise.ui.CimaiseNavigation
 import io.github.sbxdev3d.cimaise.ui.CimaiseTheme
 import io.github.sbxdev3d.cimaise.ui.MusicViewModel
@@ -61,7 +63,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Not again when the screen is turned, or when the app is brought back from the recent ones.
         val isNew = savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
-        if (isNew) openFile(intent)
+        if (isNew) follow(intent)
         setContent {
             val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
             val dark = when (theme) {
@@ -85,12 +87,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openFile(intent)
+        follow(intent)
     }
 
-    /** Plays the file that another app has asked to open. */
-    private fun openFile(intent: Intent) {
-        if (intent.action == Intent.ACTION_VIEW) intent.data?.let(viewModel::open)
+    /** Plays the file that another app has asked to open, or what the assistant has been asked for. */
+    private fun follow(intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data?.let(viewModel::open)
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH -> viewModel.play(voiceRequest(words = null, intent.extras))
+        }
     }
 }
 
