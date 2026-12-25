@@ -27,6 +27,7 @@ data class Play(
 
 data class AlbumTime(val albumId: Long, val totalMs: Long)
 data class AlbumListens(val albumId: Long, val lastAt: Long, val totalMs: Long)
+data class AlbumFirst(val albumId: Long, val firstAt: Long)
 data class BandTime(val band: String, val totalMs: Long)
 data class PlayTime(val startedAt: Long, val listenedMs: Long)
 
@@ -53,6 +54,15 @@ interface PlayDao {
 
     @Query("SELECT startedAt, listenedMs FROM plays WHERE startedAt >= :since")
     fun since(since: Long): Flow<List<PlayTime>>
+
+    @Query("SELECT * FROM plays WHERE startedAt >= :from AND startedAt < :until")
+    fun between(from: Long, until: Long): Flow<List<Play>>
+
+    @Query("SELECT albumId, MIN(startedAt) AS firstAt FROM plays GROUP BY albumId")
+    fun firstListens(): Flow<List<AlbumFirst>>
+
+    @Query("SELECT MIN(startedAt) FROM plays")
+    fun first(): Flow<Long?>
 }
 
 @Database(

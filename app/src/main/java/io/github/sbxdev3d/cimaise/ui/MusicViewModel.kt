@@ -13,15 +13,21 @@ import io.github.sbxdev3d.cimaise.data.BandSort
 import io.github.sbxdev3d.cimaise.data.Browse
 import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.Library
+import io.github.sbxdev3d.cimaise.data.Listening
+import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.PlaylistDao
 import io.github.sbxdev3d.cimaise.data.PlaylistEntry
 import io.github.sbxdev3d.cimaise.data.PlaylistOnPhone
+import io.github.sbxdev3d.cimaise.data.Review
 import io.github.sbxdev3d.cimaise.data.SearchIndex
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.dailyTotals
+import io.github.sbxdev3d.cimaise.data.listening
 import io.github.sbxdev3d.cimaise.data.rediscover
+import io.github.sbxdev3d.cimaise.data.review
+import io.github.sbxdev3d.cimaise.data.reviewYear
 import io.github.sbxdev3d.cimaise.data.sortedByName
 import io.github.sbxdev3d.cimaise.data.weekStart
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
@@ -37,11 +43,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.WeekFields
@@ -63,6 +71,9 @@ class UiMessage(val text: Int, vararg val details: Any)
 
 /** More than two days of music. */
 private const val MAX_TRACKS = 1_000
+
+/** An hour. */
+private const val MIN_REVIEW_MS = 3_600_000L
 
 class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -130,6 +141,41 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             rediscover = rediscovered,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
+
+    /** The month or year on the listening screen. */
+    val period = MutableStateFlow(Period.month(LocalDate.now()))
+
+    /** Null while it is being computed. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val listening: StateFlow<Listening?> = period.flatMapLatest { period ->
+        val zone = ZoneId.systemDefault()
+        combine(_library.filterNotNull(), cimaise.plays.between(period.startMs(zone), period.endMs(zone))) { library, plays ->
+            listening(period, plays, library, zone)
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The day of the first listen, or null before it. */
+    val firstDay: StateFlow<LocalDate?> = cimaise.plays.first()
+        .map { first -> first?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun review(year: Period): Flow<Review?> {
+        val zone = ZoneId.systemDefault()
+        return combine(
+            _library.filterNotNull(),
+            cimaise.plays.between(year.startMs(zone), year.endMs(zone)),
+            cimaise.plays.firstListens(),
+        ) { library, plays, first -> review(year, plays, first, library, zone) }.flowOn(Dispatchers.Default)
+    }
+
+    /** The year whose review Home proposes, when there is enough to tell. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val yearToReview: StateFlow<Int?> = today.flatMapLatest { day ->
+        val year = reviewYear(day) ?: return@flatMapLatest flowOf(null)
+        val zone = ZoneId.systemDefault()
+        cimaise.plays.between(year.startMs(zone), year.endMs(zone))
+            .map { plays -> year.start.year.takeIf { plays.sumOf { it.listenedMs } >= MIN_REVIEW_MS } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Reads the library again. */
     fun refresh() {

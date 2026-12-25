@@ -141,8 +141,8 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 12. Your history
 
-- [ ] Wider statistics: month and year, top tracks
-- [ ] A yearly review
+- [x] Wider statistics: month and year, top tracks
+- [x] A yearly review
 
 ### Later
 
