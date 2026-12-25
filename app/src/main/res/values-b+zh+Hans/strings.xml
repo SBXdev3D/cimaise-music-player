@@ -59,6 +59,8 @@
     <string name="cover">封面</string>
     <string name="show_cover">全屏显示</string>
     <string name="close_cover">关闭封面</string>
+    <string name="lyrics">歌词</string>
+    <string name="play_from_here">从此处播放</string>
     <string name="open_playlist">打开播放列表</string>
     <string name="track_position">播放位置</string>
     <string name="position_of_duration">%1$s，共 %2$s</string>

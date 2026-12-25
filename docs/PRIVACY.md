@@ -6,7 +6,7 @@
 
 ## What stays on your phone
 
-- **Your music:** Cimaise asks for access to your audio files to list and play them. It never changes them, and deletes one only when you ask it to and then confirm. What you share goes to the app that you choose.
+- **Your music:** Cimaise asks for access to your audio files to list and play them, and to show the lyrics in them or in an LRC file beside them. It never changes them, and deletes one only when you ask it to and then confirm. What you share goes to the app that you choose.
 - **Your listening history:** which tracks you played, when, and for how long. It is used only to show your favourites and your listening time on the Home screen.
 - **In the car and by voice:** apps that Android trusts to control your music, such as Android Auto, can see your albums, bands, saved playlists and covers to show them. Other apps cannot. What you say goes to the assistant of your phone, whose own policy applies, and Cimaise only receives its request.
 - **Your playlists, favourite tracks and settings.**

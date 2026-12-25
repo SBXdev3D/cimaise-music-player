@@ -59,6 +59,8 @@
     <string name="cover">Pochette</string>
     <string name="show_cover">Afficher en plein écran</string>
     <string name="close_cover">Fermer la pochette</string>
+    <string name="lyrics">Paroles</string>
+    <string name="play_from_here">Lire à partir d’ici</string>
     <string name="open_playlist">Ouvrir la playlist</string>
     <string name="track_position">Position dans le titre</string>
     <string name="position_of_duration">%1$s sur %2$s</string>

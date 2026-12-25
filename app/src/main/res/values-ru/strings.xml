@@ -59,6 +59,8 @@
     <string name="cover">Обложка</string>
     <string name="show_cover">Показать на весь экран</string>
     <string name="close_cover">Закрыть обложку</string>
+    <string name="lyrics">Текст песни</string>
+    <string name="play_from_here">Воспроизвести отсюда</string>
     <string name="open_playlist">Открыть плейлист</string>
     <string name="track_position">Позиция в треке</string>
     <string name="position_of_duration">%1$s из %2$s</string>

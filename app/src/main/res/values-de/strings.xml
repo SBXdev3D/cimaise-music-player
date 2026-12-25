@@ -59,6 +59,8 @@
     <string name="cover">Cover</string>
     <string name="show_cover">Im Vollbild anzeigen</string>
     <string name="close_cover">Cover schließen</string>
+    <string name="lyrics">Liedtext</string>
+    <string name="play_from_here">Ab hier abspielen</string>
     <string name="open_playlist">Playlist öffnen</string>
     <string name="track_position">Position im Titel</string>
     <string name="position_of_duration">%1$s von %2$s</string>

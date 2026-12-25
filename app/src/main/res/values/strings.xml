@@ -65,6 +65,8 @@
     <string name="cover">Cover</string>
     <string name="show_cover">Show full screen</string>
     <string name="close_cover">Close the cover</string>
+    <string name="lyrics">Lyrics</string>
+    <string name="play_from_here">Play from here</string>
     <string name="open_playlist">Open playlist</string>
     <string name="track_position">Position in track</string>
     <string name="position_of_duration">%1$s of %2$s</string>

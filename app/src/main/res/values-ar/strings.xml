@@ -59,6 +59,8 @@
     <string name="cover">الغلاف</string>
     <string name="show_cover">عرض بملء الشاشة</string>
     <string name="close_cover">إغلاق الغلاف</string>
+    <string name="lyrics">كلمات الأغنية</string>
+    <string name="play_from_here">التشغيل من هنا</string>
     <string name="open_playlist">فتح قائمة التشغيل</string>
     <string name="track_position">الموضع في المقطع</string>
     <string name="position_of_duration">%1$s من %2$s</string>

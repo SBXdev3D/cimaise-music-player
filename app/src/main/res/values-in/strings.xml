@@ -59,6 +59,8 @@
     <string name="cover">Sampul</string>
     <string name="show_cover">Tampilkan layar penuh</string>
     <string name="close_cover">Tutup sampul</string>
+    <string name="lyrics">Lirik</string>
+    <string name="play_from_here">Putar dari sini</string>
     <string name="open_playlist">Buka playlist</string>
     <string name="track_position">Posisi dalam lagu</string>
     <string name="position_of_duration">%1$s dari %2$s</string>

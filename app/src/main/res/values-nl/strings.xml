@@ -59,6 +59,8 @@
     <string name="cover">Hoes</string>
     <string name="show_cover">Op volledig scherm tonen</string>
     <string name="close_cover">Hoes sluiten</string>
+    <string name="lyrics">Songtekst</string>
+    <string name="play_from_here">Vanaf hier afspelen</string>
     <string name="open_playlist">Playlist openen</string>
     <string name="track_position">Positie in nummer</string>
     <string name="position_of_duration">%1$s van %2$s</string>

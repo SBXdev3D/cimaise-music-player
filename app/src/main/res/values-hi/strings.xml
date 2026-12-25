@@ -59,6 +59,8 @@
     <string name="cover">कवर</string>
     <string name="show_cover">पूरी स्क्रीन पर दिखाएँ</string>
     <string name="close_cover">कवर बंद करें</string>
+    <string name="lyrics">गीत के बोल</string>
+    <string name="play_from_here">यहाँ से चलाएँ</string>
     <string name="open_playlist">प्लेलिस्ट खोलें</string>
     <string name="track_position">गाने में स्थिति</string>
     <string name="position_of_duration">%2$s में से %1$s</string>

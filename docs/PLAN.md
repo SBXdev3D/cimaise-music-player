@@ -158,8 +158,8 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 15. Lyrics
 
-- [ ] Lyrics from the file or an `.lrc` file beside it, in the player
-- [ ] Lines that follow the music when they have timings
+- [x] Lyrics from the file or an `.lrc` file beside it, in the player
+- [x] Lines that follow the music when they have timings
 
 ### 16. Large collections
 

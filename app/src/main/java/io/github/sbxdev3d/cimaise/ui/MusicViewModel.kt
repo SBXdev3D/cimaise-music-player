@@ -15,6 +15,7 @@ import io.github.sbxdev3d.cimaise.data.Browse
 import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.Listening
+import io.github.sbxdev3d.cimaise.data.Lyrics
 import io.github.sbxdev3d.cimaise.data.MAX_TRACKS
 import io.github.sbxdev3d.cimaise.data.Music
 import io.github.sbxdev3d.cimaise.data.Period
@@ -49,12 +50,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -82,6 +85,9 @@ class UiMessage(val text: Int, vararg val details: Any)
 
 /** [confirmed] is for the versions of Android where the app asks. */
 data class TrackToDelete(val track: Track, val confirmed: Boolean = false)
+
+/** [lyrics] is null when the track has none. */
+data class TrackLyrics(val mediaId: String, val lyrics: Lyrics?)
 
 private const val OPEN_TIMEOUT_MS = 10_000L
 
@@ -247,6 +253,14 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     val files = TrackFiles(app, cimaise.library)
+
+    /** Of the track being played, read when the player opens. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val lyrics: StateFlow<TrackLyrics?> = player.state
+        .map { it.current?.mediaId }
+        .distinctUntilChanged()
+        .mapLatest { id -> id?.let { TrackLyrics(it, it.toLongOrNull()?.let { number -> files.lyrics(number) }) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Kept here because Android's question covers the screen, which can be turned meanwhile. */
     val deleting = MutableStateFlow<TrackToDelete?>(null)

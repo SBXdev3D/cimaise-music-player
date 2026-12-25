@@ -59,6 +59,8 @@
     <string name="cover">커버</string>
     <string name="show_cover">전체 화면으로 보기</string>
     <string name="close_cover">커버 닫기</string>
+    <string name="lyrics">가사</string>
+    <string name="play_from_here">여기부터 재생</string>
     <string name="open_playlist">재생목록 열기</string>
     <string name="track_position">곡 재생 위치</string>
     <string name="position_of_duration">%2$s 중 %1$s</string>

@@ -12,12 +12,20 @@ import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.annotation.OptIn
 import androidx.annotation.RequiresApi
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.extractor.metadata.id3.BinaryFrame
+import androidx.media3.extractor.metadata.id3.InternalFrame
+import androidx.media3.extractor.metadata.id3.TextInformationFrame
+import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.playback.OpenedFiles
 import io.github.sbxdev3d.cimaise.playback.trackUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 
 data class TrackDetails(
@@ -62,6 +70,9 @@ internal fun documentIn(name: String): Document? {
     }
 }
 
+/** More than any song has. */
+private const val MAX_LYRICS_SIZE = 1_000_000L
+
 /** What can be done with the file of a single track. */
 class TrackFiles(private val context: Context, private val library: MusicLibrary) {
 
@@ -92,6 +103,60 @@ class TrackFiles(private val context: Context, private val library: MusicLibrary
         )
     }
 
+    /** From the file itself, or from the LRC file with the same name beside it. Null when there are none. */
+    suspend fun lyrics(id: Long): Lyrics? = withContext(Dispatchers.IO) {
+        bestLyrics(
+            sequence {
+                // Below zero are the files from other apps, whose folder is not known.
+                if (id > 0) yield(lyricsBeside(id))
+                yieldAll(lyricsInside((if (id > 0) trackUri(id) else OpenedFiles.find(id)) ?: return@sequence))
+            },
+        )
+    }
+
+    /** Android lets apps that may read the music read the LRC files too, as subtitles. */
+    private fun lyricsBeside(id: Long): Lyrics? = try {
+        pathOf(id)?.let { File(it.substringBeforeLast('.') + ".lrc") }
+            ?.takeIf { it.length() in 1..MAX_LYRICS_SIZE }
+            ?.let { lyricsOf(it.readBytes().decodeText()) }
+    } catch (_: IOException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun lyricsInside(file: Uri): List<Lyrics> = try {
+        context.contentResolver.openFileDescriptor(file, "r")?.use { descriptor ->
+            FileInputStream(descriptor.fileDescriptor).use { tagsIn(it.channel) }
+        }.orEmpty().mapNotNull { tag ->
+            when (tag) {
+                is BinaryFrame -> when (tag.id) {
+                    "USLT", "ULT" -> lyricsInUslt(tag.data)
+                    "SYLT", "SLT" -> lyricsInSylt(tag.data)
+                    else -> null
+                }
+                is TextInformationFrame -> tag.values.takeIf { isLyricsTag(tag.description ?: tag.id) }
+                    ?.let { lyricsOf(it.joinToString("\n")) }
+                is VorbisComment -> if (isLyricsTag(tag.key)) lyricsOf(tag.value) else null
+                is InternalFrame -> if (isLyricsTag(tag.description)) lyricsOf(tag.text) else null
+                else -> null
+            }
+        }
+    } catch (_: IOException) {
+        emptyList()
+    } catch (_: RuntimeException) {
+        // A damaged file, or one that Android refuses to open.
+        emptyList()
+    }
+
+    private fun pathOf(id: Long): String? {
+        @Suppress("DEPRECATION") // The only place that tells the folder of the file and its name.
+        val column = MediaStore.Audio.Media.DATA
+        return context.contentResolver.query(trackUri(id), arrayOf(column), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }
+
     /** Android's own question, whose yes also deletes the file. */
     @RequiresApi(Build.VERSION_CODES.R)
     fun deletionRequest(id: Long): IntentSender =
@@ -102,12 +167,8 @@ class TrackFiles(private val context: Context, private val library: MusicLibrary
      * when it has asked the question itself: it takes the right back just before using it, and hides the failure.
      */
     suspend fun delete(id: Long): Boolean = withContext(Dispatchers.IO) {
-        @Suppress("DEPRECATION") // The only place these versions tell.
-        val column = MediaStore.Audio.Media.DATA
         try {
-            val path = context.contentResolver.query(trackUri(id), arrayOf(column), null, null, null)
-                ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: return@withContext false
-            val file = File(path)
+            val file = File(pathOf(id) ?: return@withContext false)
             if (!file.delete() && file.exists()) return@withContext false
             context.contentResolver.delete(trackUri(id), null, null)
             true

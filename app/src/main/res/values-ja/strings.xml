@@ -59,6 +59,8 @@
     <string name="cover">ジャケット</string>
     <string name="show_cover">全画面で表示</string>
     <string name="close_cover">ジャケットを閉じる</string>
+    <string name="lyrics">歌詞</string>
+    <string name="play_from_here">ここから再生</string>
     <string name="open_playlist">再生リストを開く</string>
     <string name="track_position">再生位置</string>
     <string name="position_of_duration">%1$s / %2$s</string>

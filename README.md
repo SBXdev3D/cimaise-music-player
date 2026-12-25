@@ -17,6 +17,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Bands:** every band, with its albums by year or title
 - **Browse:** by genre, year or folder. Years that Android does not see, such as those in ID3v2.4 tags, are read from the files
 - **Player:** full screen, with a seek bar, shuffle, repeat and a sleep timer; tap the cover to see it alone, swipe down to close the player
+- **Lyrics:** in the player, from the file or an LRC file with the same name beside it. When they have timings, they follow the music, and a tap on a line goes there
 - **Search:** albums, bands and tracks as you type, without minding accents, capitals or punctuation
 - **Playlist:** the tracks being played, kept when the app closes or the phone restarts; jump to one, drag to reorder, swipe to remove, or clear it. A long press on a track or an album adds it
 - **Settings:** theme, hide short recordings, choose folders, scan again
@@ -36,7 +37,7 @@ In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese,
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: lyrics.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). Next up: large collections.
 
 ## Build
 
