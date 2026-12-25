@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.StateFlow
 
 enum class ThemeChoice { System, Light, Dark }
 
-/** From the most covers on screen to the fewest. */
 /** From the most albums on the screen to the fewest. [List] has a line for each album. */
 enum class CoverSize {
     List, Small, Medium, Large;
@@ -33,6 +32,7 @@ data class SettingsCopy(
     val coverSize: CoverSize = CoverSize.Medium,
     val minSeconds: Int = 30,
     val excludedFolders: Set<String> = emptySet(),
+    val sound: SoundSettings = SoundSettings(),
 )
 
 class Settings(context: Context) {
@@ -56,6 +56,29 @@ class Settings(context: Context) {
     )
     val coverSize: StateFlow<CoverSize> = _coverSize
 
+    private val _sound = MutableStateFlow(
+        SoundSettings(
+            prefs.getBoolean(SAME_VOLUME, false),
+            prefs.getInt(CROSSFADE, 0),
+            prefs.getString(EQUALISER, null).orEmpty().split(',').mapNotNull { it.toIntOrNull() },
+        ).checked(),
+    )
+    val sound: StateFlow<SoundSettings> = _sound
+
+    /** Kept, so that a long recording goes on at the same speed the next day. */
+    var speed: Float
+        get() = prefs.getFloat(SPEED, 1f)
+        set(value) = prefs.edit { putFloat(SPEED, value) }
+
+    fun setSound(sound: SoundSettings) {
+        prefs.edit {
+            putBoolean(SAME_VOLUME, sound.sameVolume)
+            putInt(CROSSFADE, sound.crossfadeSeconds)
+            putString(EQUALISER, sound.equaliser.joinToString(","))
+        }
+        _sound.value = sound
+    }
+
     fun setCoverSize(size: CoverSize) {
         prefs.edit { putString(COVER_SIZE, size.name) }
         _coverSize.value = size
@@ -74,13 +97,14 @@ class Settings(context: Context) {
     fun setFolderIncluded(folder: String, included: Boolean) =
         setExcludedFolders(_excludedFolders.value.let { if (included) it - folder else it + folder })
 
-    fun copy() = SettingsCopy(theme.value, coverSize.value, minSeconds.value, excludedFolders.value)
+    fun copy() = SettingsCopy(theme.value, coverSize.value, minSeconds.value, excludedFolders.value, sound.value)
 
     fun restore(copy: SettingsCopy) {
         setTheme(copy.theme)
         setCoverSize(copy.coverSize)
         setMinSeconds(copy.minSeconds)
         setExcludedFolders(copy.excludedFolders)
+        setSound(copy.sound)
     }
 
     private fun setExcludedFolders(excluded: Set<String>) {
@@ -92,6 +116,10 @@ class Settings(context: Context) {
         const val THEME = "theme"
         const val COVER_SIZE = "cover_size"
         const val EXCLUDED_FOLDERS = "excluded_folders"
+        const val SAME_VOLUME = "same_volume"
+        const val CROSSFADE = "crossfade"
+        const val EQUALISER = "equaliser"
+        const val SPEED = "speed"
         const val MIN_SECONDS = "min_seconds"
     }
 }

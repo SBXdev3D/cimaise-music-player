@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +27,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.CROSSFADES
+import io.github.sbxdev3d.cimaise.data.SoundSettings
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
 
 @Composable
@@ -33,6 +37,9 @@ fun SettingsScreen(
     onTheme: (ThemeChoice) -> Unit,
     minSeconds: Int,
     onMinSeconds: (Int) -> Unit,
+    sound: SoundSettings,
+    onSound: (SoundSettings) -> Unit,
+    onEqualiser: () -> Unit,
     folders: List<String>,
     onFolders: () -> Unit,
     albumCount: Int,
@@ -50,16 +57,49 @@ fun SettingsScreen(
         Choices(
             R.string.theme,
             listOf(
-                ThemeChoice.System to R.string.theme_system,
-                ThemeChoice.Light to R.string.theme_light,
-                ThemeChoice.Dark to R.string.theme_dark,
+                ThemeChoice.System to stringResource(R.string.theme_system),
+                ThemeChoice.Light to stringResource(R.string.theme_light),
+                ThemeChoice.Dark to stringResource(R.string.theme_dark),
             ),
             theme,
             onTheme,
         )
+        SectionTitle(R.string.sound, Modifier.padding(top = 28.dp))
+        LineRow(onClick = onEqualiser) {
+            OneLine(stringResource(R.string.equaliser), Modifier.weight(1f))
+            SmallLine(stringResource(if (sound.hasEqualiser) R.string.on else R.string.off))
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(sound.sameVolume, role = Role.Switch) { onSound(sound.copy(sameVolume = it)) }
+                .padding(horizontal = ScreenMargin, vertical = 10.dp)
+                .heightIn(min = 40.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.same_volume), style = MaterialTheme.typography.bodyLarge)
+                Explanation(R.string.same_volume_detail)
+            }
+            if (sound.sameVolume) {
+                Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(22.dp))
+            }
+        }
+        Choices(
+            R.string.crossfade,
+            CROSSFADES.map { it to if (it == 0) stringResource(R.string.off) else stringResource(R.string.seconds, it) },
+            sound.crossfadeSeconds,
+            { onSound(sound.copy(crossfadeSeconds = it)) },
+            detail = R.string.crossfade_detail,
+        )
         Choices(
             R.string.hide_short,
-            listOf(0 to R.string.hide_none, 30 to R.string.hide_30, 60 to R.string.hide_60),
+            listOf(
+                0 to stringResource(R.string.hide_none),
+                30 to stringResource(R.string.hide_30),
+                60 to stringResource(R.string.hide_60),
+            ),
             minSeconds,
             onMinSeconds,
         )
@@ -87,8 +127,25 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun <T> Choices(@StringRes title: Int, options: List<Pair<T, Int>>, selected: T, onSelect: (T) -> Unit) {
+private fun Explanation(@StringRes text: Int, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun <T> Choices(
+    @StringRes title: Int,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    @StringRes detail: Int? = null,
+) {
     SectionTitle(title, Modifier.padding(top = 28.dp))
+    if (detail != null) Explanation(detail, Modifier.padding(horizontal = ScreenMargin, vertical = 4.dp))
     Column(Modifier.selectableGroup()) {
         options.forEach { (value, label) ->
             Row(
@@ -100,7 +157,7 @@ private fun <T> Choices(@StringRes title: Int, options: List<Pair<T, Int>>, sele
                     .padding(horizontal = ScreenMargin)
                     .heightIn(min = 56.dp),
             ) {
-                OneLine(stringResource(label))
+                OneLine(label)
                 if (value == selected) {
                     Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(22.dp))
                 }

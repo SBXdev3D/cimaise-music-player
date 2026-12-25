@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -69,6 +70,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -93,6 +95,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.SPEEDS
 import io.github.sbxdev3d.cimaise.data.formatDuration
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
 import io.github.sbxdev3d.cimaise.playback.PlayerState
@@ -104,9 +107,9 @@ import io.github.sbxdev3d.cimaise.playback.title
 import io.github.sbxdev3d.cimaise.playback.trackDurationMs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 
 private val MiniCover = 44.dp
-private val Thumb = 13.dp
 
 /** How far the player is open, and where its cover starts and ends. */
 @Stable
@@ -451,9 +454,40 @@ private fun PlayerHeader(
     ) {
         ActionIcon(R.drawable.ic_down, stringResource(R.string.close_player), onClick = onClose)
         Row {
+            SpeedAction(state.speed, player::setSpeed)
             SleepAction(state.sleep, player::setSleep)
             ActionIcon(R.drawable.ic_playlist, stringResource(R.string.open_playlist), onClick = onPlaylist)
         }
+    }
+}
+
+/** "1.25×" */
+@Composable
+private fun SpeedAction(speed: Float, onSpeed: (Float) -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val locale = LocalConfiguration.current.locales[0]
+    val number = remember(locale) { NumberFormat.getInstance(locale) }
+    fun name(speed: Float) = "${number.format(speed)}×"
+    val label = stringResource(R.string.speed)
+    Box {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .clickable(role = Role.Button) { menuOpen = true }
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(horizontal = 8.dp)
+                .clearAndSetSemantics {
+                    contentDescription = label
+                    stateDescription = name(speed)
+                },
+        ) {
+            Text(
+                name(speed),
+                style = MaterialTheme.typography.labelLarge,
+                color = with(MaterialTheme.colorScheme) { if (speed == 1f) onSurfaceVariant else onBackground },
+            )
+        }
+        PlainMenu(menuOpen, SPEEDS.map { name(it) to { onSpeed(it) } }, onDismiss = { menuOpen = false })
     }
 }
 
@@ -556,48 +590,17 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, modifier: Modi
     val total = formatDuration(state.current?.trackDurationMs?.takeIf { it > 0 } ?: state.durationMs)
     val label = stringResource(R.string.track_position)
     val spoken = stringResource(R.string.position_of_duration, elapsed, total)
-    val ink = MaterialTheme.colorScheme.onBackground
-    val line = MaterialTheme.colorScheme.outlineVariant
-
-    val slider = remember(duration) { SliderState(shown.toFloat(), trackRange = 0f..duration.toFloat()) }
-    SideEffect { slider.value = shown.toFloat() }
-
     Column(modifier) {
-        Slider(
-            state = slider,
-            onValueChange = { dragged = it },
-            onValueChangeFinished = {
+        LineSlider(
+            shown.toFloat(),
+            0f..duration.toFloat(),
+            label,
+            spoken,
+            onChange = { dragged = it },
+            onDone = {
                 dragged?.let { player.seekTo(it.toLong()) }
                 dragged = null
             },
-            thumb = {
-                Spacer(
-                    Modifier
-                        .size(Thumb)
-                        .background(ink, CircleShape),
-                )
-            },
-            track = {
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(3.dp)
-                        .drawBehind {
-                            drawRect(line)
-                            val played = size.width * slider.coercedValueAsFraction
-                            drawRect(ink, Offset.Zero, Size(played, size.height))
-                        },
-                )
-            },
-            modifier = Modifier
-                // The line itself starts at the margin: the thumb is centred on its ends.
-                .padding(horizontal = ScreenMargin - Thumb / 2)
-                .fillMaxWidth()
-                .height(48.dp)
-                .semantics {
-                    contentDescription = label
-                    stateDescription = spoken
-                },
         )
         // The slider already gives both times to screen readers.
         Row(

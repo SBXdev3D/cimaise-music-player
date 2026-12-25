@@ -17,14 +17,18 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -43,14 +49,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -58,6 +65,7 @@ import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.hoursAndMinutes
 import io.github.sbxdev3d.cimaise.playback.albumArt
+import kotlin.math.abs
 
 val CoverShape = RoundedCornerShape(2.dp)
 val ScreenMargin = 24.dp
@@ -311,5 +319,61 @@ fun Message(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(horizontal = ScreenMargin, vertical = 20.dp),
+    )
+}
+
+private val Thumb = 13.dp
+
+/** A fine line with a round thumb. */
+@Composable
+fun LineSlider(
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    label: String,
+    spoken: String,
+    onChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    steps: Int = 0,
+    onDone: () -> Unit = {},
+) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    val line = MaterialTheme.colorScheme.outlineVariant
+    val slider = remember(range, steps) { SliderState(value, steps, trackRange = range) }
+    SideEffect { slider.value = value }
+    Slider(
+        state = slider,
+        onValueChange = onChange,
+        onValueChangeFinished = onDone,
+        thumb = {
+            Spacer(
+                Modifier
+                    .size(Thumb)
+                    .background(ink, CircleShape),
+            )
+        },
+        track = {
+            Spacer(
+                Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .drawBehind {
+                        drawRect(line)
+                        // From the middle when both sides of it mean something.
+                        val start = size.width * ((0f - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+                        val end = size.width * slider.coercedValueAsFraction
+                        val left = minOf(start, end).let { if (layoutDirection == LayoutDirection.Rtl) size.width - maxOf(start, end) else it }
+                        drawRect(ink, Offset(left, 0f), Size(abs(end - start), size.height))
+                    },
+            )
+        },
+        modifier = modifier
+            // The line itself starts at the margin: the thumb is centred on its ends.
+            .padding(horizontal = ScreenMargin - Thumb / 2)
+            .fillMaxWidth()
+            .height(48.dp)
+            .semantics {
+                contentDescription = label
+                stateDescription = spoken
+            },
     )
 }

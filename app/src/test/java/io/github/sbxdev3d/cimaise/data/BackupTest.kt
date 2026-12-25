@@ -16,7 +16,9 @@ class BackupTest {
     private val harbour = track(1, "Harbour \"Lights\"\n né")
     private val wind = track(2, "Second Wind")
     private val backup = Backup(
-        SettingsCopy(ThemeChoice.Dark, CoverSize.Small, 60, setOf("Ringtones", "")),
+        SettingsCopy(
+            ThemeChoice.Dark, CoverSize.Small, 60, setOf("Ringtones", ""), SoundSettings(true, 4, listOf(3, 0, -12, 12, 1)),
+        ),
         plays = listOf(play(1), play(2), play(3)),
         tracks = listOf(PlayedTrack(harbour), PlayedTrack(wind)),
         playlists = listOf(PlaylistCopy("Evening", listOf(PlayedTrack(wind), PlayedTrack(harbour))), PlaylistCopy("Empty", emptyList()), PlaylistCopy("", listOf(PlayedTrack(wind)), isFavourites = true)),

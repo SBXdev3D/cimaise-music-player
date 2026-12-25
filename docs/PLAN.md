@@ -134,10 +134,10 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 11. Sound
 
-- [ ] Same volume from track to track (ReplayGain)
-- [ ] Equaliser
-- [ ] Crossfade, off by default
-- [ ] Playback speed, for audiobooks and long recordings
+- [x] Same volume from track to track (ReplayGain)
+- [x] Equaliser
+- [x] Crossfade, off by default
+- [x] Playback speed, for audiobooks and long recordings
 
 ### 12. Your history
 

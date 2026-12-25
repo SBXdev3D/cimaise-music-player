@@ -309,8 +309,17 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                     val excluded by viewModel.settings.excludedFolders.collectAsStateWithLifecycle()
                     FoldersScreen(folders, excluded, viewModel::setFolderIncluded, back)
                 }
+                composable("equaliser") {
+                    val sound by viewModel.settings.sound.collectAsStateWithLifecycle()
+                    EqualiserScreen(
+                        sound.equaliser,
+                        onGains = { viewModel.settings.setSound(sound.copy(equaliser = it)) },
+                        back,
+                    )
+                }
                 composable("settings") {
                     val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
+                    val sound by viewModel.settings.sound.collectAsStateWithLifecycle()
                     val minSeconds by viewModel.settings.minSeconds.collectAsStateWithLifecycle()
                     val folders by viewModel.folders.collectAsStateWithLifecycle()
                     val excluded by viewModel.settings.excludedFolders.collectAsStateWithLifecycle()
@@ -326,6 +335,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                         onTheme = viewModel.settings::setTheme,
                         minSeconds = minSeconds,
                         onMinSeconds = viewModel::setMinSeconds,
+                        sound = sound,
+                        onSound = viewModel.settings::setSound,
+                        onEqualiser = { nav.navigate("equaliser") },
                         folders = folders.map { it.name }.filter { it !in excluded },
                         onFolders = { nav.navigate("folders") },
                         albumCount = music.albums.size,
