@@ -50,6 +50,7 @@ import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Album
 import io.github.sbxdev3d.cimaise.data.AlbumSort
 import io.github.sbxdev3d.cimaise.data.Band
+import io.github.sbxdev3d.cimaise.data.BandSort
 import io.github.sbxdev3d.cimaise.data.CoverSize
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.formatDuration
@@ -69,33 +70,18 @@ fun AlbumsScreen(
     val sorted = remember(albums, sort) { albums.sortedBy(sort) }
     Column {
         ScreenHeader(stringResource(R.string.albums)) { SearchAction(onSearch) }
-        // With large text, the count gets a line of its own.
-        FlowRow(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ScreenMargin),
-        ) {
-            SmallLine(pluralStringResource(R.plurals.album_count, albums.size, albums.size))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CoverSizeAction(coverSize, onCoverSize)
-                val label = when (sort) {
-                    AlbumSort.Recent -> R.string.sort_recent
-                    AlbumSort.Title -> R.string.sort_title
-                    AlbumSort.Band -> R.string.sort_band
-                }
-                TextAction(
-                    R.drawable.ic_sort,
-                    stringResource(label),
-                    onClick = { onSort(AlbumSort.entries[(sort.ordinal + 1) % AlbumSort.entries.size]) },
-                )
+        AlbumsBar(albums.size, coverSize, onCoverSize) {
+            val label = when (sort) {
+                AlbumSort.Recent -> R.string.sort_recent
+                AlbumSort.Title -> R.string.sort_title
+                AlbumSort.Band -> R.string.sort_band
             }
+            TextAction(
+                R.drawable.ic_sort,
+                stringResource(label),
+                onClick = { onSort(AlbumSort.entries[(sort.ordinal + 1) % AlbumSort.entries.size]) },
+            )
         }
-        HorizontalDivider(
-            Modifier.padding(horizontal = ScreenMargin),
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
         // A new order starts from the top instead of following the album that was on screen.
         key(sort) {
             val names = remember(sorted) {
@@ -112,6 +98,34 @@ fun AlbumsScreen(
             }
         }
     }
+}
+
+/** How many albums there are, and how they are shown. */
+@Composable
+fun AlbumsBar(
+    count: Int,
+    coverSize: CoverSize,
+    onCoverSize: (CoverSize) -> Unit,
+    sort: @Composable () -> Unit = {},
+) {
+    // With large text, the count gets a line of its own.
+    FlowRow(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ScreenMargin),
+    ) {
+        SmallLine(pluralStringResource(R.plurals.album_count, count, count))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CoverSizeAction(coverSize, onCoverSize)
+            sort()
+        }
+    }
+    HorizontalDivider(
+        Modifier.padding(horizontal = ScreenMargin),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
 }
 
 @Composable
@@ -158,7 +172,7 @@ private fun Modifier.onPinch(onStep: (bigger: Boolean) -> Unit): Modifier = comp
 }
 
 @Composable
-private fun AlbumGrid(
+fun AlbumGrid(
     albums: List<Album>,
     coverSize: CoverSize,
     onCoverSize: (CoverSize) -> Unit,
@@ -244,6 +258,8 @@ fun BandsScreen(bands: List<Band>, onBand: (String) -> Unit, onSearch: () -> Uni
 @Composable
 fun BandScreen(
     band: Band,
+    sort: BandSort,
+    onSort: (BandSort) -> Unit,
     coverSize: CoverSize,
     onCoverSize: (CoverSize) -> Unit,
     onAlbum: (Long) -> Unit,
@@ -252,7 +268,19 @@ fun BandScreen(
 ) {
     Column {
         ScreenHeader(band.name, onBack)
-        AlbumGrid(band.albums, coverSize, onCoverSize, onAlbum, actions)
+        AlbumsBar(band.albums.size, coverSize, onCoverSize) {
+            // One album has no order.
+            if (band.albums.size > 1) {
+                TextAction(
+                    R.drawable.ic_sort,
+                    stringResource(if (sort == BandSort.Year) R.string.sort_year else R.string.sort_title),
+                    onClick = { onSort(BandSort.entries[(sort.ordinal + 1) % BandSort.entries.size]) },
+                )
+            }
+        }
+        key(sort) {
+            AlbumGrid(remember(band, sort) { band.albums.sortedBy(sort) }, coverSize, onCoverSize, onAlbum, actions)
+        }
     }
 }
 

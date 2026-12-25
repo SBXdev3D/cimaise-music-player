@@ -19,6 +19,12 @@
     <string name="sort_recent">最近追加した順</string>
     <string name="sort_title">タイトル</string>
     <string name="sort_band">アーティスト</string>
+    <string name="sort_year">年</string>
+    <string name="browse">ブラウズ</string>
+    <string name="genres">ジャンル</string>
+    <string name="years">年</string>
+    <string name="not_in_files">音楽ファイルにこの情報がありません。</string>
+    <string name="rediscover">久しぶりに聴く</string>
     <string name="cover_size">ジャケットのサイズ</string>
     <string name="cover_size_list">リスト</string>
     <string name="cover_size_small">小</string>

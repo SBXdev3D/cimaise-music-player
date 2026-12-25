@@ -19,6 +19,12 @@
     <string name="sort_recent">最近新增</string>
     <string name="sort_title">標題</string>
     <string name="sort_band">藝人</string>
+    <string name="sort_year">年份</string>
+    <string name="browse">瀏覽</string>
+    <string name="genres">曲風</string>
+    <string name="years">年份</string>
+    <string name="not_in_files">您的音樂檔案不包含此資訊。</string>
+    <string name="rediscover">重新發現</string>
     <string name="cover_size">封面大小</string>
     <string name="cover_size_list">清單</string>
     <string name="cover_size_small">小</string>

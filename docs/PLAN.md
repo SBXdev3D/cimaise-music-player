@@ -128,9 +128,9 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 10. Finding music
 
-- [ ] Browse by genre, year and folder
-- [ ] "Rediscover": albums not played for months
-- [ ] Sort a band's albums by year or title
+- [x] Browse by genre, year and folder
+- [x] "Rediscover": albums not played for three months, on Home
+- [x] Sort a band's albums by year or title
 
 ### 11. Sound
 

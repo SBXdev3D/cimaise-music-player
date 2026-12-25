@@ -19,6 +19,12 @@
     <string name="sort_recent">Недавно добавленные</string>
     <string name="sort_title">Название</string>
     <string name="sort_band">Артист</string>
+    <string name="sort_year">Год</string>
+    <string name="browse">Обзор</string>
+    <string name="genres">Жанры</string>
+    <string name="years">Годы</string>
+    <string name="not_in_files">В ваших музыкальных файлах нет этих сведений.</string>
+    <string name="rediscover">Послушать снова</string>
     <string name="cover_size">Размер обложек</string>
     <string name="cover_size_list">Список</string>
     <string name="cover_size_small">Маленький</string>

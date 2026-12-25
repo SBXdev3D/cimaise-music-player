@@ -137,8 +137,9 @@ fun SearchScreen(
 @Composable
 private fun ResultTitle(title: Int) = SectionTitle(title, Modifier.padding(top = 20.dp, bottom = 4.dp))
 
+/** An album or a track, with its cover. */
 @Composable
-private fun ResultRow(
+fun ResultRow(
     albumId: Long,
     title: String,
     credit: String,

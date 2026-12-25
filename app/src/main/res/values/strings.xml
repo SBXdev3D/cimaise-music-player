@@ -24,6 +24,12 @@
     <string name="sort_recent">Recently added</string>
     <string name="sort_title">Title</string>
     <string name="sort_band">Band</string>
+    <string name="sort_year">Year</string>
+    <string name="browse">Browse</string>
+    <string name="genres">Genres</string>
+    <string name="years">Years</string>
+    <string name="not_in_files">Your music files do not hold this information.</string>
+    <string name="rediscover">Rediscover</string>
     <string name="cover_size">Cover size</string>
     <string name="cover_size_list">List</string>
     <string name="cover_size_small">Small</string>

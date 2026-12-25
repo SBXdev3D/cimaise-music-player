@@ -19,6 +19,12 @@
     <string name="sort_recent">أضيف مؤخرًا</string>
     <string name="sort_title">العنوان</string>
     <string name="sort_band">الفنان</string>
+    <string name="sort_year">السنة</string>
+    <string name="browse">تصفح</string>
+    <string name="genres">الأنواع</string>
+    <string name="years">السنوات</string>
+    <string name="not_in_files">لا تحتوي ملفاتك الموسيقية على هذه المعلومة.</string>
+    <string name="rediscover">أعد اكتشافها</string>
     <string name="cover_size">حجم الأغلفة</string>
     <string name="cover_size_list">قائمة</string>
     <string name="cover_size_small">صغير</string>
