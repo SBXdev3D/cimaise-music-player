@@ -30,6 +30,7 @@ data class PlayerState(
     val shuffle: Boolean = false,
     @param:Player.RepeatMode val repeat: Int = Player.REPEAT_MODE_OFF,
     val sleep: Sleep? = null,
+    val speed: Float = 1f,
 ) {
     val current: MediaItem? get() = queue.getOrNull(index)
 }
@@ -101,6 +102,7 @@ class PlayerConnection(context: Context) : Player.Listener {
             shuffle = shuffle,
             repeat = player.repeatMode,
             sleep = old.sleep,
+            speed = player.playbackParameters.speed,
         )
     }
 
@@ -213,6 +215,10 @@ class PlayerConnection(context: Context) : Player.Listener {
 
     fun setSleep(sleep: Sleep?) {
         controller?.sendCustomCommand(PlaylistCommands.SetSleep, sleep.toBundle())
+    }
+
+    fun setSpeed(speed: Float) {
+        controller?.setPlaybackSpeed(speed)
     }
 
     fun clear() {

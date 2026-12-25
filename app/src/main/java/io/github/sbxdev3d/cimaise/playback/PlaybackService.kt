@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -47,7 +48,8 @@ class PlaybackService : MediaSessionService() {
         val app = application as CimaiseApp
         // Some formats, such as raw AAC, have no index. Without this they could not be seeked.
         val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
-        val player = ExoPlayer.Builder(this, DefaultMediaSourceFactory(this, extractors))
+        val sound = SoundProcessor().apply { settings = app.settings.sound.value }
+        val player = ExoPlayer.Builder(this, SoundRenderers(this, sound), DefaultMediaSourceFactory(this, extractors))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -55,15 +57,33 @@ class PlaybackService : MediaSessionService() {
                     .build(),
                 /* handleAudioFocus = */ true,
             )
+            .setLoadControl(loadControl())
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
 
         recorder = PlayRecorder(player, app.plays, app.scope).also(player::addListener)
         playlist = Playlist(player, app.playlistStore, scope).also(player::addListener)
-        sleep = SleepTimer(player, scope) { session?.sessionExtras = it.toBundle() }.also(player::addListener)
+        sleep = SleepTimer(player, scope) {
+            sound.canMix = it != Sleep.AtEndOfTrack
+            session?.sessionExtras = it.toBundle()
+        }.also(player::addListener)
+        player.setPlaybackSpeed(app.settings.speed)
+        scope.launch {
+            app.settings.sound.collect { new ->
+                val old = sound.settings
+                sound.settings = new
+                // The equaliser is heard at once. The rest is already part of the seconds kept for the crossfade.
+                if (old.copy(equaliser = new.equaliser) != new) player.hearChangeNow()
+            }
+        }
         player.addListener(
             object : Player.Listener {
+                override fun onPlaybackParametersChanged(parameters: PlaybackParameters) {
+                    app.settings.speed = parameters.speed
+                    if (sound.settings.crossfadeSeconds > 0) player.hearChangeNow()
+                }
+
                 override fun onEvents(player: Player, events: Player.Events) {
                     if (events.containsAny(
                             Player.EVENT_MEDIA_ITEM_TRANSITION,
@@ -102,6 +122,11 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+
+    /** Prepares again the sound that waits to be heard. */
+    private fun Player.hearChangeNow() {
+        if (playbackState == Player.STATE_READY) seekTo(currentPosition)
+    }
 
     /** Outlives the service, so that the widget does not keep saying that the music plays. */
     private fun showInWidget(item: MediaItem?, isOn: Boolean) {

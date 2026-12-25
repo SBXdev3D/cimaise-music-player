@@ -36,7 +36,9 @@ class PlayRecorder(
         pause()
         val finished = item
         val trackId = finished?.mediaId?.toLongOrNull()
-        if (finished != null && trackId != null && countsAsPlay(listenedMs, finished.trackDurationMs)) {
+        // Played faster, a track is over sooner.
+        val lengthMs = ((finished?.trackDurationMs ?: 0) / player.playbackParameters.speed).toLong()
+        if (finished != null && trackId != null && countsAsPlay(listenedMs, lengthMs)) {
             val play = Play(
                 trackId = trackId,
                 albumId = finished.albumId,

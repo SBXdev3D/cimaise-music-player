@@ -46,7 +46,10 @@ data class Backup(
                 .put("theme", settings.theme.name)
                 .put("coverSize", settings.coverSize.name)
                 .put("minSeconds", settings.minSeconds)
-                .put("excludedFolders", JSONArray(settings.excludedFolders.toList())),
+                .put("excludedFolders", JSONArray(settings.excludedFolders.toList()))
+                .put("sameVolume", settings.sound.sameVolume)
+                .put("crossfadeSeconds", settings.sound.crossfadeSeconds)
+                .put("equaliser", JSONArray(settings.sound.equaliser)),
         )
         .put(
             "tracks",
@@ -100,6 +103,12 @@ data class Backup(
                         excludedFolders = settings.getJSONArray("excludedFolders")
                             .let { folders -> List(folders.length(), folders::getString) }
                             .toSet(),
+                        // Not there before version 0.12.0.
+                        sound = SoundSettings(
+                            settings.optBoolean("sameVolume"),
+                            settings.optInt("crossfadeSeconds"),
+                            settings.optJSONArray("equaliser")?.let { all -> List(all.length()) { all.optInt(it) } }.orEmpty(),
+                        ).checked(),
                     ),
                     plays = root.getJSONArray("plays").objects().map {
                         Play(
