@@ -128,7 +128,7 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 10. Finding music
 
-- [x] Browse by genre, year and folder
+- [x] Browse by genre, year and folder. Years missing from Android's index are read from the files, once each
 - [x] "Rediscover": albums not played for three months, on Home
 - [x] Sort a band's albums by year or title
 

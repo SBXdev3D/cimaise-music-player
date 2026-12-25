@@ -15,7 +15,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Home:** favourite albums and bands, and listening time for the week; one tap shuffles everything, and "Rediscover" brings back albums left alone for three months
 - **Albums:** every album on the phone, sorted by date added, title or band; small, medium or large covers or a compact list, by a button or by pinching
 - **Bands:** every band, with its albums by year or title
-- **Browse:** by genre, year or folder
+- **Browse:** by genre, year or folder. Years that Android does not see, such as those in ID3v2.4 tags, are read from the files
 - **Player:** full screen, with a seek bar, shuffle, repeat and a sleep timer; tap the cover to see it alone, swipe down to close the player
 - **Search:** albums, bands and tracks as you type, without minding accents, capitals or punctuation
 - **Playlist:** the tracks being played, kept when the app closes or the phone restarts; jump to one, drag to reorder, swipe to remove, or clear it. A long press on a track or an album adds it
