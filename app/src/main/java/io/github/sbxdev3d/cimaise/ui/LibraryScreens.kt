@@ -298,7 +298,7 @@ fun AlbumScreen(
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
             Row(Modifier.padding(start = 12.dp, top = 16.dp)) {
-                ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onClick = onBack)
+                BackAction(onBack)
             }
             Column(Modifier.padding(horizontal = ScreenMargin)) {
                 Cover(

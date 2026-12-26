@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -140,6 +141,18 @@ fun ActionIcon(
     }
 }
 
+/** Whether going back shows the player again, on the right page of an open foldable phone. */
+val LocalBackCloses = staticCompositionLocalOf { false }
+
+@Composable
+fun BackAction(onBack: () -> Unit) {
+    if (LocalBackCloses.current) {
+        ActionIcon(R.drawable.ic_close, stringResource(R.string.close), onClick = onBack)
+    } else {
+        ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onClick = onBack)
+    }
+}
+
 @Composable
 fun ScreenHeader(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
@@ -149,7 +162,7 @@ fun ScreenHeader(title: String, onBack: (() -> Unit)? = null, actions: @Composab
             .padding(start = if (onBack == null) ScreenMargin else 12.dp, end = 12.dp, top = 16.dp)
             .heightIn(min = 48.dp),
     ) {
-        if (onBack != null) ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onClick = onBack)
+        if (onBack != null) BackAction(onBack)
         Text(
             title,
             style = MaterialTheme.typography.headlineLarge,

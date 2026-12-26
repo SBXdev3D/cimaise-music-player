@@ -18,18 +18,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -96,6 +103,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.Lyrics
 import io.github.sbxdev3d.cimaise.data.SPEEDS
 import io.github.sbxdev3d.cimaise.data.formatDuration
 import io.github.sbxdev3d.cimaise.playback.PlayerConnection
@@ -131,6 +139,9 @@ class PlayerSheetState(open: Boolean) {
     var miniCover by mutableStateOf(Rect.Zero)
     var fullCover by mutableStateOf(Rect.Zero)
 
+    /** Of the open player, in pixels. */
+    var height by mutableFloatStateOf(1f)
+
     /** The cover that moves is loaded, and has taken the place of the one in the mini player. */
     var coverIsMoving by mutableStateOf(false)
 
@@ -160,6 +171,12 @@ class PlayerSheetState(open: Boolean) {
         isOpen = false
         mutex.mutate { progress = 0f }
     }
+
+    /** Opens at once, where there is no mini player to grow out of. */
+    suspend fun show() {
+        isOpen = true
+        mutex.mutate { progress = 1f }
+    }
 }
 
 @Composable
@@ -170,6 +187,9 @@ fun rememberPlayerSheetState(): PlayerSheetState =
 @Composable
 fun MiniPlayer(state: PlayerState, player: PlayerConnection, sheet: PlayerSheetState, onClick: () -> Unit) {
     val item = state.current ?: return
+    DisposableEffect(sheet) {
+        onDispose { sheet.miniCover = Rect.Zero }
+    }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -215,9 +235,17 @@ fun PlayerSheet(
     /** Null when the track cannot be one. */
     onFavourite: (() -> Unit)?,
     trackLyrics: StateFlow<TrackLyrics?>,
+    /** Stays on from one track to the next, also past those without lyrics. */
+    lyricsOn: Boolean,
+    onLyrics: (Boolean) -> Unit,
+    /** Where the phone is folded, when it stands on a table. */
+    table: Halves?,
     onPlaylist: () -> Unit,
 ) {
     val item = state.current
+    LaunchedEffect(sheet.isVisible) {
+        if (!sheet.isVisible) onLyrics(false)
+    }
     LaunchedEffect(state.connected, item == null) {
         if (state.connected && item == null) sheet.close()
     }
@@ -229,16 +257,14 @@ fun PlayerSheet(
 
     var coverAlone by rememberSaveable { mutableStateOf(false) }
 
-    val read by trackLyrics.collectAsStateWithLifecycle()
-    val lyrics = read?.takeIf { it.mediaId == item.mediaId }?.lyrics
-    // Stays on from one track to the next, also past those without lyrics.
-    var lyricsOn by rememberSaveable { mutableStateOf(false) }
+    val lyrics = lyricsOf(item, trackLyrics)
     val lyricsShown = lyricsOn && lyrics != null
     val turned by animateFloatAsState(if (lyricsShown) 1f else 0f)
     // While the player closes, the cover is back before it moves away.
     val lyricsAlpha = { turned * ((sheet.progress - 0.85f) / 0.15f).coerceIn(0f, 1f) }
+    // On a table, a wide window has room for both.
+    var beside by remember { mutableStateOf(false) }
 
-    var height by remember { mutableFloatStateOf(1f) }
     val flick = with(LocalDensity.current) { 400.dp.toPx() }
     val title = stringResource(R.string.player)
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -246,19 +272,19 @@ fun PlayerSheet(
     Box(
         Modifier
             .fillMaxSize()
-            .onSizeChanged { height = it.height.toFloat().coerceAtLeast(1f) },
+            .onSizeChanged { sheet.height = it.height.toFloat().coerceAtLeast(1f) },
     ) {
         Box(
             Modifier
                 .fillMaxSize()
                 // Must come before the layer that moves, or the finger would be measured against a moving screen.
                 .draggable(
-                    rememberDraggableState { sheet.dragBy(-it / height) },
+                    rememberDraggableState { sheet.dragBy(-it / sheet.height) },
                     Orientation.Vertical,
                     onDragStarted = { sheet.grab() },
                     onDragStopped = { velocity ->
                         val open = if (velocity > flick) false else velocity < -flick || sheet.progress > 0.85f
-                        sheet.settle(open, -velocity / height)
+                        sheet.settle(open, -velocity / sheet.height)
                     },
                 )
                 .graphicsLayer { translationY = (1f - sheet.progress) * size.height }
@@ -280,9 +306,11 @@ fun PlayerSheet(
                 close,
                 onPlaylist,
                 lyricsShown = lyricsShown.takeIf { lyrics != null },
-                onLyrics = { lyricsOn = !lyricsOn },
+                onLyrics = { onLyrics(!lyricsOn) },
                 onShowCover = { coverAlone = true },
                 onCover = { sheet.fullCover = it },
+                table = table,
+                onBeside = { beside = it },
             ) {
                 if (lyrics != null && (lyricsShown || turned > 0f)) {
                     LyricsView(
@@ -296,8 +324,71 @@ fun PlayerSheet(
                 }
             }
         }
-        MovingCover(item.albumId, sheet, { 1f - lyricsAlpha() }, Modifier.align(AbsoluteAlignment.TopLeft))
+        MovingCover(item.albumId, sheet, { if (beside) 1f else 1f - lyricsAlpha() }, Modifier.align(AbsoluteAlignment.TopLeft))
         CoverAlone(item.albumId, coverAlone, from = sheet.fullCover, onClose = { coverAlone = false })
+    }
+}
+
+/** Null while they are read, or when the track has none. */
+@Composable
+private fun lyricsOf(item: MediaItem, trackLyrics: StateFlow<TrackLyrics?>): Lyrics? {
+    val read by trackLyrics.collectAsStateWithLifecycle()
+    return read?.takeIf { it.mediaId == item.mediaId }?.lyrics
+}
+
+/** The player as the right page of an open foldable phone. The lyrics and the playlist have the left one. */
+@Composable
+fun PlayerPage(
+    state: PlayerState,
+    player: PlayerConnection,
+    isFavourite: Boolean,
+    onFavourite: (() -> Unit)?,
+    trackLyrics: StateFlow<TrackLyrics?>,
+    lyricsOn: Boolean,
+    onLyrics: (Boolean) -> Unit,
+) {
+    val item = state.current ?: return
+    PlayerContent(
+        item,
+        state,
+        player,
+        isFavourite,
+        onFavourite,
+        onClose = null,
+        onPlaylist = null,
+        lyricsShown = lyricsOn.takeIf { lyricsOf(item, trackLyrics) != null },
+        onLyrics = { onLyrics(!lyricsOn) },
+        // It already takes the width of the page.
+        onShowCover = null,
+        onCover = { },
+        cover = { Cover(item.albumId, Modifier.fillMaxSize()) },
+    )
+}
+
+/** The lyrics as the left page. [otherwise] takes their place for tracks that have none. */
+@Composable
+fun LyricsPage(
+    state: PlayerState,
+    player: PlayerConnection,
+    trackLyrics: StateFlow<TrackLyrics?>,
+    onClose: () -> Unit,
+    otherwise: @Composable () -> Unit,
+) {
+    val lyrics = state.current?.let { lyricsOf(it, trackLyrics) }
+    if (lyrics == null) return otherwise()
+    BackHandler(onBack = onClose)
+    Column {
+        ScreenHeader(stringResource(R.string.lyrics)) {
+            ActionIcon(R.drawable.ic_close, stringResource(R.string.close), onClick = onClose)
+        }
+        LyricsView(
+            lyrics,
+            state,
+            player,
+            Modifier
+                .fillMaxSize()
+                .padding(start = ScreenMargin, end = ScreenMargin, top = 12.dp),
+        )
     }
 }
 
@@ -376,7 +467,8 @@ private fun MovingCover(albumId: Long, sheet: PlayerSheetState, opacity: () -> F
             .size(with(LocalDensity.current) { full.width.toDp() })
             .graphicsLayer {
                 alpha = if (sheet.coverIsMoving) opacity() else 0f
-                val mini = sheet.miniCover
+                // Without a mini player, it only slides with the rest.
+                val mini = sheet.miniCover.takeUnless { it.isEmpty } ?: full.translate(0f, sheet.height)
                 val scale = lerp(mini.width / full.width, 1f, sheet.progress)
                 transformOrigin = TransformOrigin(0f, 0f)
                 scaleX = scale
@@ -388,7 +480,10 @@ private fun MovingCover(albumId: Long, sheet: PlayerSheetState, opacity: () -> F
     )
 }
 
-/** Everything but the cover itself: its place is kept for [lyrics], and reported through [onCover]. */
+/**
+ * The place of the cover is kept for [lyrics], and reported through [onCover]. In the player that slides, the cover
+ * itself is drawn on top, by [MovingCover]; elsewhere it is [cover].
+ */
 @Composable
 private fun PlayerContent(
     item: MediaItem,
@@ -396,29 +491,34 @@ private fun PlayerContent(
     player: PlayerConnection,
     isFavourite: Boolean,
     onFavourite: (() -> Unit)?,
-    onClose: () -> Unit,
-    onPlaylist: () -> Unit,
+    onClose: (() -> Unit)?,
+    onPlaylist: (() -> Unit)?,
     /** Null when the track has none. */
     lyricsShown: Boolean?,
     onLyrics: () -> Unit,
-    onShowCover: () -> Unit,
+    onShowCover: (() -> Unit)?,
     onCover: (Rect) -> Unit,
-    lyrics: @Composable () -> Unit,
+    table: Halves? = null,
+    /** Whether the lyrics are beside the cover rather than in its place. */
+    onBeside: (Boolean) -> Unit = { },
+    cover: @Composable () -> Unit = { },
+    lyrics: @Composable () -> Unit = { },
 ) {
     // Unlike the position on screen, the position in this box does not change while the player slides.
     var box by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val coverName = stringResource(R.string.cover)
-    val cover = Modifier
+    val showCover = stringResource(R.string.show_cover)
+    fun place(hidden: Boolean) = Modifier
         .aspectRatio(1f)
         .then(
-            if (lyricsShown == true) {
+            if (hidden || onShowCover == null) {
                 Modifier
             } else {
                 Modifier
                     .clickable(
                         interactionSource = null,
                         indication = null,
-                        onClickLabel = stringResource(R.string.show_cover),
+                        onClickLabel = showCover,
                         onClick = onShowCover,
                     )
                     .semantics { contentDescription = coverName }
@@ -430,14 +530,61 @@ private fun PlayerContent(
         Modifier
             .fillMaxSize()
             .onPlaced { box = it }
-            .safeDrawingPadding(),
+            .then(if (table == null) Modifier.safeDrawingPadding() else Modifier),
     ) {
-        if (maxWidth > maxHeight) {
+        val wide = maxWidth >= 600.dp
+        SideEffect { onBeside(table != null && wide) }
+        if (table != null) {
+            TablePlayer(
+                table,
+                upper = {
+                    if (wide) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally),
+                            modifier = Modifier.padding(horizontal = 40.dp, vertical = 24.dp),
+                        ) {
+                            Box(place(hidden = false)) { cover() }
+                            if (lyricsShown == true) Box(Modifier.weight(1f)) { lyrics() }
+                        }
+                    } else {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = ScreenMargin, vertical = 16.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(place(hidden = lyricsShown == true)) { cover() }
+                            Box(Modifier.matchParentSize()) { lyrics() }
+                        }
+                    }
+                },
+                lower = {
+                    if (wide) {
+                        Row(Modifier.padding(start = 40.dp, end = 28.dp, top = 24.dp)) {
+                            TrackNames(item, titleLines = 1, Modifier.weight(1f))
+                            PlayerTools(state, player, lyricsShown, onLyrics)
+                            if (onFavourite != null) FavouriteAction(isFavourite, onFavourite)
+                            if (onPlaylist != null) PlaylistAction(onPlaylist)
+                        }
+                    } else {
+                        PlayerHeader(state, player, onClose, onPlaylist, lyricsShown, onLyrics)
+                        TrackTitle(item, titleLines = 1, isFavourite, onFavourite)
+                    }
+                    LeftToRight {
+                        SeekBar(state, player, Modifier.padding(horizontal = if (wide) 16.dp else 0.dp))
+                        Controls(state, player, Modifier.widthIn(max = 528.dp).padding(bottom = 16.dp))
+                    }
+                },
+            )
+        } else if (maxWidth > maxHeight) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = ScreenMargin, vertical = 16.dp),
             ) {
-                Box(cover.weight(1f, fill = false)) { lyrics() }
+                Box(place(hidden = lyricsShown == true).weight(1f, fill = false)) {
+                    cover()
+                    lyrics()
+                }
                 Column(
                     Modifier
                         .weight(1f)
@@ -464,7 +611,7 @@ private fun PlayerContent(
                         .fillMaxWidth(),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(cover)
+                    Box(place(hidden = lyricsShown == true)) { cover() }
                     // As wide as the title, also where the cover is not.
                     Box(Modifier.matchParentSize()) { lyrics() }
                 }
@@ -480,39 +627,83 @@ private fun PlayerContent(
     }
 }
 
+/** What is looked at above the fold, what is touched below it, on the half that lies on the table. */
+@Composable
+private fun TablePlayer(fold: Halves, upper: @Composable () -> Unit, lower: @Composable ColumnScope.() -> Unit) {
+    val insets = WindowInsets.safeDrawing
+    val density = LocalDensity.current
+    Column(Modifier.windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal))) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(with(density) { fold.first.toDp() })
+                .windowInsetsPadding(insets.only(WindowInsetsSides.Top)),
+            contentAlignment = Alignment.Center,
+        ) {
+            upper()
+        }
+        Spacer(Modifier.height(with(density) { fold.gap.toDp() }))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .windowInsetsPadding(insets.only(WindowInsetsSides.Bottom))
+                .padding(vertical = 8.dp),
+            content = lower,
+        )
+    }
+}
+
 @Composable
 private fun PlayerHeader(
     state: PlayerState,
     player: PlayerConnection,
-    onClose: () -> Unit,
-    onPlaylist: () -> Unit,
+    onClose: (() -> Unit)?,
+    onPlaylist: (() -> Unit)?,
     lyricsShown: Boolean?,
     onLyrics: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp),
     ) {
-        ActionIcon(R.drawable.ic_down, stringResource(R.string.close_player), onClick = onClose)
-        Row {
-            if (lyricsShown != null) {
-                ActionIcon(
-                    R.drawable.ic_lyrics,
-                    stringResource(R.string.lyrics),
-                    tint = with(MaterialTheme.colorScheme) { if (lyricsShown) onBackground else onSurfaceVariant },
-                    state = stringResource(if (lyricsShown) R.string.on else R.string.off),
-                    onClick = onLyrics,
-                )
-            }
-            SpeedAction(state.speed, player::setSpeed)
-            SleepAction(state.sleep, player::setSleep)
-            ActionIcon(R.drawable.ic_playlist, stringResource(R.string.open_playlist), onClick = onPlaylist)
-        }
+        if (onClose != null) ActionIcon(R.drawable.ic_down, stringResource(R.string.close_player), onClick = onClose)
+        Spacer(Modifier.weight(1f))
+        PlayerTools(state, player, lyricsShown, onLyrics)
+        if (onPlaylist != null) PlaylistAction(onPlaylist)
     }
 }
+
+@Composable
+private fun PlayerTools(state: PlayerState, player: PlayerConnection, lyricsShown: Boolean?, onLyrics: () -> Unit) {
+    if (lyricsShown != null) {
+        ActionIcon(
+            R.drawable.ic_lyrics,
+            stringResource(R.string.lyrics),
+            tint = with(MaterialTheme.colorScheme) { if (lyricsShown) onBackground else onSurfaceVariant },
+            state = stringResource(if (lyricsShown) R.string.on else R.string.off),
+            onClick = onLyrics,
+        )
+    }
+    SpeedAction(state.speed, player::setSpeed)
+    SleepAction(state.sleep, player::setSleep)
+}
+
+@Composable
+private fun PlaylistAction(onClick: () -> Unit) =
+    ActionIcon(R.drawable.ic_playlist, stringResource(R.string.open_playlist), onClick = onClick)
+
+@Composable
+private fun FavouriteAction(isFavourite: Boolean, onClick: () -> Unit) = ActionIcon(
+    if (isFavourite) R.drawable.ic_heart_filled else R.drawable.ic_heart,
+    stringResource(R.string.favourite),
+    state = stringResource(if (isFavourite) R.string.on else R.string.off),
+    onClick = onClick,
+)
 
 /** "1.25×" */
 @Composable
@@ -606,14 +797,7 @@ private fun TrackTitle(
     // The heart is in line with the end of the seek bar.
     Row(modifier.padding(start = ScreenMargin, end = 12.dp)) {
         TrackNames(item, titleLines, Modifier.weight(1f))
-        if (onFavourite != null) {
-            ActionIcon(
-                if (isFavourite) R.drawable.ic_heart_filled else R.drawable.ic_heart,
-                stringResource(R.string.favourite),
-                state = stringResource(if (isFavourite) R.string.on else R.string.off),
-                onClick = onFavourite,
-            )
-        }
+        if (onFavourite != null) FavouriteAction(isFavourite, onFavourite)
     }
 }
 

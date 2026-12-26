@@ -17,6 +17,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -46,6 +48,7 @@ import io.github.sbxdev3d.cimaise.playback.voiceRequest
 import io.github.sbxdev3d.cimaise.ui.CimaiseNavigation
 import io.github.sbxdev3d.cimaise.ui.CimaiseTheme
 import io.github.sbxdev3d.cimaise.ui.MusicViewModel
+import io.github.sbxdev3d.cimaise.ui.rememberPosture
 import kotlinx.coroutines.launch
 
 private val audioPermission =
@@ -120,7 +123,10 @@ private fun Content(viewModel: MusicViewModel) {
     }
 
     if (granted) {
-        CimaiseNavigation(viewModel)
+        // Measured, as the size that Android announces can lag behind while a phone is unfolded.
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            CimaiseNavigation(viewModel, rememberPosture(IntSize(constraints.maxWidth, constraints.maxHeight)))
+        }
     } else {
         PermissionScreen(refused) {
             if (refused) {

@@ -14,7 +14,7 @@ Mock-ups: open [`mockups/index.html`](mockups/index.html) in a browser for every
 
 ## Scope
 
-- Phones only, Android 8.0 (API 26) and later
+- Phones only, foldable ones included, Android 8.0 (API 26) and later
 - Music stored on the phone only: no streaming, no account, no internet permission
 - "Playlist" means the tracks being played now. Saved playlists come with milestone 9.
 
@@ -167,10 +167,12 @@ Each one ends with the build green and the app checked on a real phone.
 - [x] Audiobooks and long recordings: the position in each is kept, with buttons to go 15 seconds back and 30 seconds forward
 - [x] Browse by composer
 
-### Later
+### 17. Foldable phones
 
-- Tag editing
-- Tablets and foldables, which would widen the scope beyond phones
+- [x] Open, two pages: the library on the left, the player on the right. An album, a band or the settings take the right page, above the mini player
+- [x] The playlist and the lyrics on the left page, with the player still beside them
+- [x] Half open on a table: the cover and lyrics on the upper half, the buttons on the lower one. Also on flip phones
+- [x] The open page and its place in the list are kept when the phone is opened or closed
 
 Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html):
 
@@ -181,6 +183,11 @@ Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html)
 | Lyrics, dark | Half open | Flip phone, half open |
 | --- | --- | --- |
 | ![Lyrics, dark](mockups/fold-lyrics.png) | ![Half open](mockups/fold-half.png) | ![Flip phone, half open](mockups/flip-half.png) |
+
+### Later
+
+- Tag editing
+- Tablets, which would widen the scope beyond phones
 
 ## Technical choices
 
