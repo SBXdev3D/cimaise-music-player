@@ -44,6 +44,18 @@ nav .on { color: var(--ink); }
 .track { height: 3px; background: var(--line); position: relative; }
 .track b { position: absolute; left: 0; top: 0; height: 3px; width: 38%; background: var(--ink); }
 .track u { position: absolute; left: 38%; top: -5px; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: var(--ink); }
+.fold { position: relative; background: var(--paper); color: var(--ink); display: grid; }
+.fold > .page { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.open { width: 852px; height: 883px; grid-template-columns: 1fr 1fr; }
+.open > .page + .page { border-left: 1px solid var(--line); }
+.tent { grid-template-rows: 1fr 1fr; }
+.mark { position: absolute; background: #8A9198; }
+.open .mark { width: 2px; height: 14px; left: 425px; }
+.tent .mark { height: 2px; width: 14px; top: calc(50% - 1px); }
+.open .mini, .open nav { height: 76px; padding-bottom: 0; }
+.open .grid img { width: 100%; height: auto; }
+.words p { font: 500 24px/32px Hanken; letter-spacing: -.01em; color: var(--soft); margin-bottom: 18px; }
+.words .on { color: var(--ink); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -66,8 +78,14 @@ nav .on { color: var(--ink); }
 <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="drag" viewBox="0 0 24 24"><path d="M5 9.5h14M5 14.5h14"/></symbol>
+<symbol id="lyrics" viewBox="0 0 24 24"><path d="M4,4.5h16v12h-8.5l-4.5,3.5v-3.5h-3z"/><path style="fill:currentColor" d="M9,8.5h1.8v2.2l-1.1,1.8h-0.9l0.5,-1.8h-0.3zM13.2,8.5h1.8v2.2l-1.1,1.8h-0.9l0.5,-1.8h-0.3z"/></symbol>
+<symbol id="sleep" viewBox="0 0 24 24"><path d="M19.5,14.5A8,8 0 1,1 9.5,4.5A6.4,6.4 0 0,0 19.5,14.5z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12,20C7,16.2 3.6,13 3.6,9.2C3.6,6.5 5.6,4.6 8,4.6C9.7,4.6 11.2,5.5 12,7C12.8,5.5 14.3,4.6 16,4.6C18.4,4.6 20.4,6.5 20.4,9.2C20.4,13 17,16.2 12,20z"/></symbol>
 </svg>
 <main id="screens"></main>
+<h1 style="margin:72px 0 8px">Foldable phones</h1>
+<p style="max-width:760px;margin-bottom:32px">Open, the phone is a book: each page is as wide as a phone, and nothing crosses the fold. The library is on the left. The player stays on the right, and gives its page to an album, a band or the settings when one is opened. Closed, the app is as above. The marks outside the screens show the fold.</p>
+<main id="foldables"></main>
 <script>
 const ic = (n) => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 const btn = (n) => `<span class="i">${ic(n)}</span>`;
@@ -97,6 +115,33 @@ ${[['Harbour Lights', '3:52', 1], ['Second Wind', '4:18'], ['Slow Water', '5:06'
 screens['player-dark'] = ['Player, dark theme', screens.player[1], 'dark'];
 document.getElementById('screens').innerHTML = Object.entries(screens).map(([id, [title, html, theme = '']]) =>
   `<figure><figcaption>${title}</figcaption><div class="phone ${theme}" id="${id}">${html}</div></figure>`).join('');
+
+const big = (n, box, size) => `<span class="i" style="width:${box}px;height:${box}px"><svg style="width:${size}px;height:${size}px"><use href="#${n}"/></svg></span>`;
+const quiet = (n) => `<span class="i" style="color:var(--soft)">${ic(n)}</span>`;
+const tools = (words) => `${words ? btn('lyrics') : quiet('lyrics')}<span class="i" style="font-size:14px;color:var(--soft)">1×</span>${quiet('sleep')}`;
+const names = `<div style="display:flex;align-items:flex-start"><div class="grow"><div class="big">Harbour Lights</div><div style="margin-top:4px">Halden Row</div><small>Low Tide Radio</small></div><span class="i" style="margin-right:-12px">${ic('heart')}</span></div>`;
+const seek = `<div class="track"><b></b><u></u></div><div style="display:flex;justify-content:space-between;margin-top:14px"><small>1:28</small><small>3:52</small></div>`;
+const controls = `<div style="display:flex;justify-content:space-between;align-items:center;margin:0 -12px">${quiet('shuffle')}${big('prev', 48, 32)}${big('pause', 72, 52)}${big('next', 48, 32)}${btn('repeat')}</div>`;
+const playerPage = (words) => `<div style="display:flex;justify-content:flex-end;padding:28px 12px 0">${tools(words)}</div><div style="padding:20px 24px 0">${cover(1, 377)}<div style="height:32px"></div>${names}<div style="height:36px"></div>${seek}<div style="height:28px"></div>${controls}</div>`;
+const only = (id) => screens[id][1].split('<div class="mini">')[0].replace(/<div class="body">/, '<div class="body" style="flex:1">');
+const words = ['The boats are in, the ropes are tied', 'The gulls have gone to sleep', 'And one by one along the pier', 'The harbour lights come on', 'They count the ones who made it home', 'They wait for those who roam', 'So leave a window for the sea', 'And leave a light for me'];
+const lines = (from, to) => words.slice(from, to).map((w, i) => `<p class="${i + from === 3 ? 'on' : ''}">${w}</p>`).join('');
+const marks = (a, b) => `<i class="mark" style="${a}"></i><i class="mark" style="${b}"></i>`;
+const upDown = marks('top:-20px', 'bottom:-20px'), sides = marks('left:-20px', 'right:-20px');
+const list = (n) => [['Harbour Lights', '3:52', 1], ['Second Wind', '4:18'], ['Slow Water', '5:06'], ['North Pier', '3:31'], ['Long Shore', '4:44']].slice(0, n).map(([t, d, on], i) => row(`<small style="width:20px">${i + 1}</small>`, `<span class="${on ? 'on' : ''}">${t}</span>`, `<small>${d}</small>`)).join('');
+const albumPage = `<div class="body"><div class="head sub">${btn('close')}</div><div style="padding:8px 24px 0">${cover(1, 377)}<div class="big" style="margin-top:20px">Low Tide Radio</div>Halden Row<small>2025, 11 tracks, 46 min</small><div style="display:flex;gap:28px;padding:8px 0"><span class="act">${ic('play')}Play</span><span class="act">${ic('shuffle')}Shuffle</span></div></div>${list(4)}</div>`;
+const page = (html) => `<div class="page">${html}</div>`;
+const book = (left, right, tab, bottom = '') => page(`<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column">${left}</div>${nav(tab)}`) + page(right + bottom) + upDown;
+const foldables = {
+'fold-home': ['Open: Home, and the player beside it', book(only('home'), playerPage(), 'Home'), 'open'],
+'fold-album': ['Open: an album takes the right page, and the player becomes the mini player', book(only('albums'), albumPage, 'Albums', mini), 'open'],
+'fold-playlist': ['Open: the playlist, and the player beside it', book(only('playlist'), playerPage(), 'Playlist'), 'open'],
+'fold-lyrics': ['Open, dark theme: the lyrics, with the cover still in view', book(`<div class="head"><h1>Lyrics</h1>${btn('close')}</div><div class="words" style="padding:32px 24px 0">${lines(0, 8)}</div>`, playerPage(1), 'Home'), 'open dark'],
+'fold-half': ['Half open on a table: music above, controls below', page(`<div style="display:flex;gap:40px;padding:40px 40px 0">${cover(1, 362)}<div class="words" style="flex:1;padding-top:14px">${lines(1, 7)}</div></div>`) + page(`<div style="padding:32px 40px 0"><div style="display:flex;align-items:flex-start"><div class="grow"><div class="big">Harbour Lights</div><div style="margin-top:4px">Halden Row</div><small>Low Tide Radio</small></div><div style="display:flex;margin-right:-12px">${tools(1)}${btn('heart')}${btn('playlist')}</div></div><div style="height:60px"></div>${seek}<div style="height:48px"></div><div style="width:480px;margin:auto">${controls}</div></div>`) + sides, 'tent', 'width:883px;height:852px'],
+'flip-half': ['Flip phone, half open on a table', page(`<div style="padding:64px 24px 0">${cover(1, 364)}</div>`) + page(`<div style="padding:12px 24px 0"><div style="display:flex;justify-content:space-between;margin:0 -12px 12px">${btn('down')}<div style="display:flex">${tools()}${btn('playlist')}</div></div>${names}<div style="height:52px"></div>${seek}<div style="height:44px"></div>${controls}</div>`) + sides, 'tent', 'width:412px;height:960px'],
+};
+document.getElementById('foldables').innerHTML = Object.entries(foldables).map(([id, [title, html, kind, size = '']]) =>
+  `<figure style="width:auto;margin:0 24px 24px 0"><figcaption style="margin-bottom:32px">${title}</figcaption><div class="fold ${kind}" style="${size}" id="${id}">${html}</div></figure>`).join('');
 </script>
 </body>
 </html>

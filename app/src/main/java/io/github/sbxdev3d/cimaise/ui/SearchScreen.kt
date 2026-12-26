@@ -180,7 +180,7 @@ private fun SearchField(state: TextFieldState, onBack: () -> Unit) {
             .fillMaxWidth()
             .padding(start = 12.dp, end = 12.dp, top = 16.dp),
     ) {
-        ActionIcon(R.drawable.ic_back, stringResource(R.string.back), onClick = onBack)
+        BackAction(onBack)
         BasicTextField(
             state = state,
             lineLimits = TextFieldLineLimits.SingleLine,
