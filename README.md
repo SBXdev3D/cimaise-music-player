@@ -69,16 +69,7 @@ An emulator only tells whether a change helps or not. For real numbers, use a ph
 
 Every merge to `main` gets a [release](../../releases) with its APK. It does not come by itself: run the **Build** workflow by hand on `main`, or build the APK on your computer with the version that `git tag | .github/next-version.sh` prints, and publish it as `v` and that version. The last number goes up by itself. To start a new series, such as 0.3.0, change `cimaise.version` in `gradle.properties`.
 
-Releases need a signing key. Until there is one, they hold a debug build, which can't be installed over another version: the old one must be removed first, and its listening history goes with it. Save a backup in the settings before, and restore it after. To set the key up, once:
-
-1. Create it, and keep the file and its password somewhere safe. Android only accepts updates signed with the same key.
-
-   ```sh
-   keytool -genkeypair -keystore cimaise.jks -alias cimaise -keyalg RSA -keysize 4096 -validity 10000
-   base64 -w0 cimaise.jks    # on a Mac: base64 -i cimaise.jks
-   ```
-
-2. On GitHub, under **Settings > Secrets and variables > Actions**, add `CIMAISE_KEYSTORE_BASE64` (the output of the last command), `CIMAISE_KEYSTORE_PASSWORD` and `CIMAISE_KEY_ALIAS` (`cimaise`).
+Releases need a signing key, and hold a debug build until there is one. [docs/SIGNING.md](docs/SIGNING.md) explains how to create the key, build the signed app and move a phone to it.
 
 ## How it is organised
 
