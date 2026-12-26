@@ -31,4 +31,4 @@ The title, artist and cover of the track being played are given to Android so th
 
 ## Questions
 
-Ask in the [project's issues](https://github.com/SBXdev3D/Cimaise-Music-Player/issues). Issues are public, so leave personal details out.
+Ask in the [project's issues](https://github.com/SBXdev3D/cimaise-music-player/issues). Issues are public, so leave personal details out.
