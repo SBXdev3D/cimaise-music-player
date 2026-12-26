@@ -142,7 +142,16 @@
     <string name="equaliser">Эквалайзер</string>
     <string name="reset">Сбросить</string>
     <string name="same_volume">Одинаковая громкость всех треков</string>
-    <string name="same_volume_detail">Для файлов с тегами ReplayGain</string>
+    <string name="same_volume_detail">Тихие и громкие треки звучат примерно на одном уровне</string>
+    <string name="measured">Измерено треков</string>
+    <string name="measured_detail">Файлы без сведений о громкости измеряются во время зарядки телефона. Нажмите, чтобы начать сейчас.</string>
+    <string name="measured_stop">Идёт измерение. Нажмите, чтобы остановить.</string>
+    <string name="volume">Громкость</string>
+    <string name="volume_levels">Уровни громкости</string>
+    <string name="volume_levels_phone">%1$s, как в телефоне</string>
+    <string name="volume_levels_detail">Чем больше уровней, тем меньше шаг кнопок громкости, только в Cimaise</string>
+    <string name="volume_background">Также в фоне</string>
+    <string name="volume_background_detail">Кнопки сохраняют эти уровни, пока играет музыка, даже при выключенном экране. Android может тогда показывать Cimaise как отдельную колонку.</string>
     <string name="crossfade">Плавный переход</string>
     <string name="crossfade_detail">Конец трека смешивается с началом следующего, кроме треков одного альбома</string>
     <string name="seconds">%1$d с</string>

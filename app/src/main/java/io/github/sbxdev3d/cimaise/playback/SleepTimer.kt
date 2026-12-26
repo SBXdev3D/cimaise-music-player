@@ -51,6 +51,8 @@ fun minutesLeft(leftMs: Long): Int = ((leftMs.coerceAtLeast(1) + 59_999) / 60_00
 class SleepTimer(
     private val player: ExoPlayer,
     private val scope: CoroutineScope,
+    /** From 1, as usual, to 0. */
+    private val onFade: (Float) -> Unit,
     private val onChange: (Sleep?) -> Unit,
 ) : Player.Listener {
 
@@ -75,7 +77,7 @@ class SleepTimer(
         onlyThisTrack = false
         waiting?.cancel()
         waiting = null
-        player.volume = 1f
+        onFade(1f)
         player.pauseAtEndOfMediaItems = new == Sleep.AtEndOfTrack
         sleep = new
         onChange(new)
@@ -86,7 +88,7 @@ class SleepTimer(
         while (true) {
             val left = at - SystemClock.elapsedRealtime()
             if (left <= 0) break
-            player.volume = fadeVolume(left, FADE_MS)
+            onFade(fadeVolume(left, FADE_MS))
             delay(if (left > FADE_MS) left - FADE_MS else FADE_STEP_MS)
         }
         player.pause()

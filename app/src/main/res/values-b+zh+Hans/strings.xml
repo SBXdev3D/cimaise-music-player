@@ -142,7 +142,16 @@
     <string name="equaliser">均衡器</string>
     <string name="reset">重置</string>
     <string name="same_volume">所有曲目音量一致</string>
-    <string name="same_volume_detail">适用于带有 ReplayGain 标签的文件</string>
+    <string name="same_volume_detail">让安静和响亮的歌曲以大致相同的音量播放</string>
+    <string name="measured">已测量的歌曲</string>
+    <string name="measured_detail">没有音量信息的文件会在手机充电时测量。点按可立即测量。</string>
+    <string name="measured_stop">正在测量。点按可停止。</string>
+    <string name="volume">音量</string>
+    <string name="volume_levels">音量级数</string>
+    <string name="volume_levels_phone">%1$s，与手机相同</string>
+    <string name="volume_levels_detail">级数越多，音量键每次的变化越小，仅在 Cimaise 中有效</string>
+    <string name="volume_background">在后台也使用</string>
+    <string name="volume_background_detail">播放音乐时，即使屏幕关闭，音量键也按这些级数调节。此时 Android 可能会将 Cimaise 显示为单独的扬声器。</string>
     <string name="crossfade">交叉淡化</string>
     <string name="crossfade_detail">一首曲目的结尾与下一首的开头混合，同一专辑内除外</string>
     <string name="seconds">%1$d 秒</string>

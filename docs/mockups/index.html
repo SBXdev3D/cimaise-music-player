@@ -56,6 +56,25 @@ nav .on { color: var(--ink); }
 .open .grid img { width: 100%; height: auto; }
 .words p { font: 500 24px/32px Hanken; letter-spacing: -.01em; color: var(--soft); margin-bottom: 18px; }
 .words .on { color: var(--ink); font-weight: 600; }
+.show { position: relative; background: var(--wall); color: var(--ink); overflow: hidden; --wall: #EFF0F1; --mount: #FFFFFF; --bevel: #DADDDF; --wood: #24282C; --steel: #B4B9BD; }
+.show.dark { --wall: #14171A; --mount: #21262A; --bevel: #343A3F; --wood: #050607; --steel: #4A5157; }
+.show > * { position: absolute; }
+.device { padding: 9px; border-radius: 34px; background: #0B0D0E; width: max-content; }
+.device .show { border-radius: 26px; }
+.rail { left: 0; right: 0; height: 5px; background: var(--mount); border: solid var(--steel); border-width: 1px 0; }
+.rail b { position: absolute; left: 0; top: 0; height: 3px; background: var(--ink); }
+.cord { width: 1px; background: var(--steel); }
+.cord::before { content: ''; position: absolute; left: -2px; top: -1px; width: 5px; height: 7px; background: var(--wood); }
+.show.dark .cord::before { background: var(--steel); }
+.frame { background: var(--mount); border: solid var(--wood); }
+.show.dark .frame { outline: 1px solid var(--line); }
+.frame img { border-radius: 0; outline: 1px solid var(--bevel); outline-offset: 2px; }
+.plate { background: var(--mount); border-radius: 2px; padding: 14px 18px 15px; }
+.plate b { display: block; font: 600 14px/20px Hanken; }
+.plate strong { display: block; font: 500 22px/28px Hanken; letter-spacing: -.015em; margin: 2px 0 6px; }
+.plate small { font-size: 13px; line-height: 18px; }
+.time { font: 400 52px/52px Hanken; letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin-left: -2px; }
+.date { font: 400 14px/20px Hanken; color: var(--soft); margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -86,6 +105,9 @@ nav .on { color: var(--ink); }
 <h1 style="margin:72px 0 8px">Foldable phones</h1>
 <p style="max-width:760px;margin-bottom:32px">Open, the phone is a book: each page is as wide as a phone, and nothing crosses the fold. The library is on the left. The player stays on the right, and gives its page to an album, a band or the settings when one is opened. Closed, the app is as above. The marks outside the screens show the fold.</p>
 <main id="foldables"></main>
+<h1 style="margin:72px 0 8px">Exhibition mode</h1>
+<p style="max-width:760px;margin-bottom:32px">A cimaise is the rail that pictures hang from. Here the phone becomes the wall: the cover hangs from it, framed and mounted, with its label beside it, and the rail fills as the track plays. It starts by hand, or by itself while the phone charges.</p>
+<main id="exhibition"></main>
 <script>
 const ic = (n) => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 const btn = (n) => `<span class="i">${ic(n)}</span>`;
@@ -142,6 +164,30 @@ const foldables = {
 };
 document.getElementById('foldables').innerHTML = Object.entries(foldables).map(([id, [title, html, kind, size = '']]) =>
   `<figure style="width:auto;margin:0 24px 24px 0"><figcaption style="margin-bottom:32px">${title}</figcaption><div class="fold ${kind}" style="${size}" id="${id}">${html}</div></figure>`).join('');
+// A picture: x and y are the frame's corner. The mount is a little deeper below, as framers cut it.
+const outer = (size, mat, wood) => size + 2 * (mat + wood);
+const hang = (n, x, y, size, { mat = 24, wood = 4, from = 33 } = {}) => { const w = outer(size, mat, wood); return [.2, .8].map((k) => `<i class="cord" style="left:${Math.round(x + w * k)}px;top:${from}px;height:${y - from}px"></i>`).join('') + `<div class="frame" style="left:${x}px;top:${y}px;border-width:${wood}px;padding:${mat}px ${mat}px ${Math.round(mat * 1.25)}px">${cover(n, size)}</div>`; };
+const rail = (y, done = 0) => `<i class="rail" style="top:${y}px">${done ? `<b style="width:${done}%"></b>` : ''}</i>`;
+const clock = (style) => `<div style="${style}"><div class="time">21:47</div><div class="date">Saturday 26 December</div></div>`;
+const plate = (style, band, title, more, below = '') => `<div style="${style}"><div class="plate"><b>${band}</b><strong>${title}</strong><small>${more}</small></div>${below}</div>`;
+const buttons = `<div style="display:flex;align-items:center;margin:14px 0 -12px 4px">${big('prev', 48, 26)}${big('pause', 60, 38)}${big('next', 48, 26)}<small style="margin-left:14px">1:28 of 3:52</small></div>`;
+const side = 'width:915px;height:412px', tall = 'width:412px;height:915px';
+const low = 'left:522px;bottom:30px;width:264px', high = 'left:524px;top:62px';
+const label = ['Halden Row', 'Harbour Lights', 'Low Tide Radio, 2025<br>Track 1 of 11'];
+const playing = (below = '') => rail(28, 38) + hang(1, 138, 60, 262) + clock(high) + plate(low, ...label, below);
+const small = { mat: 11, wood: 3 };
+const exhibition = {
+'show-playing': ['Playing', playing(), side],
+'show-touch': ['Dark theme, after a touch', playing(buttons), side, 'dark'],
+'show-next': ['Next track: the pictures slide along the rail', rail(28, 1) + hang(1, -214, 60, 262) + hang(8, 372, 60, 262), side],
+'show-wall': ['Nothing playing: the wall glides slowly past your collection', rail(28) + hang(3, -92, 121, 156, { mat: 16, wood: 3 }) + hang(9, 142, 60, 262) + hang(7, 502, 60, 112, small) + hang(5, 502, 230, 112, { ...small, from: 60 + 143 }) + clock('left:690px;top:314px;white-space:nowrap').replace('class="time"', 'class="time" style="font-size:40px;line-height:40px"') + hang(4, 688, 60, 156, { mat: 16, wood: 3 }), side],
+'show-picked': ['A picture touched: it comes to the middle, with its label', rail(28) + hang(9, 138, 60, 262) + clock(high) + plate(low, 'Velvet Parade', 'Second Skin', '2019, 10 tracks, 41 min<br>Last played in March', `<div class="act" style="margin:8px 0 -12px 16px">${ic('play')}Play</div>`), side],
+'show-upright': ['Upright', rail(84, 38) + hang(1, 32, 168, 292, { from: 89 }) + plate('left:32px;top:566px;width:264px', ...label) + clock('left:34px;bottom:44px'), tall],
+'show-upright-dark': ['Upright, dark theme', rail(84, 38) + hang(1, 32, 168, 292, { from: 89 }) + plate('left:32px;top:566px;width:264px', ...label) + clock('left:34px;bottom:44px'), tall, 'dark'],
+'show-settings': ['Settings, Exhibition', `<div style="inset:0;background:var(--paper)"><div class="head sub">${btn('back')}<h1>Exhibition</h1></div><div style="padding:12px 24px 0;color:var(--soft)">The cover of the track being played, hung like a picture.</div><div class="act" style="margin:12px 24px 0">${ic('play')}Start now</div><h2 style="margin-top:20px">While the phone charges</h2><div class="row"><div>Set as screen saver<small>Opens the phone’s settings</small></div></div><h2 style="margin-top:28px">When nothing plays</h2>${choice('A wall of covers', 1)}${choice('One cover at a time')}<h2 style="margin-top:28px">Clock</h2>${choice('Shown', 1)}${choice('Hidden')}</div>`, tall],
+};
+document.getElementById('exhibition').innerHTML = Object.entries(exhibition).map(([id, [title, html, size, theme = '']]) =>
+  `${id === 'show-upright' ? '<div style="width:100%"></div>' : ''}<figure style="width:auto"><figcaption>${title}</figcaption><div class="device"><div class="show ${theme}" style="${size}" id="${id}">${html}</div></div></figure>`).join('');
 </script>
 </body>
 </html>

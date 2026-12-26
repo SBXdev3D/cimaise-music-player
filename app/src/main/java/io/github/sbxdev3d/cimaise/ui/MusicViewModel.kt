@@ -17,8 +17,10 @@ import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.KeptPosition
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.Listening
+import io.github.sbxdev3d.cimaise.data.LoudnessJob
 import io.github.sbxdev3d.cimaise.data.Lyrics
 import io.github.sbxdev3d.cimaise.data.MAX_TRACKS
+import io.github.sbxdev3d.cimaise.data.Measuring
 import io.github.sbxdev3d.cimaise.data.Music
 import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
@@ -27,6 +29,7 @@ import io.github.sbxdev3d.cimaise.data.PlaylistEntry
 import io.github.sbxdev3d.cimaise.data.PlaylistOnPhone
 import io.github.sbxdev3d.cimaise.data.Review
 import io.github.sbxdev3d.cimaise.data.SearchIndex
+import io.github.sbxdev3d.cimaise.data.SoundSettings
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.TrackDetails
 import io.github.sbxdev3d.cimaise.data.TrackFiles
@@ -101,6 +104,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
     private val cimaise = app as CimaiseApp
     val settings = cimaise.settings
+    val volume = cimaise.volume
     val player = PlayerConnection(app)
 
     /** Null until the first scan has finished. */
@@ -224,6 +228,29 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         show(readLibrary())
         // Reading the files takes a while the first time, so the music is shown before.
         if (cimaise.library.findYears(tracks.value.orEmpty())) show(readLibrary())
+        planMeasuring()
+    }
+
+    val measuring: StateFlow<Measuring> get() = cimaise.loudness.state
+
+    fun setSound(sound: SoundSettings) {
+        settings.setSound(sound)
+        viewModelScope.launch { planMeasuring() }
+    }
+
+    /** For when the phone charges. */
+    private suspend fun planMeasuring() {
+        if (!settings.sound.value.sameVolume) {
+            cimaise.loudness.stop()
+            LoudnessJob.cancel(cimaise)
+        } else if (cimaise.loudness.count(_library.value?.allTracks ?: return)) {
+            LoudnessJob.plan(cimaise)
+        }
+    }
+
+    /** Starts at once, or stops. */
+    fun toggleMeasuring() {
+        if (measuring.value.isRunning) cimaise.loudness.stop() else cimaise.scope.launch { cimaise.measureLoudness() }
     }
 
     private suspend fun readLibrary() =

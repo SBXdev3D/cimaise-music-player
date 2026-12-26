@@ -11,8 +11,8 @@ Local music player for Android phones. Read `docs/PLAN.md` before starting: it h
 
 ## Layout
 
-- `data`: MediaStore reading, listening history (Room), settings. Grouping and statistics are pure functions with unit tests in `app/src/test`.
-- `playback`: `PlaybackService` owns the player. `Playlist` edits its queue in the order it is heard, and saves it. `PlayerConnection` is the only way the screens reach it. `PlayRecorder` writes the listening history.
+- `data`: MediaStore reading, listening history (Room), settings. `Loudness` measures the files without ReplayGain tags, in `LoudnessJob` while the phone charges. Grouping and statistics are pure functions with unit tests in `app/src/test`.
+- `playback`: `PlaybackService` owns the player. `Playlist` edits its queue in the order it is heard, and saves it. `PlayerConnection` is the only way the screens reach it. `PlayRecorder` writes the listening history. `Volume` adds small steps between those of the phone, and `VolumePlayer` gives them to Android's volume buttons.
 - `ui`: theme, navigation, screens, shared pieces in `Components.kt`.
 
 ## Rules

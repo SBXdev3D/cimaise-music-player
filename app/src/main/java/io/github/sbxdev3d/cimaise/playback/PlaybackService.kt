@@ -59,7 +59,7 @@ class PlaybackService : MediaLibraryService() {
         // Some formats, such as raw AAC, have no index. Without this they could not be seeked.
         val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
         val sound = SoundProcessor().apply { settings = app.settings.sound.value }
-        val player = ExoPlayer.Builder(this, SoundRenderers(this, sound), DefaultMediaSourceFactory(this, extractors))
+        val player = ExoPlayer.Builder(this, SoundRenderers(this, sound, app.loudness), DefaultMediaSourceFactory(this, extractors))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -76,7 +76,24 @@ class PlaybackService : MediaLibraryService() {
 
         recorder = PlayRecorder(player, app.plays, app.scope) { app.autoBackup.saveIfDue() }.also(player::addListener)
         playlist = Playlist(player, app.playlistStore, scope).also(player::addListener)
-        sleep = SleepTimer(player, scope) {
+        var fade = 1f
+        fun setVolume() {
+            player.volume = fade * app.volume.gain.value
+        }
+        val sessionPlayer = VolumePlayer(player, app.volume)
+        scope.launch { app.volume.gain.collect { setVolume() } }
+        scope.launch { app.volume.state.collect { sessionPlayer.update() } }
+        scope.launch {
+            app.settings.volume.collect {
+                app.volume.refresh()
+                sessionPlayer.takesButtons = it.inBackground && it.cuts > 1
+            }
+        }
+        val onFade = { new: Float ->
+            fade = new
+            setVolume()
+        }
+        sleep = SleepTimer(player, scope, onFade) {
             sound.canMix = it != Sleep.AtEndOfTrack
             session?.sessionExtras = it.toBundle()
         }.also(player::addListener)
@@ -107,6 +124,7 @@ class PlaybackService : MediaLibraryService() {
                         )
                     ) {
                         showInWidget(player.currentMediaItem, player.isOn)
+                        sessionPlayer.update()
                     }
                 }
             },
@@ -124,7 +142,7 @@ class PlaybackService : MediaLibraryService() {
         )
 
         catalogue = CatalogueItems(app, scope)
-        session = MediaLibrarySession.Builder(this, player, SessionCallback())
+        session = MediaLibrarySession.Builder(this, sessionPlayer, SessionCallback())
             .setSessionActivity(
                 PendingIntent.getActivity(
                     this,

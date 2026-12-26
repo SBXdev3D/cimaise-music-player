@@ -184,8 +184,65 @@ Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html)
 | --- | --- | --- |
 | ![Lyrics, dark](mockups/fold-lyrics.png) | ![Half open](mockups/fold-half.png) | ![Flip phone, half open](mockups/flip-half.png) |
 
+### 18. Precise volume
+
+- [x] Smaller steps for the volume buttons while Cimaise is on the screen: 2, 4 or 8 times more levels than the phone has
+- [x] A slider that appears with them, to set an exact level
+- [x] The same steps in the background and with the screen off, as an option
+- [x] Tried on a real phone, also with Bluetooth headphones
+- [x] The same volume for files without ReplayGain tags, measured while the phone charges
+
+*Done when* a song can be set exactly right without unlocking the phone.
+
+### 19. Exhibition mode
+
+- [ ] The current cover hung like a framed picture, in a white mount, with a museum label: band, title, album and year. The rail above it fills as the track plays
+- [ ] When the track's cover changes, the pictures slide along the rail
+- [ ] A large clock with the date, which can be hidden
+- [ ] A touch shows previous, pause and next; Back leaves
+- [ ] When nothing plays, a wall of covers from the collection, which glides slowly. Touch one to see its label and play it
+- [ ] Starts by hand, or by itself as Android's screen saver while the phone charges
+- [ ] Follows the theme, works upright and on its side, and moves by a few pixels so that no screen is marked
+
+Mock-ups, also in [`mockups/index.html`](mockups/index.html):
+
+| Playing | Dark theme, after a touch |
+| --- | --- |
+| ![Playing](mockups/show-playing.png) | ![Dark theme, after a touch](mockups/show-touch.png) |
+
+| Next track | Nothing playing |
+| --- | --- |
+| ![Next track](mockups/show-next.png) | ![Nothing playing](mockups/show-wall.png) |
+
+| A picture touched | Upright |
+| --- | --- |
+| ![A picture touched](mockups/show-picked.png) | ![Upright](mockups/show-upright.png) |
+
+| Upright, dark theme | Settings |
+| --- | --- |
+| ![Upright, dark theme](mockups/show-upright-dark.png) | ![Settings](mockups/show-settings.png) |
+
+*Done when* a phone left on its charger overnight still shows it, without getting warm.
+
+### 20. More like this
+
+Tried first on real music, before any screen is built. If the matches are poor, it stops there.
+
+- [ ] Tempo, energy and tone measured from the files, on the phone, while it charges
+- [ ] "More like this" on a track: a playlist of tracks that sound close to it
+- [ ] Keep playing in the same mood when the playlist ends, off by default
+
+*Done when* the matches for twenty known tracks sound right to a listener.
+
+### 21. Your rules, your past
+
+- [ ] Playlists with your own rules: genre, year, band, listens, last played, date added
+- [ ] Listening brought in from a Last.fm or Spotify export file, for the tracks on the phone. Importing twice adds nothing twice
+
 ### Later
 
+- Timing lyrics by hand, by tapping at each line
+- Albums in one file with a CUE sheet, and unaltered sound to a USB converter
 - Tag editing
 - Tablets, which would widen the scope beyond phones
 

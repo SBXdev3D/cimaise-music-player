@@ -142,7 +142,16 @@
     <string name="equaliser">Égaliseur</string>
     <string name="reset">Réinitialiser</string>
     <string name="same_volume">Même volume pour tous les titres</string>
-    <string name="same_volume_detail">Pour les fichiers qui contiennent des balises ReplayGain</string>
+    <string name="same_volume_detail">Les titres faibles et forts sont joués à peu près au même niveau</string>
+    <string name="measured">Titres mesurés</string>
+    <string name="measured_detail">Les fichiers qui n’indiquent pas leur volume sont mesurés pendant la charge du téléphone. Touchez pour le faire maintenant.</string>
+    <string name="measured_stop">Mesure en cours. Touchez pour arrêter.</string>
+    <string name="volume">Volume</string>
+    <string name="volume_levels">Niveaux de volume</string>
+    <string name="volume_levels_phone">%1$s, comme le téléphone</string>
+    <string name="volume_levels_detail">Plus il y a de niveaux, plus les boutons de volume agissent finement, dans Cimaise seulement</string>
+    <string name="volume_background">Aussi en arrière-plan</string>
+    <string name="volume_background_detail">Les boutons gardent ces niveaux pendant la lecture, même écran éteint. Android peut alors présenter Cimaise comme une enceinte à part.</string>
     <string name="crossfade">Fondu enchaîné</string>
     <string name="crossfade_detail">La fin d’un titre se mêle au début du suivant, sauf au sein d’un album</string>
     <string name="seconds">%1$d s</string>

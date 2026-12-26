@@ -25,8 +25,9 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Playlists that fill themselves:** most played, recently added and never played, among the saved playlists
 - **Audiobooks and long recordings:** the place in each is kept, with "Resume" on the album page and buttons to go 15 seconds back or 30 seconds forward, also in the notification. This is for the `Audiobooks` and `Podcasts` folders, those genres, and anything of half an hour or more
 - **Favourite tracks:** marked with a heart in the player or by a long press, and kept as a playlist
-- **Sound:** equaliser, the same volume for all tracks (with ReplayGain tags), crossfade between tracks, and playback speed from 0.75× to 2×
+- **Sound:** equaliser, the same volume for all tracks (from their ReplayGain tags, or measured on the phone), crossfade between tracks, and playback speed from 0.75× to 2×
 - **Foldable phones:** open, the library and the player side by side; half open on a table, the cover and lyrics above the fold and the buttons below it
+- **Precise volume:** up to eight times more levels than the phone's own, with the volume buttons or a slider, and also in the background if you wish
 - **Widget:** cover, title, Play and Next on the home screen
 - **Files:** play a file opened from another app, share a track, see its format and size, or delete it from the phone
 - **In the car and by voice:** albums, bands and saved playlists in Android Auto, and "Play … on Cimaise" with the phone's assistant

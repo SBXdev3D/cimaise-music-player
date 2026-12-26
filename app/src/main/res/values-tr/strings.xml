@@ -142,7 +142,16 @@
     <string name="equaliser">Ekolayzer</string>
     <string name="reset">Sıfırla</string>
     <string name="same_volume">Tüm parçalarda aynı ses düzeyi</string>
-    <string name="same_volume_detail">ReplayGain etiketi olan dosyalar için</string>
+    <string name="same_volume_detail">Kısık ve yüksek sesli parçalar yaklaşık aynı düzeyde çalar</string>
+    <string name="measured">Ölçülen parçalar</string>
+    <string name="measured_detail">Ses düzeyini belirtmeyen dosyalar telefon şarj olurken ölçülür. Şimdi yapmak için dokunun.</string>
+    <string name="measured_stop">Ölçülüyor. Durdurmak için dokunun.</string>
+    <string name="volume">Ses düzeyi</string>
+    <string name="volume_levels">Ses düzeyi kademeleri</string>
+    <string name="volume_levels_phone">%1$s, telefondaki gibi</string>
+    <string name="volume_levels_detail">Daha çok kademe, ses düğmelerinin adımlarını küçültür; yalnızca Cimaise içinde</string>
+    <string name="volume_background">Arka planda da</string>
+    <string name="volume_background_detail">Müzik çalarken, ekran kapalıyken bile düğmeler bu kademeleri kullanır. Android o zaman Cimaise’i ayrı bir hoparlör gibi gösterebilir.</string>
     <string name="crossfade">Çapraz geçiş</string>
     <string name="crossfade_detail">Bir parçanın sonu, aynı albüm içinde olmadıkça sonrakinin başıyla karışır</string>
     <string name="seconds">%1$d sn</string>

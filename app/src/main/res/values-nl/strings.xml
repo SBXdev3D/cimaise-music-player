@@ -142,7 +142,16 @@
     <string name="equaliser">Equalizer</string>
     <string name="reset">Herstellen</string>
     <string name="same_volume">Zelfde volume voor alle nummers</string>
-    <string name="same_volume_detail">Voor bestanden met ReplayGain-tags</string>
+    <string name="same_volume_detail">Zachte en luide nummers klinken ongeveer even hard</string>
+    <string name="measured">Gemeten nummers</string>
+    <string name="measured_detail">Bestanden die hun volume niet vermelden worden gemeten terwijl de telefoon oplaadt. Tik om het nu te doen.</string>
+    <string name="measured_stop">Bezig met meten. Tik om te stoppen.</string>
+    <string name="volume">Volume</string>
+    <string name="volume_levels">Volumeniveaus</string>
+    <string name="volume_levels_phone">%1$s, zoals op de telefoon</string>
+    <string name="volume_levels_detail">Met meer niveaus maken de volumeknoppen kleinere stappen, alleen in Cimaise</string>
+    <string name="volume_background">Ook op de achtergrond</string>
+    <string name="volume_background_detail">De knoppen houden deze niveaus zolang de muziek speelt, ook met het scherm uit. Android kan Cimaise dan als aparte luidspreker tonen.</string>
     <string name="crossfade">Crossfade</string>
     <string name="crossfade_detail">Het eind van een nummer loopt over in het begin van het volgende, behalve binnen een album</string>
     <string name="seconds">%1$d s</string>

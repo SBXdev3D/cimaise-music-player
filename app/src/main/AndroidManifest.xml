@@ -68,6 +68,11 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".data.LoudnessJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Exported because the headphone buttons come from the system. -->
         <receiver
             android:name=".playback.ResumeReceiver"

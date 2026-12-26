@@ -4,10 +4,12 @@ import android.app.Application
 import io.github.sbxdev3d.cimaise.data.AutoBackup
 import io.github.sbxdev3d.cimaise.data.BackupFiles
 import io.github.sbxdev3d.cimaise.data.CimaiseDatabase
+import io.github.sbxdev3d.cimaise.data.Loudness
 import io.github.sbxdev3d.cimaise.data.MusicLibrary
 import io.github.sbxdev3d.cimaise.data.PlaylistFiles
 import io.github.sbxdev3d.cimaise.data.PlaylistStore
 import io.github.sbxdev3d.cimaise.data.Settings
+import io.github.sbxdev3d.cimaise.playback.Volume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,8 +21,11 @@ class CimaiseApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val settings by lazy { Settings(this) }
+    /** Used on the main thread only. */
+    val volume by lazy { Volume(this, settings) }
     val playlistStore by lazy { PlaylistStore(this, scope) }
     val library by lazy { MusicLibrary(this) }
+    val loudness by lazy { Loudness(this) }
     private val database by lazy { CimaiseDatabase.create(this) }
     val plays by lazy { database.plays() }
     val playlists by lazy { database.playlists() }
@@ -28,4 +33,14 @@ class CimaiseApp : Application() {
     val playlistFiles by lazy { PlaylistFiles(this, playlists, library) }
     val backups by lazy { BackupFiles(this, settings, plays, playlists, positions, library) }
     val autoBackup by lazy { AutoBackup(this, backups) }
+
+    suspend fun measureLoudness() {
+        val tracks = try {
+            library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value).library.allTracks
+        } catch (_: SecurityException) {
+            // The access to the music was taken back.
+            return
+        }
+        loudness.measure(tracks)
+    }
 }

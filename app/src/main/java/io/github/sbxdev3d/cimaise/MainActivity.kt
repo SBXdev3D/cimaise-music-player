@@ -3,11 +3,13 @@ package io.github.sbxdev3d.cimaise
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +51,8 @@ import io.github.sbxdev3d.cimaise.playback.voiceRequest
 import io.github.sbxdev3d.cimaise.ui.CimaiseNavigation
 import io.github.sbxdev3d.cimaise.ui.CimaiseTheme
 import io.github.sbxdev3d.cimaise.ui.MusicViewModel
+import io.github.sbxdev3d.cimaise.ui.VolumeBar
+import io.github.sbxdev3d.cimaise.ui.VolumeBarState
 import io.github.sbxdev3d.cimaise.ui.rememberPosture
 import kotlinx.coroutines.launch
 
@@ -61,6 +66,7 @@ private val audioPermission =
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MusicViewModel by viewModels()
+    private val volumeBar = VolumeBarState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,7 +88,10 @@ class MainActivity : ComponentActivity() {
             }
             CimaiseTheme(dark) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Content(viewModel)
+                    Box {
+                        Content(viewModel)
+                        VolumeBar(volumeBar, viewModel.volume)
+                    }
                 }
             }
         }
@@ -92,6 +101,22 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         follow(intent)
     }
+
+    /** The phone's volume buttons take Cimaise's own steps while it is on the screen. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (!isForMusic(keyCode)) return super.onKeyDown(keyCode, event)
+        viewModel.volume.step(up = keyCode == KeyEvent.KEYCODE_VOLUME_UP)
+        volumeBar.show()
+        return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = isForMusic(keyCode) || super.onKeyUp(keyCode, event)
+
+    /** False during a call, whose volume the buttons then change. */
+    private fun isForMusic(keyCode: Int): Boolean =
+        (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
+            viewModel.settings.volume.value.cuts > 1 &&
+            getSystemService(AudioManager::class.java).mode == AudioManager.MODE_NORMAL
 
     /** Plays the file that another app has asked to open, or what the assistant has been asked for. */
     private fun follow(intent: Intent) {

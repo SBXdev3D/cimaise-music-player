@@ -51,7 +51,9 @@ data class Backup(
                 .put("excludedFolders", JSONArray(settings.excludedFolders.toList()))
                 .put("sameVolume", settings.sound.sameVolume)
                 .put("crossfadeSeconds", settings.sound.crossfadeSeconds)
-                .put("equaliser", JSONArray(settings.sound.equaliser)),
+                .put("equaliser", JSONArray(settings.sound.equaliser))
+                .put("volumeCuts", settings.volume.cuts)
+                .put("volumeInBackground", settings.volume.inBackground),
         )
         .put(
             "tracks",
@@ -118,6 +120,11 @@ data class Backup(
                             settings.optBoolean("sameVolume"),
                             settings.optInt("crossfadeSeconds"),
                             settings.optJSONArray("equaliser")?.let { all -> List(all.length()) { all.optInt(it) } }.orEmpty(),
+                        ).checked(),
+                        // Not there before version 0.19.0.
+                        volume = VolumeSettings(
+                            settings.optInt("volumeCuts", 4),
+                            settings.optBoolean("volumeInBackground"),
                         ).checked(),
                     ),
                     plays = root.getJSONArray("plays").objects().map {

@@ -58,6 +58,8 @@ data class Library(
     private val albumsById = albums.associateBy { it.id }
     private val bandsByName = bands.associateBy { it.name }
 
+    val allTracks: List<Track> get() = albums.flatMap { it.tracks }
+
     fun album(id: Long): Album? = albumsById[id]
     fun band(name: String): Band? = bandsByName[name]
 }
