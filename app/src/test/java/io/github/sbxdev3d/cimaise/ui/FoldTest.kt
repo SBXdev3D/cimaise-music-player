@@ -18,6 +18,8 @@ class FoldTest {
     fun `other phones have one, also on their side`() {
         assertFalse(isBook(412f, 915f))
         assertFalse(isBook(915f, 412f))
+        // With everything on the screen made small.
+        assertFalse(isBook(1110f, 500f))
     }
 
     @Test

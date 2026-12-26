@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 
 private const val BOOK_MIN_WIDTH_DP = 640f
-private const val BOOK_MIN_HEIGHT_DP = 480f
+private const val BOOK_MIN_HEIGHT_DP = 560f
 
 /** Room for two pages side by side. A phone turned on its side is wide enough, but not tall enough. */
 fun isBook(widthDp: Float, heightDp: Float) = widthDp >= BOOK_MIN_WIDTH_DP && heightDp >= BOOK_MIN_HEIGHT_DP
