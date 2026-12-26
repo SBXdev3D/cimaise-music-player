@@ -253,7 +253,7 @@ fun PlayerSheet(
 
     val scope = rememberCoroutineScope()
     val close: () -> Unit = { scope.launch { sheet.settle(open = false) } }
-    BackHandler(enabled = sheet.isOpen, onBack = close)
+    TopBackHandler(enabled = sheet.isOpen, onBack = close)
 
     var coverAlone by rememberSaveable { mutableStateOf(false) }
 
@@ -329,6 +329,17 @@ fun PlayerSheet(
     }
 }
 
+/**
+ * Receives Back before the screens underneath. The last to register is the first to be asked, and those screens, which
+ * move between the layouts of a foldable phone, register at the very end of the first pass.
+ */
+@Composable
+private fun TopBackHandler(enabled: Boolean = true, onBack: () -> Unit) {
+    var othersReady by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { othersReady = true }
+    if (othersReady) BackHandler(enabled, onBack)
+}
+
 /** Null while they are read, or when the track has none. */
 @Composable
 private fun lyricsOf(item: MediaItem, trackLyrics: StateFlow<TrackLyrics?>): Lyrics? {
@@ -376,7 +387,7 @@ fun LyricsPage(
 ) {
     val lyrics = state.current?.let { lyricsOf(it, trackLyrics) }
     if (lyrics == null) return otherwise()
-    BackHandler(onBack = onClose)
+    TopBackHandler(onBack = onClose)
     Column {
         ScreenHeader(stringResource(R.string.lyrics)) {
             ActionIcon(R.drawable.ic_close, stringResource(R.string.close), onClick = onClose)
@@ -396,7 +407,7 @@ fun LyricsPage(
 @Composable
 private fun CoverAlone(albumId: Long, shown: Boolean, from: Rect, onClose: () -> Unit) {
     val grown by animateFloatAsState(if (shown) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow))
-    BackHandler(enabled = shown, onBack = onClose)
+    TopBackHandler(enabled = shown, onBack = onClose)
     HideSystemBars(shown)
     if (!shown && grown == 0f) return
 
