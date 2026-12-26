@@ -41,6 +41,7 @@
     <string name="sort_year">年</string>
     <string name="browse">ブラウズ</string>
     <string name="genres">ジャンル</string>
+    <string name="composers">作曲者</string>
     <string name="years">年</string>
     <string name="not_in_files">音楽ファイルにこの情報がありません。</string>
     <string name="rediscover">久しぶりに聴く</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">大</string>
     <string name="play">再生</string>
     <string name="pause">一時停止</string>
+    <string name="resume">続きから再生</string>
+    <string name="back_15">15秒戻る</string>
+    <string name="forward_30">30秒進む</string>
     <string name="next_track">次の曲</string>
     <string name="previous_track">前の曲</string>
     <string name="player">プレーヤー</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">すべてシャッフル</string>
     <string name="favourite">お気に入り</string>
     <string name="favourite_tracks">お気に入りの曲</string>
+    <string name="most_played">よく再生する曲</string>
+    <string name="never_played">未再生の曲</string>
     <string name="add_favourite">お気に入りに追加</string>
     <string name="remove_favourite">お気に入りから削除</string>
     <string name="sleep_timer">スリープタイマー</string>

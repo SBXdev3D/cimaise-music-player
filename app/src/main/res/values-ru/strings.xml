@@ -41,6 +41,7 @@
     <string name="sort_year">Год</string>
     <string name="browse">Обзор</string>
     <string name="genres">Жанры</string>
+    <string name="composers">Композиторы</string>
     <string name="years">Годы</string>
     <string name="not_in_files">В ваших музыкальных файлах нет этих сведений.</string>
     <string name="rediscover">Послушать снова</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">Большой</string>
     <string name="play">Слушать</string>
     <string name="pause">Пауза</string>
+    <string name="resume">Продолжить</string>
+    <string name="back_15">Назад на 15 секунд</string>
+    <string name="forward_30">Вперёд на 30 секунд</string>
     <string name="next_track">Следующий трек</string>
     <string name="previous_track">Предыдущий трек</string>
     <string name="player">Плеер</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">Всё вперемешку</string>
     <string name="favourite">В избранном</string>
     <string name="favourite_tracks">Избранные треки</string>
+    <string name="most_played">Самые прослушиваемые</string>
+    <string name="never_played">Ни разу не прослушанные</string>
     <string name="add_favourite">Добавить в избранное</string>
     <string name="remove_favourite">Убрать из избранного</string>
     <string name="sleep_timer">Таймер сна</string>

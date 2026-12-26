@@ -41,6 +41,7 @@
     <string name="sort_year">Tahun</string>
     <string name="browse">Jelajahi</string>
     <string name="genres">Genre</string>
+    <string name="composers">Komponis</string>
     <string name="years">Tahun</string>
     <string name="not_in_files">File musik Anda tidak memuat informasi ini.</string>
     <string name="rediscover">Temukan kembali</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">Besar</string>
     <string name="play">Putar</string>
     <string name="pause">Jeda</string>
+    <string name="resume">Lanjutkan</string>
+    <string name="back_15">Mundur 15 detik</string>
+    <string name="forward_30">Maju 30 detik</string>
     <string name="next_track">Lagu berikutnya</string>
     <string name="previous_track">Lagu sebelumnya</string>
     <string name="player">Pemutar</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">Acak semua</string>
     <string name="favourite">Favorit</string>
     <string name="favourite_tracks">Lagu favorit</string>
+    <string name="most_played">Paling sering diputar</string>
+    <string name="never_played">Belum pernah diputar</string>
     <string name="add_favourite">Tambahkan ke favorit</string>
     <string name="remove_favourite">Hapus dari favorit</string>
     <string name="sleep_timer">Timer tidur</string>

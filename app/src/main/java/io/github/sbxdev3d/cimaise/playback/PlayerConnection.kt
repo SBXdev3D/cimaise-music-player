@@ -172,10 +172,19 @@ class PlayerConnection(context: Context) : Player.Listener {
         controller?.seekToPrevious()
     }
 
+    fun back15() {
+        controller?.seekBack()
+    }
+
+    fun forward30() {
+        controller?.seekForward()
+    }
+
     fun jumpTo(index: Int) {
         val position = state.value.order.getOrNull(index) ?: return
         controller?.run {
-            seekToDefaultPosition(position)
+            // The book being listened to does not start again.
+            if (position != currentMediaItemIndex || currentMediaItem?.keepsPlace != true) seekToDefaultPosition(position)
             prepare()
             play()
         }

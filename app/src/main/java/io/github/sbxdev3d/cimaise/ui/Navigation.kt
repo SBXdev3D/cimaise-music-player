@@ -59,6 +59,7 @@ import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.Track
+import io.github.sbxdev3d.cimaise.data.placeToGoOn
 import io.github.sbxdev3d.cimaise.playback.isInLibrary
 import io.github.sbxdev3d.cimaise.playback.title
 import io.github.sbxdev3d.cimaise.playback.toPlayedTrack
@@ -197,6 +198,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 }
                 composable("playlists") {
                     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+                    val filled by viewModel.filledPlaylists.collectAsStateWithLifecycle()
                     var naming by rememberSaveable { mutableStateOf(false) }
                     // Any type: apps do not agree on the one of M3U files.
                     val import = rememberLauncherForActivityResult(
@@ -204,7 +206,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                     ) { file -> file?.let(viewModel::importPlaylist) }
                     SavedPlaylistsScreen(
                         playlists,
+                        filled,
                         onOpen = { nav.navigate("playlist/$it") },
+                        onOpenFilled = { nav.navigate("filled/${it.name}") },
                         onSaveCurrent = { naming = true }.takeIf { playerState.queue.any { it.isInLibrary } },
                         onImport = { import.launch(arrayOf("*/*")) },
                         onBack = back,
@@ -249,11 +253,19 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                         onBack = back,
                     )
                 }
+                composable("filled/{kind}") { entry ->
+                    val filled by viewModel.filledPlaylists.collectAsStateWithLifecycle()
+                    filled.firstOrNull { it.kind.name == entry.arguments?.getString("kind") }?.let {
+                        AutoPlaylistScreen(it, playerState.current?.mediaId?.toLongOrNull(), browsing, back)
+                    }
+                }
                 composable("album/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                    val positions by viewModel.positions.collectAsStateWithLifecycle()
                     music.album(entry.arguments?.getLong("id") ?: 0)?.let { album ->
                         AlbumScreen(
                             album,
                             playingId = playerState.current?.mediaId?.toLongOrNull(),
+                            goOnFrom = remember(album, positions) { placeToGoOn(album.tracks, positions) },
                             onPlay = viewModel.player::play,
                             onShuffle = viewModel.player::shuffle,
                             actions = actions,
@@ -306,6 +318,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                         browse,
                         playingId = playerState.current?.mediaId?.toLongOrNull(),
                         onGenre = { nav.navigate("genre/${Uri.encode(it)}") },
+                        onComposer = { nav.navigate("composer/${Uri.encode(it)}") },
                         onYear = { nav.navigate("year/$it") },
                         browsing,
                         back,
@@ -314,6 +327,12 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
                 composable("genre/{name}") { entry ->
                     val browse by viewModel.browse.collectAsStateWithLifecycle()
                     browse?.genre(entry.arguments?.getString("name").orEmpty())?.let {
+                        GroupScreen(it, coverSize, viewModel.settings::setCoverSize, openAlbum, browsing, back)
+                    }
+                }
+                composable("composer/{name}") { entry ->
+                    val browse by viewModel.browse.collectAsStateWithLifecycle()
+                    browse?.composer(entry.arguments?.getString("name").orEmpty())?.let {
                         GroupScreen(it, coverSize, viewModel.settings::setCoverSize, openAlbum, browsing, back)
                     }
                 }

@@ -163,9 +163,9 @@ Each one ends with the build green and the app checked on a real phone.
 
 ### 16. Large collections
 
-- [ ] Playlists that fill themselves: most played, recently added, never played
-- [ ] Audiobooks and long recordings: the position in each is kept, with buttons to go 15 seconds back and 30 seconds forward
-- [ ] Browse by composer
+- [x] Playlists that fill themselves: most played, recently added, never played
+- [x] Audiobooks and long recordings: the position in each is kept, with buttons to go 15 seconds back and 30 seconds forward
+- [x] Browse by composer
 
 ### Later
 

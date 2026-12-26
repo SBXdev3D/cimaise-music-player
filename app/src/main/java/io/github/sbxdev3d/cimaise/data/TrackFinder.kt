@@ -18,7 +18,9 @@ data class PlayedTrack(
     val names get() = Triple(title, artist, album)
 
     /** The same number and names, or the same number and length when the names were corrected since. */
-    fun isStill(track: Track) = id == track.id && (names == track.names || durationMs == track.durationMs)
+    fun isStill(track: PlayedTrack) = id == track.id && (names == track.names || durationMs == track.durationMs)
+
+    fun isStill(track: Track) = isStill(PlayedTrack(track))
 }
 
 private val Track.names get() = Triple(title, artist, album)

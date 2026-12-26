@@ -27,6 +27,7 @@ data class Play(
 
 data class AlbumTime(val albumId: Long, val totalMs: Long)
 data class AlbumListens(val albumId: Long, val lastAt: Long, val totalMs: Long)
+data class TrackListens(val trackId: Long, val listens: Int, val totalMs: Long)
 data class AlbumFirst(val albumId: Long, val firstAt: Long)
 data class BandTime(val band: String, val totalMs: Long)
 data class PlayTime(val startedAt: Long, val listenedMs: Long)
@@ -49,6 +50,9 @@ interface PlayDao {
     @Query("SELECT albumId, MAX(startedAt) AS lastAt, SUM(listenedMs) AS totalMs FROM plays GROUP BY albumId")
     fun albumListens(): Flow<List<AlbumListens>>
 
+    @Query("SELECT trackId, COUNT(*) AS listens, SUM(listenedMs) AS totalMs FROM plays GROUP BY trackId")
+    fun trackListens(): Flow<List<TrackListens>>
+
     @Query("SELECT band, SUM(listenedMs) AS totalMs FROM plays GROUP BY band ORDER BY totalMs DESC LIMIT :limit")
     fun topBands(limit: Int): Flow<List<BandTime>>
 
@@ -66,13 +70,14 @@ interface PlayDao {
 }
 
 @Database(
-    entities = [Play::class, NamedPlaylist::class, PlaylistTrack::class],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    entities = [Play::class, NamedPlaylist::class, PlaylistTrack::class, KeptPosition::class],
+    version = 4,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class CimaiseDatabase : RoomDatabase() {
     abstract fun plays(): PlayDao
     abstract fun playlists(): PlaylistDao
+    abstract fun positions(): PositionDao
 
     companion object {
         fun create(context: Context): CimaiseDatabase =

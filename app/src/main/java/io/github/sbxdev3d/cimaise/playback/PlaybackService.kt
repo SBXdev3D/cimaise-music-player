@@ -12,6 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -35,6 +36,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private const val SEEK_BACK_MS = 15_000L
+private const val SEEK_FORWARD_MS = 30_000L
+
 /** Plays music in the background and connects it to the notification, lock screen and headphones. */
 class PlaybackService : MediaLibraryService() {
 
@@ -42,6 +46,7 @@ class PlaybackService : MediaLibraryService() {
     private var recorder: PlayRecorder? = null
     private lateinit var playlist: Playlist
     private lateinit var sleep: SleepTimer
+    private lateinit var positions: PositionKeeper
     private lateinit var restoring: Job
     private lateinit var catalogue: CatalogueItems
     private val scope = MainScope()
@@ -65,6 +70,8 @@ class PlaybackService : MediaLibraryService() {
             .setLoadControl(loadControl())
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
+            .setSeekBackIncrementMs(SEEK_BACK_MS)
+            .setSeekForwardIncrementMs(SEEK_FORWARD_MS)
             .build()
 
         recorder = PlayRecorder(player, app.plays, app.scope) { app.autoBackup.saveIfDue() }.also(player::addListener)
@@ -73,6 +80,7 @@ class PlaybackService : MediaLibraryService() {
             sound.canMix = it != Sleep.AtEndOfTrack
             session?.sessionExtras = it.toBundle()
         }.also(player::addListener)
+        positions = PositionKeeper(player, app.positions, scope, app.scope).also(player::addListener)
         player.setPlaybackSpeed(app.settings.speed)
         scope.launch {
             app.settings.sound.collect { new ->
@@ -88,6 +96,8 @@ class PlaybackService : MediaLibraryService() {
                     app.settings.speed = parameters.speed
                     if (sound.settings.crossfadeSeconds > 0) player.hearChangeNow()
                 }
+
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = showButtons(mediaItem)
 
                 override fun onEvents(player: Player, events: Player.Events) {
                     if (events.containsAny(
@@ -124,10 +134,33 @@ class PlaybackService : MediaLibraryService() {
                 ),
             )
             .build()
+        showButtons(player.currentMediaItem)
         catalogue.onChange = { session?.notifyChildrenChanged(it, Int.MAX_VALUE, null) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    /** Those of the notification, the lock screen and the car, where Previous and Next give way in a long recording. */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    private fun showButtons(item: MediaItem?) {
+        fun button(icon: Int, command: Int, name: Int) =
+            CommandButton.Builder(icon).setPlayerCommand(command).setDisplayName(getString(name))
+        val buttons = if (item?.keepsPlace == true) {
+            listOf(
+                button(CommandButton.ICON_SKIP_BACK_15, Player.COMMAND_SEEK_BACK, R.string.back_15)
+                    .setSlots(CommandButton.SLOT_BACK),
+                button(CommandButton.ICON_SKIP_FORWARD_30, Player.COMMAND_SEEK_FORWARD, R.string.forward_30)
+                    .setSlots(CommandButton.SLOT_FORWARD),
+                button(CommandButton.ICON_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS, R.string.previous_track)
+                    .setSlots(CommandButton.SLOT_BACK_SECONDARY, CommandButton.SLOT_OVERFLOW),
+                button(CommandButton.ICON_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, R.string.next_track)
+                    .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW),
+            ).map { it.build() }
+        } else {
+            emptyList()
+        }
+        session?.takeIf { it.mediaButtonPreferences != buttons }?.setMediaButtonPreferences(buttons)
+    }
 
     /** Prepares again the sound that waits to be heard. */
     private fun Player.hearChangeNow() {
@@ -144,6 +177,7 @@ class PlaybackService : MediaLibraryService() {
         // Without a restored playlist there is nothing new to show.
         session?.player?.currentMediaItem?.let { showInWidget(it, isOn = false) }
         playlist.save()
+        positions.close()
         scope.cancel()
         recorder?.flush()
         recorder = null

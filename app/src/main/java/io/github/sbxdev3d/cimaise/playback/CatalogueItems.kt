@@ -25,9 +25,11 @@ import io.github.sbxdev3d.cimaise.data.SearchResults
 import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.VoiceRequest
+import io.github.sbxdev3d.cimaise.data.autoPlaylists
 import io.github.sbxdev3d.cimaise.data.sortedByName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -42,10 +44,13 @@ suspend fun CimaiseApp.readCatalogue(): Catalogue {
         return Catalogue(Library(), emptyList())
     }
     val finder = TrackFinder(music.tracks)
-    val lists = playlists.all().map { PlaylistOnPhone.of(it, finder) }
-        .sortedByName { it.name }.sortedByDescending { it.isFavourites }
-        .map { PlaylistToHear(it.id, if (it.isFavourites) getString(R.string.favourite_tracks) else it.name, it.tracks) }
-    return Catalogue(music.library, lists)
+    val (favourites, named) = playlists.all().map { PlaylistOnPhone.of(it, finder) }.sortedByName { it.name }
+        .partition { it.isFavourites }
+    fun List<PlaylistOnPhone>.toHear() =
+        map { PlaylistToHear(it.id, if (it.isFavourites) getString(R.string.favourite_tracks) else it.name, it.tracks) }
+    val filled = autoPlaylists(music.library, plays.trackListens().first())
+        .map { PlaylistToHear(it.kind.id, getString(it.kind.label), it.tracks) }
+    return Catalogue(music.library, favourites.toHear() + filled + named.toHear())
 }
 
 /** What the assistant puts in its request, whether it opens the app or speaks to the service. */
@@ -95,6 +100,13 @@ class CatalogueItems(private val app: CimaiseApp, private val scope: CoroutineSc
             ).collect {
                 reading.withLock { known = null }
                 listOf(Ids.ALBUMS, Ids.BANDS, Ids.PLAYLISTS).forEach(onChange)
+            }
+        }
+        // For the playlists that fill themselves.
+        scope.launch {
+            app.plays.trackListens().drop(1).collect {
+                reading.withLock { known = null }
+                onChange(Ids.PLAYLISTS)
             }
         }
     }

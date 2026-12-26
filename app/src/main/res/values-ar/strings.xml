@@ -41,6 +41,7 @@
     <string name="sort_year">السنة</string>
     <string name="browse">تصفح</string>
     <string name="genres">الأنواع</string>
+    <string name="composers">الملحنون</string>
     <string name="years">السنوات</string>
     <string name="not_in_files">لا تحتوي ملفاتك الموسيقية على هذه المعلومة.</string>
     <string name="rediscover">أعد اكتشافها</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">كبير</string>
     <string name="play">تشغيل</string>
     <string name="pause">إيقاف مؤقت</string>
+    <string name="resume">استئناف</string>
+    <string name="back_15">رجوع 15 ثانية</string>
+    <string name="forward_30">تقديم 30 ثانية</string>
     <string name="next_track">المقطع التالي</string>
     <string name="previous_track">المقطع السابق</string>
     <string name="player">المشغّل</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">تشغيل الكل عشوائيًا</string>
     <string name="favourite">مفضّل</string>
     <string name="favourite_tracks">المقاطع المفضلة</string>
+    <string name="most_played">الأكثر استماعًا</string>
+    <string name="never_played">لم تُشغَّل من قبل</string>
     <string name="add_favourite">إضافة إلى المفضلة</string>
     <string name="remove_favourite">إزالة من المفضلة</string>
     <string name="sleep_timer">مؤقت النوم</string>

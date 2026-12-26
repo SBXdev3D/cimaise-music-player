@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.Browse
 import io.github.sbxdev3d.cimaise.data.CoverSize
+import io.github.sbxdev3d.cimaise.data.FilledPlaylist
 import io.github.sbxdev3d.cimaise.data.FolderContent
 import io.github.sbxdev3d.cimaise.data.Group
 import io.github.sbxdev3d.cimaise.data.Track
@@ -42,6 +44,7 @@ import io.github.sbxdev3d.cimaise.data.formatDuration
 
 private enum class BrowseBy(@param:StringRes val label: Int) {
     Genre(R.string.genres),
+    Composer(R.string.composers),
     Year(R.string.years),
     Folder(R.string.folders),
 }
@@ -60,6 +63,7 @@ fun BrowseScreen(
     browse: Browse?,
     playingId: Long?,
     onGenre: (String) -> Unit,
+    onComposer: (String) -> Unit,
     onYear: (String) -> Unit,
     actions: BrowseActions,
     onBack: () -> Unit,
@@ -80,6 +84,7 @@ fun BrowseScreen(
         key(by) {
             when (by) {
                 BrowseBy.Genre -> GroupList(browse.genres, onGenre, hasLetters = true)
+                BrowseBy.Composer -> GroupList(browse.composers, onComposer, hasLetters = true)
                 BrowseBy.Year -> GroupList(browse.years, onYear, hasLetters = false)
                 BrowseBy.Folder -> FolderList(remember(browse) { browse.folder("") }, playingId, actions)
             }
@@ -123,7 +128,7 @@ private fun GroupList(groups: List<Group>, onOpen: (String) -> Unit, hasLetters:
     }
 }
 
-/** The albums of a genre or of a year. */
+/** The albums of a genre, a composer or a year. */
 @Composable
 fun GroupScreen(
     group: Group,
@@ -150,6 +155,21 @@ fun FolderScreen(content: FolderContent, playingId: Long?, actions: BrowseAction
     }
 }
 
+/** A playlist that fills itself. */
+@Composable
+fun AutoPlaylistScreen(playlist: FilledPlaylist, playingId: Long?, actions: BrowseActions, onBack: () -> Unit) {
+    val tracks = playlist.tracks
+    Column {
+        ScreenHeader(stringResource(playlist.kind.label), onBack)
+        SmallLine(
+            "${pluralStringResource(R.plurals.track_count, tracks.size, tracks.size)}, ${formatListening(tracks.sumOf { it.durationMs })}",
+            Modifier.padding(horizontal = ScreenMargin),
+        )
+        PlayRow(tracks, actions)
+        LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) { trackRows(tracks, playingId, actions) }
+    }
+}
+
 @Composable
 private fun PlayRow(tracks: List<Track>, actions: BrowseActions) {
     FlowRow(
@@ -173,17 +193,20 @@ private fun FolderList(content: FolderContent, playingId: Long?, actions: Browse
                 SmallLine(pluralStringResource(R.plurals.track_count, folder.trackCount, folder.trackCount))
             }
         }
-        itemsIndexed(content.tracks, key = { _, track -> track.id }) { index, track ->
-            ResultRow(
-                track.albumId,
-                track.title,
-                track.artist,
-                listOf(track),
-                actions.playlist,
-                onClick = { actions.play(content.tracks, index) },
-                isPlaying = track.id == playingId,
-                detail = formatDuration(track.durationMs),
-            )
-        }
+        trackRows(content.tracks, playingId, actions)
     }
 }
+
+private fun LazyListScope.trackRows(tracks: List<Track>, playingId: Long?, actions: BrowseActions) =
+    itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
+        ResultRow(
+            track.albumId,
+            track.title,
+            track.artist,
+            listOf(track),
+            actions.playlist,
+            onClick = { actions.play(tracks, index) },
+            isPlaying = track.id == playingId,
+            detail = formatDuration(track.durationMs),
+        )
+    }

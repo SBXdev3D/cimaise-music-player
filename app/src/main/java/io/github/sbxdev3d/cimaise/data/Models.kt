@@ -21,6 +21,10 @@ data class Track(
     val genres: List<String> = emptyList(),
     /** Changes when the file does. */
     val modifiedAt: Long = 0,
+    /** From the folder that Android keeps for audiobooks, or the one for podcasts. */
+    val isSpoken: Boolean = false,
+    /** As written in the file. There can be several, or none. */
+    val composers: List<String> = emptyList(),
 ) {
     /** The top one of the folders that hold the file. */
     val folder: String get() = path.substringBefore('/')

@@ -18,6 +18,8 @@ data class Backup(
     /** The tracks of [plays] that were still on the phone. */
     val tracks: List<PlayedTrack>,
     val playlists: List<PlaylistCopy> = emptyList(),
+    /** Where long recordings were left. */
+    val positions: List<KeptPosition> = emptyList(),
 ) {
     /**
      * The plays with the numbers that this phone gives to the same tracks. The time spent on tracks that
@@ -67,6 +69,14 @@ data class Backup(
             ),
         )
         .put(
+            "positions",
+            JSONArray(
+                positions.map {
+                    it.track.toJson().put("positionMs", it.positionMs).put("savedAt", it.savedAt)
+                },
+            ),
+        )
+        .put(
             "plays",
             JSONArray(
                 plays.map {
@@ -83,9 +93,9 @@ data class Backup(
 
     companion object {
         private const val APP = "cimaise"
-        
-        /** 2 added the playlists, and 3 the favourite tracks. */
-        private const val VERSION = 3
+
+        /** 2 added the playlists, 3 the favourite tracks, and 4 the positions. */
+        private const val VERSION = 4
         private const val DAY_MS = 86_400_000L
 
         /** Null when the text is something else, is damaged, or comes from a later version that saves more. */
@@ -127,32 +137,33 @@ data class Backup(
                             it.optBoolean("favourites"),
                         )
                     },
+                    positions = root.optJSONArray("positions")?.objects().orEmpty()
+                        .map { KeptPosition(it.track(), it.getLong("positionMs"), it.getLong("savedAt")) }
+                        .filter { it.positionMs >= 0 },
                 )
             }
         } catch (_: JSONException) {
             null
         }
 
-        private fun List<PlayedTrack>.toJson() = JSONArray(
-            map {
-                JSONObject()
-                    .put("id", it.id)
-                    .put("title", it.title)
-                    .put("artist", it.artist)
-                    .put("album", it.album)
-                    .put("durationMs", it.durationMs)
-            },
-        )
+        private fun List<PlayedTrack>.toJson() = JSONArray(map { it.toJson() })
 
-        private fun JSONArray.tracks(): List<PlayedTrack> = objects().map {
-            PlayedTrack(
-                id = it.getLong("id"),
-                title = it.getString("title"),
-                artist = it.getString("artist"),
-                album = it.getString("album"),
-                durationMs = it.getLong("durationMs"),
-            )
-        }
+        private fun PlayedTrack.toJson() = JSONObject()
+            .put("id", id)
+            .put("title", title)
+            .put("artist", artist)
+            .put("album", album)
+            .put("durationMs", durationMs)
+
+        private fun JSONArray.tracks(): List<PlayedTrack> = objects().map { it.track() }
+
+        private fun JSONObject.track() = PlayedTrack(
+            id = getLong("id"),
+            title = getString("title"),
+            artist = getString("artist"),
+            album = getString("album"),
+            durationMs = getLong("durationMs"),
+        )
 
         private fun JSONArray.objects(): List<JSONObject> = List(length(), ::getJSONObject)
 
@@ -191,6 +202,7 @@ class BackupFiles(
     private val settings: Settings,
     private val plays: PlayDao,
     private val playlists: PlaylistDao,
+    private val positions: PositionDao,
     private val library: MusicLibrary,
 ) {
     /** False when the file could not be written. */
@@ -198,14 +210,16 @@ class BackupFiles(
         val history = plays.all()
         val played = history.mapTo(HashSet()) { it.trackId }
         val tracks = library.tracksById().values.filter { it.id in played }.map(::PlayedTrack)
-        context.writeFile(file, Backup(settings.copy(), history, tracks, copies()).encode())
+        context.writeFile(file, Backup(settings.copy(), history, tracks, copies(), positions.all()).encode())
     }
 
     /** Adds to the history and the playlists without removing anything from them. False when the file is not a backup. */
     suspend fun restore(file: Uri): Boolean = withContext(Dispatchers.IO) {
         val text = context.readFile(file, MAX_BYTES)?.decodeToString()
         val backup = text?.let(Backup::decode) ?: return@withContext false
-        plays.save(changesToRestore(backup.playsFor(library.tracksById().values), plays.all()))
+        val tracks = library.tracksById().values
+        plays.save(changesToRestore(backup.playsFor(tracks), plays.all()))
+        positions.save(positionsToRestore(backup.positions, positions.all(), tracks))
         val (favourites, named) = backup.playlists.partition { it.isFavourites }
         favourites.forEach { playlists.addFavourites(it.tracks) }
         playlistsToRestore(named, copies()).forEach { playlists.create(it.name, it.tracks) }

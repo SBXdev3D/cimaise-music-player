@@ -288,6 +288,8 @@ fun BandScreen(
 fun AlbumScreen(
     album: Album,
     playingId: Long?,
+    /** The chapter where a book was left, or null. */
+    goOnFrom: Int?,
     onPlay: (List<Track>, Int) -> Unit,
     onShuffle: (List<Track>) -> Unit,
     actions: PlaylistActions,
@@ -318,7 +320,10 @@ fun AlbumScreen(
                     listOfNotNull(album.year.takeIf { it > 0 }?.toString(), tracks, formatListening(album.durationMs))
                         .joinToString(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                    if (goOnFrom != null) {
+                        TextAction(R.drawable.ic_resume, stringResource(R.string.resume), { onPlay(album.tracks, goOnFrom) })
+                    }
                     TextAction(R.drawable.ic_play, stringResource(R.string.play), { onPlay(album.tracks, 0) })
                     TextAction(
                         R.drawable.ic_shuffle,

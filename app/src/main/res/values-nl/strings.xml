@@ -41,6 +41,7 @@
     <string name="sort_year">Jaar</string>
     <string name="browse">Bladeren</string>
     <string name="genres">Genres</string>
+    <string name="composers">Componisten</string>
     <string name="years">Jaren</string>
     <string name="not_in_files">Je muziekbestanden bevatten deze informatie niet.</string>
     <string name="rediscover">Herontdekken</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">Groot</string>
     <string name="play">Afspelen</string>
     <string name="pause">Pauzeren</string>
+    <string name="resume">Hervatten</string>
+    <string name="back_15">15 seconden terug</string>
+    <string name="forward_30">30 seconden vooruit</string>
     <string name="next_track">Volgend nummer</string>
     <string name="previous_track">Vorig nummer</string>
     <string name="player">Speler</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">Alles in willekeurige volgorde</string>
     <string name="favourite">Favoriet</string>
     <string name="favourite_tracks">Favoriete nummers</string>
+    <string name="most_played">Meest gespeeld</string>
+    <string name="never_played">Nooit gespeeld</string>
     <string name="add_favourite">Toevoegen aan favorieten</string>
     <string name="remove_favourite">Verwijderen uit favorieten</string>
     <string name="sleep_timer">Slaaptimer</string>

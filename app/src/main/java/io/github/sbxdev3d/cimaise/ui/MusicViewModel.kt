@@ -12,7 +12,9 @@ import io.github.sbxdev3d.cimaise.data.AutoBackupState
 import io.github.sbxdev3d.cimaise.data.Band
 import io.github.sbxdev3d.cimaise.data.BandSort
 import io.github.sbxdev3d.cimaise.data.Browse
+import io.github.sbxdev3d.cimaise.data.FilledPlaylist
 import io.github.sbxdev3d.cimaise.data.Folder
+import io.github.sbxdev3d.cimaise.data.KeptPosition
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.Listening
 import io.github.sbxdev3d.cimaise.data.Lyrics
@@ -30,6 +32,7 @@ import io.github.sbxdev3d.cimaise.data.TrackDetails
 import io.github.sbxdev3d.cimaise.data.TrackFiles
 import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.VoiceRequest
+import io.github.sbxdev3d.cimaise.data.autoPlaylists
 import io.github.sbxdev3d.cimaise.data.dailyTotals
 import io.github.sbxdev3d.cimaise.data.listening
 import io.github.sbxdev3d.cimaise.data.rediscover
@@ -346,6 +349,17 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     ) { playlists, finder ->
         playlists.map { PlaylistOnPhone.of(it, finder) }.sortedByName { it.name }.sortedByDescending { it.isFavourites }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Those that fill themselves from the library and the listening history. */
+    val filledPlaylists: StateFlow<List<FilledPlaylist>> =
+        combine(_library.filterNotNull(), cimaise.plays.trackListens(), ::autoPlaylists)
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Where the long recordings were left, by the number of the track. Read at once, as it adds a button to an album. */
+    val positions: StateFlow<Map<Long, KeptPosition>> = cimaise.positions.follow()
+        .map { all -> all.associateBy { it.track.id } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** By number. */
     val favourites: StateFlow<Set<Long>> = playlists
