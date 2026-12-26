@@ -56,6 +56,14 @@ nav .on { color: var(--ink); }
 .open .grid img { width: 100%; height: auto; }
 .words p { font: 500 24px/32px Hanken; letter-spacing: -.01em; color: var(--soft); margin-bottom: 18px; }
 .words .on { color: var(--ink); font-weight: 600; }
+.show { position: relative; background: var(--paper); color: var(--ink); overflow: hidden; }
+.show > * { position: absolute; }
+.rail { left: 0; right: 0; height: 1px; background: var(--soft); }
+.rail b { position: absolute; left: 0; top: -1px; height: 3px; width: 38%; background: var(--ink); }
+.cord { width: 1px; background: var(--soft); }
+.frame { border: 1px solid var(--ink); }
+.frame img { border-radius: 0; }
+.clock { font: 400 14px/20px Hanken; color: var(--soft); }
 </style>
 </head>
 <body>
@@ -86,6 +94,9 @@ nav .on { color: var(--ink); }
 <h1 style="margin:72px 0 8px">Foldable phones</h1>
 <p style="max-width:760px;margin-bottom:32px">Open, the phone is a book: each page is as wide as a phone, and nothing crosses the fold. The library is on the left. The player stays on the right, and gives its page to an album, a band or the settings when one is opened. Closed, the app is as above. The marks outside the screens show the fold.</p>
 <main id="foldables"></main>
+<h1 style="margin:72px 0 8px">Exhibition mode</h1>
+<p style="max-width:760px;margin-bottom:32px">A cimaise is the rail that pictures hang from. Here the phone becomes the wall: the cover hangs from the rail, and the rail fills as the track plays. It starts by hand, or by itself while the phone charges.</p>
+<main id="exhibition"></main>
 <script>
 const ic = (n) => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 const btn = (n) => `<span class="i">${ic(n)}</span>`;
@@ -142,6 +153,23 @@ const foldables = {
 };
 document.getElementById('foldables').innerHTML = Object.entries(foldables).map(([id, [title, html, kind, size = '']]) =>
   `<figure style="width:auto;margin:0 24px 24px 0"><figcaption style="margin-bottom:32px">${title}</figcaption><div class="fold ${kind}" style="${size}" id="${id}">${html}</div></figure>`).join('');
+const hang = (n, x, y, size, mat, rail) => { const full = size + 2 * mat + 2; return `${[.22, .78].map((k) => `<i class="cord" style="left:${Math.round(x + full * k)}px;top:${rail}px;height:${y - rail}px"></i>`).join('')}<div class="frame" style="left:${x}px;top:${y}px;padding:${mat}px">${cover(n, size)}</div>`; };
+const label = (style, title, band, more, extra = '') => `<div style="${style}"><div class="big">${title}</div><div style="margin-top:4px">${band}</div><small>${more}</small>${extra}</div>`;
+const rail = (y, playing) => `<i class="rail" style="top:${y}px">${playing ? '<b></b>' : ''}</i>`;
+const clock = (style) => `<span class="clock" style="${style}">21:47</span>`;
+const buttons = `<div style="display:flex;align-items:center;margin:16px 0 0 -10px">${big('prev', 48, 28)}${big('pause', 64, 44)}${big('next', 48, 28)}</div>`;
+const side = 'width:915px;height:412px', beside = 'left:512px;bottom:42px;width:280px', corner = 'right:32px;bottom:42px';
+const playing = (extra) => rail(36, 1) + hang(1, 176, 84, 244, 20, 36) + label(beside, 'Harbour Lights', 'Halden Row', 'Low Tide Radio, 2025', extra) + clock(corner);
+const exhibition = {
+'show-playing': ['Playing, on its side', playing(), side],
+'show-touch': ['Playing, dark theme, after a touch', playing(buttons), side, 'dark'],
+'show-wall': ['Nothing playing: a wall from the collection', rail(36) + hang(3, 48, 128, 148, 12, 36) + hang(9, 256, 84, 244, 20, 36) + hang(7, 576, 84, 104, 8, 36) + `<div class="frame" style="left:576px;top:248px;padding:8px">${cover(5, 104)}</div>` + [.22, .78].map((k) => `<i class="cord" style="left:${Math.round(576 + 122 * k)}px;top:206px;height:42px"></i>`).join('') + hang(4, 734, 116, 118, 12, 36) + clock(corner), side],
+'show-picked': ['A picture touched: its label, and Play', rail(36) + hang(9, 176, 84, 244, 20, 36) + label(beside, 'Second Skin', 'Velvet Parade', '2019, 10 tracks, 41 min', `<small>Last played in March</small><div class="act" style="margin-top:8px">${ic('play')}Play</div>`) + clock(corner), side],
+'show-upright': ['Playing, upright', rail(120, 1) + hang(1, 41, 220, 284, 22, 120) + label('left:41px;top:586px;width:330px', 'Harbour Lights', 'Halden Row', 'Low Tide Radio, 2025') + clock('left:41px;bottom:41px'), 'width:412px;height:915px'],
+'show-settings': ['Settings, Exhibition', `<div style="inset:0"><div class="head sub">${btn('back')}<h1>Exhibition</h1></div><div style="padding:12px 24px 0;color:var(--soft)">The cover of the track being played, hung like a picture.</div><div class="act" style="margin:12px 24px 0">${ic('play')}Start now</div><h2 style="margin-top:20px">While the phone charges</h2><div class="row"><div>Set as screen saver<small>Opens the phone’s settings</small></div></div><h2 style="margin-top:28px">When nothing plays</h2>${choice('A wall of covers', 1)}${choice('One cover at a time')}<h2 style="margin-top:28px">Clock</h2>${choice('Shown', 1)}${choice('Hidden')}</div>`, 'width:412px;height:915px'],
+};
+document.getElementById('exhibition').innerHTML = Object.entries(exhibition).map(([id, [title, html, size, theme = '']]) =>
+  `<figure style="width:auto"><figcaption>${title}</figcaption><div class="show ${theme}" style="${size}" id="${id}">${html}</div></figure>`).join('');
 </script>
 </body>
 </html>

@@ -184,8 +184,50 @@ Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html)
 | --- | --- | --- |
 | ![Lyrics, dark](mockups/fold-lyrics.png) | ![Half open](mockups/fold-half.png) | ![Flip phone, half open](mockups/flip-half.png) |
 
+### 18. Exhibition mode
+
+- [ ] The current cover hung like a framed picture, with a museum label: title, band, album and year. The rail above it fills as the track plays
+- [ ] A touch shows previous, pause and next; Back leaves
+- [ ] When nothing plays, a wall of covers from the collection, which changes slowly. Touch one to see its label and play it
+- [ ] Starts by hand, or by itself as Android's screen saver while the phone charges
+- [ ] Follows the theme, works upright and on its side, and moves by a few pixels so that no screen is marked
+
+Mock-ups, also in [`mockups/index.html`](mockups/index.html):
+
+| Playing | Playing, dark, after a touch |
+| --- | --- |
+| ![Playing](mockups/show-playing.png) | ![Playing, dark, after a touch](mockups/show-touch.png) |
+
+| Nothing playing | A picture touched |
+| --- | --- |
+| ![Nothing playing](mockups/show-wall.png) | ![A picture touched](mockups/show-picked.png) |
+
+| Upright | Settings |
+| --- | --- |
+| ![Upright](mockups/show-upright.png) | ![Settings](mockups/show-settings.png) |
+
+*Done when* a phone left on its charger overnight still shows it, without getting warm.
+
+### 19. More like this
+
+Tried first on real music, before any screen is built. If the matches are poor, it stops there.
+
+- [ ] Tempo, energy and tone measured from the files, on the phone, while it charges
+- [ ] "More like this" on a track: a playlist of tracks that sound close to it
+- [ ] Keep playing in the same mood when the playlist ends, off by default
+- [ ] The same volume for files without ReplayGain tags
+
+*Done when* the matches for twenty known tracks sound right to a listener.
+
+### 20. Your rules, your past
+
+- [ ] Playlists with your own rules: genre, year, band, listens, last played, date added
+- [ ] Listening brought in from a Last.fm or Spotify export file, for the tracks on the phone. Importing twice adds nothing twice
+
 ### Later
 
+- Timing lyrics by hand, by tapping at each line
+- Albums in one file with a CUE sheet, and unaltered sound to a USB converter
 - Tag editing
 - Tablets, which would widen the scope beyond phones
 
