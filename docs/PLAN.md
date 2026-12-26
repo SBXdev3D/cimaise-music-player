@@ -172,6 +172,16 @@ Each one ends with the build green and the app checked on a real phone.
 - Tag editing
 - Tablets and foldables, which would widen the scope beyond phones
 
+Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html):
+
+| Home and player | Album opened | Playlist and player |
+| --- | --- | --- |
+| ![Home and player](mockups/fold-home.png) | ![Album opened](mockups/fold-album.png) | ![Playlist and player](mockups/fold-playlist.png) |
+
+| Lyrics, dark | Half open | Flip phone, half open |
+| --- | --- | --- |
+| ![Lyrics, dark](mockups/fold-lyrics.png) | ![Half open](mockups/fold-half.png) | ![Flip phone, half open](mockups/flip-half.png) |
+
 ## Technical choices
 
 | Choice | Reason |
