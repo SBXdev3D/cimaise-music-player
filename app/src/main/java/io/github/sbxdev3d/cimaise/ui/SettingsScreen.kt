@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -35,6 +36,9 @@ import io.github.sbxdev3d.cimaise.data.AutoBackupState
 import io.github.sbxdev3d.cimaise.data.CROSSFADES
 import io.github.sbxdev3d.cimaise.data.SoundSettings
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
+import io.github.sbxdev3d.cimaise.data.VOLUME_CUTS
+import io.github.sbxdev3d.cimaise.data.VolumeSettings
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
@@ -47,6 +51,9 @@ fun SettingsScreen(
     onMinSeconds: (Int) -> Unit,
     sound: SoundSettings,
     onSound: (SoundSettings) -> Unit,
+    volume: VolumeSettings,
+    onVolume: (VolumeSettings) -> Unit,
+    phoneSteps: Int,
     onEqualiser: () -> Unit,
     folders: List<String>,
     onFolders: () -> Unit,
@@ -90,6 +97,21 @@ fun SettingsScreen(
             { onSound(sound.copy(crossfadeSeconds = it)) },
             detail = R.string.crossfade_detail,
         )
+        Choices(
+            R.string.volume_levels,
+            VOLUME_CUTS.map { cuts ->
+                val levels = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(phoneSteps * cuts)
+                cuts to if (cuts == 1) stringResource(R.string.volume_levels_phone, levels) else levels
+            },
+            volume.cuts,
+            { onVolume(volume.copy(cuts = it)) },
+            detail = R.string.volume_levels_detail,
+        )
+        if (volume.cuts > 1) {
+            SwitchRow(R.string.volume_background, R.string.volume_background_detail, volume.inBackground) {
+                onVolume(volume.copy(inBackground = it))
+            }
+        }
         Choices(
             R.string.hide_short,
             listOf(

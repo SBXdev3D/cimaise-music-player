@@ -143,6 +143,12 @@
     <string name="reset">Atur ulang</string>
     <string name="same_volume">Volume sama untuk semua lagu</string>
     <string name="same_volume_detail">Untuk file yang memuat tag ReplayGain</string>
+    <string name="volume">Volume</string>
+    <string name="volume_levels">Tingkat volume</string>
+    <string name="volume_levels_phone">%1$s, seperti di ponsel</string>
+    <string name="volume_levels_detail">Makin banyak tingkat, makin kecil langkah tombol volume, hanya di Cimaise</string>
+    <string name="volume_background">Juga di latar belakang</string>
+    <string name="volume_background_detail">Tombol tetap memakai tingkat ini selama musik diputar, bahkan saat layar mati. Android mungkin menampilkan Cimaise sebagai speaker terpisah.</string>
     <string name="crossfade">Crossfade</string>
     <string name="crossfade_detail">Akhir lagu berbaur dengan awal lagu berikutnya, kecuali dalam satu album</string>
     <string name="seconds">%1$d dtk</string>

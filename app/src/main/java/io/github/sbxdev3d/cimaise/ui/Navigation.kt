@@ -484,6 +484,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel, posture: Posture) {
             page("settings") {
                 val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
                 val sound by viewModel.settings.sound.collectAsStateWithLifecycle()
+                val volume by viewModel.settings.volume.collectAsStateWithLifecycle()
                 val minSeconds by viewModel.settings.minSeconds.collectAsStateWithLifecycle()
                 val folders by viewModel.folders.collectAsStateWithLifecycle()
                 val excluded by viewModel.settings.excludedFolders.collectAsStateWithLifecycle()
@@ -505,6 +506,9 @@ fun CimaiseNavigation(viewModel: MusicViewModel, posture: Posture) {
                     onMinSeconds = viewModel::setMinSeconds,
                     sound = sound,
                     onSound = viewModel.settings::setSound,
+                    volume = volume,
+                    onVolume = viewModel.settings::setVolume,
+                    phoneSteps = viewModel.volume.phoneSteps,
                     onEqualiser = { nav.navigate("equaliser") },
                     folders = folders.map { it.name }.filter { it !in excluded },
                     onFolders = { nav.navigate("folders") },

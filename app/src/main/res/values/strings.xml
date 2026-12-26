@@ -151,6 +151,12 @@
     <string name="reset">Reset</string>
     <string name="same_volume">Same volume for all tracks</string>
     <string name="same_volume_detail">For files that hold ReplayGain tags</string>
+    <string name="volume">Volume</string>
+    <string name="volume_levels">Volume levels</string>
+    <string name="volume_levels_phone">%1$s, as on the phone</string>
+    <string name="volume_levels_detail">More levels make smaller steps for the volume buttons, in Cimaise only</string>
+    <string name="volume_background">Also in the background</string>
+    <string name="volume_background_detail">The buttons keep these steps while the music plays, even with the screen off. Android may then show Cimaise as a separate speaker.</string>
     <string name="crossfade">Crossfade</string>
     <string name="crossfade_detail">The end of a track is mixed with the start of the next, except within an album</string>
     <string name="seconds">%1$d s</string>

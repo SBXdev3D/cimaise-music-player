@@ -33,6 +33,7 @@ data class SettingsCopy(
     val minSeconds: Int = 30,
     val excludedFolders: Set<String> = emptySet(),
     val sound: SoundSettings = SoundSettings(),
+    val volume: VolumeSettings = VolumeSettings(),
 )
 
 class Settings(context: Context) {
@@ -64,6 +65,24 @@ class Settings(context: Context) {
         ).checked(),
     )
     val sound: StateFlow<SoundSettings> = _sound
+
+    private val _volume = MutableStateFlow(
+        VolumeSettings(prefs.getInt(VOLUME_CUTS, 4), prefs.getBoolean(VOLUME_IN_BACKGROUND, false)).checked(),
+    )
+    val volume: StateFlow<VolumeSettings> = _volume
+
+    /** How far the volume is below the phone's own step, from 0 to 1. */
+    var volumePart: Float
+        get() = prefs.getFloat(VOLUME_PART, 0f)
+        set(value) = prefs.edit { putFloat(VOLUME_PART, value) }
+
+    fun setVolume(volume: VolumeSettings) {
+        prefs.edit {
+            putInt(VOLUME_CUTS, volume.cuts)
+            putBoolean(VOLUME_IN_BACKGROUND, volume.inBackground)
+        }
+        _volume.value = volume
+    }
 
     /** Kept, so that a long recording goes on at the same speed the next day. */
     var speed: Float
@@ -97,7 +116,7 @@ class Settings(context: Context) {
     fun setFolderIncluded(folder: String, included: Boolean) =
         setExcludedFolders(_excludedFolders.value.let { if (included) it - folder else it + folder })
 
-    fun copy() = SettingsCopy(theme.value, coverSize.value, minSeconds.value, excludedFolders.value, sound.value)
+    fun copy() = SettingsCopy(theme.value, coverSize.value, minSeconds.value, excludedFolders.value, sound.value, volume.value)
 
     fun restore(copy: SettingsCopy) {
         setTheme(copy.theme)
@@ -105,6 +124,7 @@ class Settings(context: Context) {
         setMinSeconds(copy.minSeconds)
         setExcludedFolders(copy.excludedFolders)
         setSound(copy.sound)
+        setVolume(copy.volume)
     }
 
     private fun setExcludedFolders(excluded: Set<String>) {
@@ -120,6 +140,9 @@ class Settings(context: Context) {
         const val CROSSFADE = "crossfade"
         const val EQUALISER = "equaliser"
         const val SPEED = "speed"
+        const val VOLUME_CUTS = "volume_cuts"
+        const val VOLUME_IN_BACKGROUND = "volume_in_background"
+        const val VOLUME_PART = "volume_part"
         const val MIN_SECONDS = "min_seconds"
     }
 }

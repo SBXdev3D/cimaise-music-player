@@ -184,7 +184,17 @@ Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html)
 | --- | --- | --- |
 | ![Lyrics, dark](mockups/fold-lyrics.png) | ![Half open](mockups/fold-half.png) | ![Flip phone, half open](mockups/flip-half.png) |
 
-### 18. Exhibition mode
+### 18. Precise volume
+
+- [x] Smaller steps for the volume buttons while Cimaise is on the screen: 2, 4 or 8 times more levels than the phone has
+- [x] A slider that appears with them, to set an exact level
+- [x] The same steps in the background and with the screen off, as an option
+- [ ] Tried on a real phone, with Bluetooth headphones and wired ones
+- [ ] The same volume for files without ReplayGain tags, measured on the phone
+
+*Done when* a song can be set exactly right without unlocking the phone.
+
+### 19. Exhibition mode
 
 - [ ] The current cover hung like a framed picture, in a white mount, with a museum label: band, title, album and year. The rail above it fills as the track plays
 - [ ] When the track's cover changes, the pictures slide along the rail
@@ -214,18 +224,17 @@ Mock-ups, also in [`mockups/index.html`](mockups/index.html):
 
 *Done when* a phone left on its charger overnight still shows it, without getting warm.
 
-### 19. More like this
+### 20. More like this
 
 Tried first on real music, before any screen is built. If the matches are poor, it stops there.
 
 - [ ] Tempo, energy and tone measured from the files, on the phone, while it charges
 - [ ] "More like this" on a track: a playlist of tracks that sound close to it
 - [ ] Keep playing in the same mood when the playlist ends, off by default
-- [ ] The same volume for files without ReplayGain tags
 
 *Done when* the matches for twenty known tracks sound right to a listener.
 
-### 20. Your rules, your past
+### 21. Your rules, your past
 
 - [ ] Playlists with your own rules: genre, year, band, listens, last played, date added
 - [ ] Listening brought in from a Last.fm or Spotify export file, for the tracks on the phone. Importing twice adds nothing twice

@@ -8,6 +8,17 @@ const val EQ_MAX_DB = 12
 val CROSSFADES = listOf(0, 2, 4, 8)
 val SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
+/** Into how many smaller steps each step of the phone's volume can be cut. */
+val VOLUME_CUTS = listOf(1, 2, 4, 8)
+
+data class VolumeSettings(
+    val cuts: Int = 4,
+    /** Whether the phone's buttons have these steps when Cimaise is not on the screen. */
+    val inBackground: Boolean = false,
+) {
+    fun checked() = copy(cuts = cuts.takeIf { it in VOLUME_CUTS } ?: 4)
+}
+
 data class SoundSettings(
     /** Whether loud tracks are turned down to the level written in their files. */
     val sameVolume: Boolean = false,

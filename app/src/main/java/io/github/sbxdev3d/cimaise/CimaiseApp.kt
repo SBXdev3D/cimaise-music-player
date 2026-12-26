@@ -8,6 +8,7 @@ import io.github.sbxdev3d.cimaise.data.MusicLibrary
 import io.github.sbxdev3d.cimaise.data.PlaylistFiles
 import io.github.sbxdev3d.cimaise.data.PlaylistStore
 import io.github.sbxdev3d.cimaise.data.Settings
+import io.github.sbxdev3d.cimaise.playback.Volume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +20,8 @@ class CimaiseApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val settings by lazy { Settings(this) }
+    /** Used on the main thread only. */
+    val volume by lazy { Volume(this, settings) }
     val playlistStore by lazy { PlaylistStore(this, scope) }
     val library by lazy { MusicLibrary(this) }
     private val database by lazy { CimaiseDatabase.create(this) }

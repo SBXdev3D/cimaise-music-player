@@ -101,6 +101,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
     private val cimaise = app as CimaiseApp
     val settings = cimaise.settings
+    val volume = cimaise.volume
     val player = PlayerConnection(app)
 
     /** Null until the first scan has finished. */

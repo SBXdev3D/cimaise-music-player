@@ -143,6 +143,12 @@
     <string name="reset">Resetuj</string>
     <string name="same_volume">Ta sama głośność wszystkich utworów</string>
     <string name="same_volume_detail">Dla plików ze znacznikami ReplayGain</string>
+    <string name="volume">Głośność</string>
+    <string name="volume_levels">Poziomy głośności</string>
+    <string name="volume_levels_phone">%1$s, jak w telefonie</string>
+    <string name="volume_levels_detail">Więcej poziomów to mniejsze kroki przycisków głośności, tylko w Cimaise</string>
+    <string name="volume_background">Także w tle</string>
+    <string name="volume_background_detail">Przyciski zachowują te poziomy podczas odtwarzania, nawet przy wyłączonym ekranie. Android może wtedy pokazywać Cimaise jako osobny głośnik.</string>
     <string name="crossfade">Płynne przejście</string>
     <string name="crossfade_detail">Koniec utworu miesza się z początkiem następnego, z wyjątkiem utworów z tego samego albumu</string>
     <string name="seconds">%1$d s</string>

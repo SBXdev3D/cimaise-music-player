@@ -143,6 +143,12 @@
     <string name="reset">Restablecer</string>
     <string name="same_volume">Mismo volumen en todas las canciones</string>
     <string name="same_volume_detail">Para los archivos con etiquetas ReplayGain</string>
+    <string name="volume">Volumen</string>
+    <string name="volume_levels">Niveles de volumen</string>
+    <string name="volume_levels_phone">%1$s, como en el teléfono</string>
+    <string name="volume_levels_detail">Con más niveles, los botones de volumen dan pasos más pequeños, solo en Cimaise</string>
+    <string name="volume_background">También en segundo plano</string>
+    <string name="volume_background_detail">Los botones mantienen estos niveles mientras suena la música, incluso con la pantalla apagada. Android puede mostrar entonces Cimaise como un altavoz aparte.</string>
     <string name="crossfade">Fundido entre canciones</string>
     <string name="crossfade_detail">El final de una canción se mezcla con el principio de la siguiente, salvo dentro de un álbum</string>
     <string name="seconds">%1$d s</string>
