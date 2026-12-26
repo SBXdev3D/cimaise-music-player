@@ -3,7 +3,7 @@ package io.github.sbxdev3d.cimaise.data
 import java.util.Locale
 import kotlin.random.Random
 
-/** The albums with music of a genre or of a year. [tracks] leaves out the rest of those albums. */
+/** The albums with music of a genre, by a composer or of a year. [tracks] leaves out the rest of those albums. */
 data class Group(val name: String, val albums: List<Album>, val tracks: List<Track>)
 
 /** What is in one folder of the phone. */
@@ -18,11 +18,14 @@ data class FolderContent(
     val name: String get() = path.substringAfterLast('/')
 }
 
-/** The library by genre, year and folder. */
+/** The library by genre, composer, year and folder. */
 class Browse(private val library: Library) {
 
     /** In alphabetical order. "rock" and "Rock" are the same one. */
-    val genres: List<Group>
+    val genres: List<Group> = groups { it.genres }
+
+    /** In alphabetical order. */
+    val composers: List<Group> = groups { it.composers }
 
     /** The latest first. */
     val years: List<Group> = library.albums.filter { it.year > 0 }
@@ -30,24 +33,26 @@ class Browse(private val library: Library) {
         .toSortedMap(reverseOrder())
         .map { (year, albums) -> group(year.toString(), albums.sortedByName { it.title }) { true } }
 
-    init {
+    /** By the [names] in the files, which can be written in several ways. */
+    private fun groups(names: (Track) -> List<String>): List<Group> {
         val spellings = HashMap<String, HashMap<String, Int>>()
         val albums = HashMap<String, LinkedHashSet<Album>>()
         for (album in library.albums.sortedBy(AlbumSort.Band)) {
-            for (genre in album.tracks.flatMap { it.genres }) {
-                val key = genre.key()
-                spellings.getOrPut(key, ::HashMap).merge(genre, 1, Int::plus)
+            for (name in album.tracks.flatMap(names)) {
+                val key = name.key()
+                spellings.getOrPut(key, ::HashMap).merge(name, 1, Int::plus)
                 albums.getOrPut(key, ::LinkedHashSet).add(album)
             }
         }
-        genres = albums.map { (key, found) ->
+        return albums.map { (key, found) ->
             // The spelling used most often. Of two as common, the one with the capitals, which come first.
             val name = spellings.getValue(key).entries.minWith(compareBy({ -it.value }, { it.key })).key
-            group(name, found.toList()) { track -> track.genres.any { it.key() == key } }
+            group(name, found.toList()) { track -> names(track).any { it.key() == key } }
         }.sortedByName { it.name }
     }
 
     fun genre(name: String): Group? = genres.firstOrNull { it.name == name }
+    fun composer(name: String): Group? = composers.firstOrNull { it.name == name }
     fun year(name: String): Group? = years.firstOrNull { it.name == name }
 
     /** An empty [path] stands for the whole phone. */
@@ -78,8 +83,8 @@ class Browse(private val library: Library) {
         if (distinctBy { it.albumId }.size == 1) sortedWith(compareBy({ it.number }, { it.title })) else sortedByName { it.title }
 }
 
-/** "Rock; Pop" is two genres. */
-fun genresOf(tag: String?): List<String> =
+/** "Rock; Pop" is two genres. Composers are written in the same way. */
+fun namesIn(tag: String?): List<String> =
     tag.orEmpty().split(';', '\u0000').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
 private const val QUIET_MS = 90L * 24 * 3600 * 1000

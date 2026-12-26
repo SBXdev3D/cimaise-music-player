@@ -54,7 +54,7 @@ class MusicLibrary(private val context: Context) {
     /** Every track by id, whatever its length. Empty without access to the phone's music. */
     suspend fun tracksById(): Map<Long, Track> = withContext(Dispatchers.IO) {
         try {
-            queryTracks().associateBy { it.id }
+            queryTracks(if (hasGenre) emptyMap() else queryGenres()).associateBy { it.id }
         } catch (_: SecurityException) {
             emptyMap()
         }
@@ -68,7 +68,7 @@ class MusicLibrary(private val context: Context) {
             context.contentResolver.query(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 arrayOf(MediaStore.Audio.Media._ID, path),
-                "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+                isListenedTo,
                 null,
                 null,
             )?.use { cursor ->
@@ -83,7 +83,7 @@ class MusicLibrary(private val context: Context) {
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             arrayOf(MediaStore.Audio.Media._ID),
-            "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+            isListenedTo,
             null,
             null,
         )?.use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getLong(0)) } }.orEmpty()
@@ -99,7 +99,7 @@ class MusicLibrary(private val context: Context) {
             null,
             null,
             null,
-        )?.use { cursor -> buildMap { while (cursor.moveToNext()) put(cursor.getLong(0), genresOf(cursor.getString(1))) } }
+        )?.use { cursor -> buildMap { while (cursor.moveToNext()) put(cursor.getLong(0), namesIn(cursor.getString(1))) } }
         val found = HashMap<Long, List<String>>()
         names.orEmpty().forEach { (id, genres) ->
             context.contentResolver.query(
@@ -114,7 +114,7 @@ class MusicLibrary(private val context: Context) {
     }
 
     /** [genres] is for the versions of Android that do not give them with the track. */
-    private fun queryTracks(genres: Map<Long, List<String>> = emptyMap()): List<Track> {
+    private fun queryTracks(genres: Map<Long, List<String>>): List<Track> {
         val hasAlbumArtist = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         @Suppress("DEPRECATION") // The only place Android 9 and earlier tell.
         val pathColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -133,6 +133,8 @@ class MusicLibrary(private val context: Context) {
             add(MediaStore.Audio.Media.YEAR)
             add(MediaStore.Audio.Media.DATE_ADDED)
             add(MediaStore.Audio.Media.DATE_MODIFIED)
+            add(MediaStore.Audio.Media.COMPOSER)
+            addAll(spokenColumns)
             add(pathColumn)
             if (hasAlbumArtist) add(ALBUM_ARTIST)
             if (hasGenre) add(GENRE)
@@ -145,7 +147,7 @@ class MusicLibrary(private val context: Context) {
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             columns,
-            "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} >= 0",
+            "($isListenedTo) AND ${MediaStore.Audio.Media.DURATION} >= 0",
             null,
             null,
         )?.use { cursor ->
@@ -160,6 +162,8 @@ class MusicLibrary(private val context: Context) {
             val added = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
             val modified = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
             val path = cursor.getColumnIndexOrThrow(pathColumn)
+            val composer = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.COMPOSER)
+            val spoken = spokenColumns.map(cursor::getColumnIndexOrThrow)
             val albumArtist = if (hasAlbumArtist) cursor.getColumnIndexOrThrow(ALBUM_ARTIST) else -1
             val genre = if (hasGenre) cursor.getColumnIndexOrThrow(GENRE) else -1
 
@@ -177,8 +181,10 @@ class MusicLibrary(private val context: Context) {
                     year = cursor.getInt(year),
                     addedAt = cursor.getLong(added),
                     path = folderPath(cursor.getString(path).orEmpty()),
-                    genres = if (genre >= 0) genresOf(cursor.getString(genre)) else genres[cursor.getLong(id)].orEmpty(),
+                    genres = if (genre >= 0) namesIn(cursor.getString(genre)) else genres[cursor.getLong(id)].orEmpty(),
                     modifiedAt = cursor.getLong(modified),
+                    isSpoken = spoken.any { cursor.getInt(it) != 0 },
+                    composers = namesIn(cursor.getString(composer).known()),
                 )
             }
         }
@@ -192,6 +198,14 @@ class MusicLibrary(private val context: Context) {
     private companion object {
         const val ALBUM_ARTIST = "album_artist"
         const val GENRE = "genre"
+
+        /** Android does not count what is in its folders for these as music. */
+        val spokenColumns = listOfNotNull(
+            MediaStore.Audio.Media.IS_PODCAST,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) MediaStore.Audio.Media.IS_AUDIOBOOK else null,
+        )
+        val isListenedTo = (spokenColumns + MediaStore.Audio.Media.IS_MUSIC).joinToString(" OR ") { "$it != 0" }
+
         val hasGenre = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
     }
 }

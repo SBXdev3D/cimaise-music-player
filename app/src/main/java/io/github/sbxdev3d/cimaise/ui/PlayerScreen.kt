@@ -103,6 +103,7 @@ import io.github.sbxdev3d.cimaise.playback.PlayerState
 import io.github.sbxdev3d.cimaise.playback.Sleep
 import io.github.sbxdev3d.cimaise.playback.albumId
 import io.github.sbxdev3d.cimaise.playback.artist
+import io.github.sbxdev3d.cimaise.playback.keepsPlace
 import io.github.sbxdev3d.cimaise.playback.minutesLeft
 import io.github.sbxdev3d.cimaise.playback.title
 import io.github.sbxdev3d.cimaise.playback.trackDurationMs
@@ -470,7 +471,9 @@ private fun PlayerContent(
                 TrackTitle(item, titleLines = 2, isFavourite, onFavourite, Modifier.padding(top = if (roomy) 36.dp else 20.dp))
                 LeftToRight {
                     SeekBar(state, player, Modifier.padding(top = if (roomy) 18.dp else 4.dp))
-                    Controls(state, player, Modifier.padding(top = if (roomy) 32.dp else 8.dp, bottom = 16.dp))
+                    // The buttons for long recordings take their room from this gap.
+                    val gap = if (state.current?.keepsPlace == true) 4.dp else 32.dp
+                    Controls(state, player, Modifier.padding(top = if (roomy) gap else 8.dp, bottom = 16.dp))
                 }
             }
         }
@@ -654,16 +657,24 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, modifier: Modi
                 dragged = null
             },
         )
-        // The slider already gives both times to screen readers.
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ScreenMargin)
-                .clearAndSetSemantics { },
-        ) {
-            SmallLine(elapsed)
-            SmallLine(total)
+        Box {
+            // The slider already gives both times to screen readers.
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScreenMargin)
+                    .clearAndSetSemantics { },
+            ) {
+                SmallLine(elapsed)
+                SmallLine(total)
+            }
+            if (state.current?.keepsPlace == true) {
+                Row(Modifier.align(Alignment.TopCenter), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    ActionIcon(R.drawable.ic_back_15, stringResource(R.string.back_15), iconSize = 28.dp, onClick = player::back15)
+                    ActionIcon(R.drawable.ic_forward_30, stringResource(R.string.forward_30), iconSize = 28.dp, onClick = player::forward30)
+                }
+            }
         }
     }
 }

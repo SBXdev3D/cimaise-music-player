@@ -8,16 +8,16 @@ import org.junit.Test
 class BrowseTest {
     private fun track(id: Long, album: Long, genre: String? = null, year: Int = 2020, path: String = "", added: Long = 0) = Track(
         id, "Track $id", "Halden Row", "Halden Row", "Album $album", album, 60_000,
-        number = (100 - id).toInt(), year = year, addedAt = added, path = path, genres = genresOf(genre),
+        number = (100 - id).toInt(), year = year, addedAt = added, path = path, genres = namesIn(genre),
     )
 
     private fun browse(vararg tracks: Track) = Browse(buildLibrary(tracks.toList()))
 
     @Test
     fun `reads several genres in one tag`() {
-        assertEquals(listOf("Rock", "Pop"), genresOf(" Rock; Pop;;Rock"))
-        assertEquals(listOf("Drum & Bass/Jungle"), genresOf("Drum & Bass/Jungle"))
-        assertEquals(emptyList<String>(), genresOf(null))
+        assertEquals(listOf("Rock", "Pop"), namesIn(" Rock; Pop;;Rock"))
+        assertEquals(listOf("Drum & Bass/Jungle"), namesIn("Drum & Bass/Jungle"))
+        assertEquals(emptyList<String>(), namesIn(null))
     }
 
     @Test
@@ -27,6 +27,15 @@ class BrowseTest {
         assertEquals(listOf(1L, 2L), found.genre("Rock")!!.albums.map { it.id })
         assertEquals("Rock", browse(track(1, 1, "rock"), track(2, 1, "Rock")).genres.single().name)
         assertEquals(listOf(2L), found.genre("Jazz")!!.tracks.map { it.id })
+    }
+
+    @Test
+    fun `finds the tracks of a composer inside albums of several`() {
+        fun by(id: Long, album: Long, composers: String?) = track(id, album).copy(composers = namesIn(composers))
+        val found = browse(by(1, 1, "Clara Wieck"), by(2, 1, "Erik Satie"), by(3, 2, "ERIK SATIE; Clara Wieck"), by(4, 3, null), by(5, 3, "Erik Satie"))
+        assertEquals(listOf("Clara Wieck", "Erik Satie"), found.composers.map { it.name })
+        assertEquals(setOf(2L, 3L, 5L), found.composer("Erik Satie")!!.tracks.map { it.id }.toSet())
+        assertEquals(setOf(1L, 2L), found.composer("Clara Wieck")!!.albums.map { it.id }.toSet())
     }
 
     @Test

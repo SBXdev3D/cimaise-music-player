@@ -41,6 +41,7 @@
     <string name="sort_year">Yıl</string>
     <string name="browse">Göz at</string>
     <string name="genres">Türler</string>
+    <string name="composers">Besteciler</string>
     <string name="years">Yıllar</string>
     <string name="not_in_files">Müzik dosyalarınızda bu bilgi yok.</string>
     <string name="rediscover">Yeniden keşfet</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">Büyük</string>
     <string name="play">Çal</string>
     <string name="pause">Duraklat</string>
+    <string name="resume">Devam et</string>
+    <string name="back_15">15 saniye geri</string>
+    <string name="forward_30">30 saniye ileri</string>
     <string name="next_track">Sonraki parça</string>
     <string name="previous_track">Önceki parça</string>
     <string name="player">Oynatıcı</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">Tümünü karışık çal</string>
     <string name="favourite">Favori</string>
     <string name="favourite_tracks">Favori parçalar</string>
+    <string name="most_played">En çok çalınanlar</string>
+    <string name="never_played">Hiç çalınmayanlar</string>
     <string name="add_favourite">Favorilere ekle</string>
     <string name="remove_favourite">Favorilerden kaldır</string>
     <string name="sleep_timer">Uyku zamanlayıcısı</string>

@@ -51,6 +51,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.AutoPlaylist
+import io.github.sbxdev3d.cimaise.data.FilledPlaylist
 import io.github.sbxdev3d.cimaise.data.PlaylistEntry
 import io.github.sbxdev3d.cimaise.data.PlaylistOnPhone
 import io.github.sbxdev3d.cimaise.data.Track
@@ -59,7 +61,10 @@ import io.github.sbxdev3d.cimaise.data.Track
 fun SavedPlaylistsScreen(
     /** Null until they are read. */
     playlists: List<PlaylistOnPhone>?,
+    /** Those that fill themselves. */
+    filled: List<FilledPlaylist>,
     onOpen: (Long) -> Unit,
+    onOpenFilled: (AutoPlaylist) -> Unit,
     /** Null when nothing is being played. */
     onSaveCurrent: (() -> Unit)?,
     onImport: () -> Unit,
@@ -71,17 +76,28 @@ fun SavedPlaylistsScreen(
             if (onSaveCurrent != null) item { ActionRow(R.drawable.ic_add, R.string.save_current, onSaveCurrent) }
             item { ActionRow(R.drawable.ic_import, R.string.import_playlist, onImport) }
             if (playlists == null) return@LazyColumn
-            if (playlists.isEmpty()) item { Message(stringResource(R.string.no_saved_playlists)) }
-            items(playlists.filter { !it.isFavourites || it.saved.unordered.isNotEmpty() }, key = { it.id }) { playlist ->
-                LineRow(onClick = { onOpen(playlist.id) }) {
-                    // Without tracks, no album has this number, and the drawn record is shown.
-                    Cover(playlist.tracks.firstOrNull()?.albumId ?: -1, Modifier.size(44.dp))
-                    OneLine(nameOf(playlist), Modifier.weight(1f))
-                    val count = playlist.entries.size
-                    SmallLine(pluralStringResource(R.plurals.track_count, count, count))
-                }
+            val (favourites, named) = playlists.partition { it.isFavourites }
+            items(favourites.filter { it.saved.unordered.isNotEmpty() }, key = { it.id }) { playlist ->
+                PlaylistRow(nameOf(playlist), playlist.tracks) { onOpen(playlist.id) }
             }
+            items(filled, key = { it.kind.id }) { playlist ->
+                PlaylistRow(stringResource(playlist.kind.label), playlist.tracks) { onOpenFilled(playlist.kind) }
+            }
+            items(named, key = { it.id }) { playlist ->
+                PlaylistRow(playlist.name, playlist.tracks) { onOpen(playlist.id) }
+            }
+            if (playlists.isEmpty()) item { Message(stringResource(R.string.no_saved_playlists)) }
         }
+    }
+}
+
+@Composable
+private fun PlaylistRow(name: String, tracks: List<Track>, onOpen: () -> Unit) {
+    LineRow(onClick = onOpen) {
+        // Without tracks, no album has this number, and the drawn record is shown.
+        Cover(tracks.firstOrNull()?.albumId ?: -1, Modifier.size(44.dp))
+        OneLine(name, Modifier.weight(1f))
+        SmallLine(pluralStringResource(R.plurals.track_count, tracks.size, tracks.size))
     }
 }
 

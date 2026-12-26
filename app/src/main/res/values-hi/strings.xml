@@ -41,6 +41,7 @@
     <string name="sort_year">साल</string>
     <string name="browse">ब्राउज़ करें</string>
     <string name="genres">शैलियाँ</string>
+    <string name="composers">संगीतकार</string>
     <string name="years">साल</string>
     <string name="not_in_files">आपकी संगीत फ़ाइलों में यह जानकारी नहीं है।</string>
     <string name="rediscover">फिर से खोजें</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">बड़ा</string>
     <string name="play">चलाएँ</string>
     <string name="pause">रोकें</string>
+    <string name="resume">फिर से शुरू करें</string>
+    <string name="back_15">15 सेकंड पीछे</string>
+    <string name="forward_30">30 सेकंड आगे</string>
     <string name="next_track">अगला गाना</string>
     <string name="previous_track">पिछला गाना</string>
     <string name="player">प्लेयर</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">सब कुछ शफ़ल करें</string>
     <string name="favourite">पसंदीदा</string>
     <string name="favourite_tracks">पसंदीदा गाने</string>
+    <string name="most_played">सबसे ज़्यादा चलाए गए</string>
+    <string name="never_played">कभी नहीं चलाए गए</string>
     <string name="add_favourite">पसंदीदा में जोड़ें</string>
     <string name="remove_favourite">पसंदीदा से हटाएँ</string>
     <string name="sleep_timer">स्लीप टाइमर</string>

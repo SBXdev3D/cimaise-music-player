@@ -24,7 +24,8 @@ class CimaiseApp : Application() {
     private val database by lazy { CimaiseDatabase.create(this) }
     val plays by lazy { database.plays() }
     val playlists by lazy { database.playlists() }
+    val positions by lazy { database.positions() }
     val playlistFiles by lazy { PlaylistFiles(this, playlists, library) }
-    val backups by lazy { BackupFiles(this, settings, plays, playlists, library) }
+    val backups by lazy { BackupFiles(this, settings, plays, playlists, positions, library) }
     val autoBackup by lazy { AutoBackup(this, backups) }
 }

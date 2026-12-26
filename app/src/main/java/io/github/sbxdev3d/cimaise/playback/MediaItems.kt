@@ -9,10 +9,12 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
 import io.github.sbxdev3d.cimaise.data.Track
+import io.github.sbxdev3d.cimaise.data.keepsPlace
 
 private const val ALBUM_ID = "album_id"
 private const val BAND = "band"
 private const val DURATION = "duration_ms"
+private const val KEEPS_PLACE = "keeps_place"
 
 private val albumArtBase = "content://media/external/audio/albumart".toUri()
 
@@ -35,6 +37,7 @@ fun Track.toMediaItem(): MediaItem = MediaItem.Builder()
                     putLong(ALBUM_ID, albumId)
                     putString(BAND, band)
                     putLong(DURATION, durationMs)
+                    putBoolean(KEEPS_PLACE, keepsPlace)
                 },
             )
             .build(),
@@ -51,6 +54,9 @@ fun MediaItem.withAddress(): MediaItem? {
 val MediaItem.albumId: Long get() = mediaMetadata.extras?.getLong(ALBUM_ID) ?: 0
 val MediaItem.band: String get() = mediaMetadata.extras?.getString(BAND).orEmpty()
 val MediaItem.trackDurationMs: Long get() = mediaMetadata.extras?.getLong(DURATION) ?: 0
+
+/** Listening goes on from where it stopped. */
+val MediaItem.keepsPlace: Boolean get() = mediaMetadata.extras?.getBoolean(KEEPS_PLACE) ?: false
 val MediaItem.title: String get() = mediaMetadata.title?.toString().orEmpty()
 val MediaItem.artist: String get() = mediaMetadata.artist?.toString().orEmpty()
 

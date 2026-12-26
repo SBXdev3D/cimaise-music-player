@@ -22,6 +22,7 @@ class BackupTest {
         plays = listOf(play(1), play(2), play(3)),
         tracks = listOf(PlayedTrack(harbour), PlayedTrack(wind)),
         playlists = listOf(PlaylistCopy("Evening", listOf(PlayedTrack(wind), PlayedTrack(harbour))), PlaylistCopy("Empty", emptyList()), PlaylistCopy("", listOf(PlayedTrack(wind)), isFavourites = true)),
+        positions = listOf(KeptPosition(PlayedTrack(wind), 65_000, 900)),
     )
 
     @Test
@@ -39,7 +40,7 @@ class BackupTest {
         assertNull(Backup.decode("[1, 2]"))
         assertNull(Backup.decode(text.dropLast(20)))
         assertNull(Backup.decode(text.replace("\"cimaise\"", "\"other\"")))
-        assertNull(Backup.decode(text.replace("\"version\":3", "\"version\":4")))
+        assertNull(Backup.decode(text.replace("\"version\":4", "\"version\":5")))
     }
 
     @Test
@@ -55,7 +56,7 @@ class BackupTest {
 
     @Test
     fun `reads the backups of version 0_10_0, without favourites`() {
-        val old = backup.encode().replace("\"version\":3", "\"version\":2").replace(Regex(",?\"favourites\":(true|false)"), "")
+        val old = backup.encode().replace("\"version\":4", "\"version\":2").replace(Regex(",?\"favourites\":(true|false)"), "")
             .replace("{,", "{")
         assertEquals(backup.playlists.map { it.copy(isFavourites = false) }, Backup.decode(old)!!.playlists)
     }

@@ -41,6 +41,7 @@
     <string name="sort_year">年份</string>
     <string name="browse">浏览</string>
     <string name="genres">流派</string>
+    <string name="composers">作曲家</string>
     <string name="years">年份</string>
     <string name="not_in_files">您的音乐文件不包含此信息。</string>
     <string name="rediscover">重新发现</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">大</string>
     <string name="play">播放</string>
     <string name="pause">暂停</string>
+    <string name="resume">继续播放</string>
+    <string name="back_15">后退 15 秒</string>
+    <string name="forward_30">前进 30 秒</string>
     <string name="next_track">下一首</string>
     <string name="previous_track">上一首</string>
     <string name="player">播放器</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">全部随机播放</string>
     <string name="favourite">收藏</string>
     <string name="favourite_tracks">收藏的曲目</string>
+    <string name="most_played">播放最多</string>
+    <string name="never_played">从未播放</string>
     <string name="add_favourite">添加到收藏</string>
     <string name="remove_favourite">取消收藏</string>
     <string name="sleep_timer">睡眠定时器</string>

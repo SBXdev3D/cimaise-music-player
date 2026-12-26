@@ -41,6 +41,7 @@
     <string name="sort_year">Ano</string>
     <string name="browse">Explorar</string>
     <string name="genres">Gêneros</string>
+    <string name="composers">Compositores</string>
     <string name="years">Anos</string>
     <string name="not_in_files">Seus arquivos de música não contêm essa informação.</string>
     <string name="rediscover">Para redescobrir</string>
@@ -51,6 +52,9 @@
     <string name="cover_size_large">Grande</string>
     <string name="play">Reproduzir</string>
     <string name="pause">Pausar</string>
+    <string name="resume">Retomar</string>
+    <string name="back_15">Voltar 15 segundos</string>
+    <string name="forward_30">Avançar 30 segundos</string>
     <string name="next_track">Próxima faixa</string>
     <string name="previous_track">Faixa anterior</string>
     <string name="player">Player</string>
@@ -73,6 +77,8 @@
     <string name="shuffle_everything">Tudo em ordem aleatória</string>
     <string name="favourite">Favorita</string>
     <string name="favourite_tracks">Faixas favoritas</string>
+    <string name="most_played">Mais tocadas</string>
+    <string name="never_played">Nunca tocadas</string>
     <string name="add_favourite">Adicionar às favoritas</string>
     <string name="remove_favourite">Remover das favoritas</string>
     <string name="sleep_timer">Timer para dormir</string>

@@ -46,6 +46,7 @@
     <string name="sort_year">Year</string>
     <string name="browse">Browse</string>
     <string name="genres">Genres</string>
+    <string name="composers">Composers</string>
     <string name="years">Years</string>
     <string name="not_in_files">Your music files do not hold this information.</string>
     <string name="rediscover">Rediscover</string>
@@ -57,6 +58,9 @@
 
     <string name="play">Play</string>
     <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="back_15">15 seconds back</string>
+    <string name="forward_30">30 seconds forward</string>
     <string name="next_track">Next track</string>
     <string name="previous_track">Previous track</string>
     <string name="player">Player</string>
@@ -79,6 +83,8 @@
     <string name="shuffle_everything">Shuffle everything</string>
     <string name="favourite">Favourite</string>
     <string name="favourite_tracks">Favourite tracks</string>
+    <string name="most_played">Most played</string>
+    <string name="never_played">Never played</string>
     <string name="add_favourite">Add to favourites</string>
     <string name="remove_favourite">Remove from favourites</string>
     <string name="sleep_timer">Sleep timer</string>
