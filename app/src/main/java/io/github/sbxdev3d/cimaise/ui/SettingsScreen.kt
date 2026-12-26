@@ -34,6 +34,7 @@ import io.github.sbxdev3d.cimaise.BuildConfig
 import io.github.sbxdev3d.cimaise.R
 import io.github.sbxdev3d.cimaise.data.AutoBackupState
 import io.github.sbxdev3d.cimaise.data.CROSSFADES
+import io.github.sbxdev3d.cimaise.data.Measuring
 import io.github.sbxdev3d.cimaise.data.SoundSettings
 import io.github.sbxdev3d.cimaise.data.ThemeChoice
 import io.github.sbxdev3d.cimaise.data.VOLUME_CUTS
@@ -51,6 +52,8 @@ fun SettingsScreen(
     onMinSeconds: (Int) -> Unit,
     sound: SoundSettings,
     onSound: (SoundSettings) -> Unit,
+    measuring: Measuring,
+    onMeasure: () -> Unit,
     volume: VolumeSettings,
     onVolume: (VolumeSettings) -> Unit,
     phoneSteps: Int,
@@ -90,6 +93,7 @@ fun SettingsScreen(
         SwitchRow(R.string.same_volume, R.string.same_volume_detail, sound.sameVolume) {
             onSound(sound.copy(sameVolume = it))
         }
+        if (sound.sameVolume && measuring.total > 0) MeasuringRow(measuring, onMeasure)
         Choices(
             R.string.crossfade,
             CROSSFADES.map { it to if (it == 0) stringResource(R.string.off) else stringResource(R.string.seconds, it) },
@@ -208,6 +212,24 @@ private fun SwitchRow(@StringRes title: Int, @StringRes detail: Int, on: Boolean
             Explanation(stringResource(detail))
         }
         if (on) Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(22.dp))
+    }
+}
+
+@Composable
+private fun MeasuringRow(measuring: Measuring, onClick: () -> Unit) {
+    val isDone = measuring.done == measuring.total
+    LineRow(onClick = if (isDone) null else onClick) {
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(vertical = 10.dp),
+        ) {
+            Text(stringResource(R.string.measured), style = MaterialTheme.typography.bodyLarge)
+            if (!isDone) {
+                Explanation(stringResource(if (measuring.isRunning) R.string.measured_stop else R.string.measured_detail))
+            }
+        }
+        SmallLine("${measuring.done} / ${measuring.total}")
     }
 }
 

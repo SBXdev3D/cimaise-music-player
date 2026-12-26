@@ -142,7 +142,10 @@
     <string name="equaliser">Ekualiser</string>
     <string name="reset">Atur ulang</string>
     <string name="same_volume">Volume sama untuk semua lagu</string>
-    <string name="same_volume_detail">Untuk file yang memuat tag ReplayGain</string>
+    <string name="same_volume_detail">Lagu yang pelan dan keras diputar pada tingkat yang kira-kira sama</string>
+    <string name="measured">Lagu yang sudah diukur</string>
+    <string name="measured_detail">File yang tidak mencantumkan volumenya diukur saat ponsel diisi daya. Ketuk untuk melakukannya sekarang.</string>
+    <string name="measured_stop">Sedang mengukur. Ketuk untuk berhenti.</string>
     <string name="volume">Volume</string>
     <string name="volume_levels">Tingkat volume</string>
     <string name="volume_levels_phone">%1$s, seperti di ponsel</string>

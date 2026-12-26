@@ -142,7 +142,10 @@
     <string name="equaliser">Korektor</string>
     <string name="reset">Resetuj</string>
     <string name="same_volume">Ta sama głośność wszystkich utworów</string>
-    <string name="same_volume_detail">Dla plików ze znacznikami ReplayGain</string>
+    <string name="same_volume_detail">Ciche i głośne utwory są odtwarzane mniej więcej na tym samym poziomie</string>
+    <string name="measured">Zmierzone utwory</string>
+    <string name="measured_detail">Pliki bez informacji o głośności są mierzone podczas ładowania telefonu. Dotknij, aby zrobić to teraz.</string>
+    <string name="measured_stop">Trwa pomiar. Dotknij, aby zatrzymać.</string>
     <string name="volume">Głośność</string>
     <string name="volume_levels">Poziomy głośności</string>
     <string name="volume_levels_phone">%1$s, jak w telefonie</string>

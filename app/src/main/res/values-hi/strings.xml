@@ -142,7 +142,10 @@
     <string name="equaliser">इक्वलाइज़र</string>
     <string name="reset">रीसेट करें</string>
     <string name="same_volume">सभी गानों की एक जैसी आवाज़</string>
-    <string name="same_volume_detail">उन फ़ाइलों के लिए जिनमें ReplayGain टैग हैं</string>
+    <string name="same_volume_detail">धीमे और तेज़ ट्रैक लगभग एक ही स्तर पर बजते हैं</string>
+    <string name="measured">मापे गए ट्रैक</string>
+    <string name="measured_detail">जिन फ़ाइलों में वॉल्यूम की जानकारी नहीं है, वे फ़ोन चार्ज होते समय मापी जाती हैं। अभी मापने के लिए टैप करें।</string>
+    <string name="measured_stop">मापा जा रहा है। रोकने के लिए टैप करें।</string>
     <string name="volume">वॉल्यूम</string>
     <string name="volume_levels">वॉल्यूम के स्तर</string>
     <string name="volume_levels_phone">%1$s, फ़ोन की तरह</string>

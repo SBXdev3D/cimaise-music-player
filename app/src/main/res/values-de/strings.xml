@@ -142,7 +142,10 @@
     <string name="equaliser">Equalizer</string>
     <string name="reset">Zurücksetzen</string>
     <string name="same_volume">Gleiche Lautstärke für alle Titel</string>
-    <string name="same_volume_detail">Für Dateien mit ReplayGain-Tags</string>
+    <string name="same_volume_detail">Leise und laute Titel werden etwa gleich laut gespielt</string>
+    <string name="measured">Gemessene Titel</string>
+    <string name="measured_detail">Dateien ohne Angabe ihrer Lautstärke werden beim Laden des Telefons gemessen. Tippen, um es jetzt zu tun.</string>
+    <string name="measured_stop">Messung läuft. Zum Anhalten tippen.</string>
     <string name="volume">Lautstärke</string>
     <string name="volume_levels">Lautstärkestufen</string>
     <string name="volume_levels_phone">%1$s, wie beim Telefon</string>

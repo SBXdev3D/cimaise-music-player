@@ -142,7 +142,10 @@
     <string name="equaliser">Equalizer</string>
     <string name="reset">Herstellen</string>
     <string name="same_volume">Zelfde volume voor alle nummers</string>
-    <string name="same_volume_detail">Voor bestanden met ReplayGain-tags</string>
+    <string name="same_volume_detail">Zachte en luide nummers klinken ongeveer even hard</string>
+    <string name="measured">Gemeten nummers</string>
+    <string name="measured_detail">Bestanden die hun volume niet vermelden worden gemeten terwijl de telefoon oplaadt. Tik om het nu te doen.</string>
+    <string name="measured_stop">Bezig met meten. Tik om te stoppen.</string>
     <string name="volume">Volume</string>
     <string name="volume_levels">Volumeniveaus</string>
     <string name="volume_levels_phone">%1$s, zoals op de telefoon</string>

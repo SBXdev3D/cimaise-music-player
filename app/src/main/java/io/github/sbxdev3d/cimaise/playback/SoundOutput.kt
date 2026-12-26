@@ -2,6 +2,7 @@ package io.github.sbxdev3d.cimaise.playback
 
 import android.content.Context
 import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Metadata
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
@@ -11,16 +12,19 @@ import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
-import androidx.media3.extractor.metadata.id3.InternalFrame
-import androidx.media3.extractor.metadata.id3.TextInformationFrame
-import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import io.github.sbxdev3d.cimaise.data.CROSSFADES
+import io.github.sbxdev3d.cimaise.data.Loudness
+import io.github.sbxdev3d.cimaise.data.freeTags
 import io.github.sbxdev3d.cimaise.data.replayGain
 import java.nio.ByteBuffer
 
 /** Makes the player send its sound through [sound]. */
 @OptIn(UnstableApi::class)
-class SoundRenderers(context: Context, private val sound: SoundProcessor) : DefaultRenderersFactory(context) {
+class SoundRenderers(
+    context: Context,
+    private val sound: SoundProcessor,
+    private val loudness: Loudness,
+) : DefaultRenderersFactory(context) {
     override fun buildAudioSink(
         context: Context,
         enableFloatOutput: Boolean,
@@ -31,6 +35,7 @@ class SoundRenderers(context: Context, private val sound: SoundProcessor) : Defa
             .setAudioProcessors(arrayOf(sound))
             .build(),
         sound,
+        loudness,
     )
 }
 
@@ -53,7 +58,11 @@ private const val SPARE_MS = 7_000
 
 /** Tells [sound] which track comes next, and when playing goes on from another place. */
 @OptIn(UnstableApi::class)
-private class SoundOutput(output: AudioSink, private val sound: SoundProcessor) : ForwardingAudioSink(output) {
+private class SoundOutput(
+    output: AudioSink,
+    private val sound: SoundProcessor,
+    private val loudness: Loudness,
+) : ForwardingAudioSink(output) {
 
     /** Whether the player has moved on to a track whose sound has not come yet. */
     private var movedOn = false
@@ -79,10 +88,13 @@ private class SoundOutput(output: AudioSink, private val sound: SoundProcessor) 
         if (track != null) {
             sound.announce(
                 track,
-                replayGain(config.format.metadata.tags()),
+                replayGain(
+                    config.format.metadata.entries().freeTags(),
+                    config.timeline.itemOf(track)?.mediaId?.toLongOrNull()?.let(loudness::gain),
+                ),
                 config.format.sampleRate,
                 config.format.channelCount,
-                config.timeline.albumOf(track),
+                config.timeline.itemOf(track)?.albumId,
             )
         }
         super.configure(config)
@@ -97,22 +109,12 @@ private class SoundOutput(output: AudioSink, private val sound: SoundProcessor) 
         super.flush()
     }
 
-    private fun Timeline.albumOf(track: Any): Long? {
+    private fun Timeline.itemOf(track: Any): MediaItem? {
         val index = getIndexOfPeriod(track).takeIf { it >= 0 } ?: return null
         val window = getPeriod(index, Timeline.Period()).windowIndex
-        return getWindow(window, Timeline.Window()).mediaItem.albumId
+        return getWindow(window, Timeline.Window()).mediaItem
     }
 }
 
-/** The free tags of a file, however its format writes them. */
 @OptIn(UnstableApi::class)
-private fun Metadata?.tags(): List<Pair<String, String>> = this?.run {
-    (0 until length()).mapNotNull { index ->
-        when (val entry = get(index)) {
-            is TextInformationFrame -> entry.description?.let { it to entry.values.firstOrNull().orEmpty() }
-            is VorbisComment -> entry.key to entry.value
-            is InternalFrame -> entry.description to entry.text
-            else -> null
-        }
-    }
-}.orEmpty()
+private fun Metadata?.entries(): List<Metadata.Entry> = this?.run { (0 until length()).map(::get) }.orEmpty()

@@ -59,7 +59,7 @@ class PlaybackService : MediaLibraryService() {
         // Some formats, such as raw AAC, have no index. Without this they could not be seeked.
         val extractors = DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
         val sound = SoundProcessor().apply { settings = app.settings.sound.value }
-        val player = ExoPlayer.Builder(this, SoundRenderers(this, sound), DefaultMediaSourceFactory(this, extractors))
+        val player = ExoPlayer.Builder(this, SoundRenderers(this, sound, app.loudness), DefaultMediaSourceFactory(this, extractors))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)

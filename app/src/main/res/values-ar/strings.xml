@@ -142,7 +142,10 @@
     <string name="equaliser">موازن الصوت</string>
     <string name="reset">إعادة الضبط</string>
     <string name="same_volume">مستوى صوت واحد لكل المقاطع</string>
-    <string name="same_volume_detail">للملفات التي تحتوي على وسوم ReplayGain</string>
+    <string name="same_volume_detail">تُشغَّل المقاطع الهادئة والصاخبة عند المستوى نفسه تقريبًا</string>
+    <string name="measured">المقاطع المقيسة</string>
+    <string name="measured_detail">تُقاس الملفات التي لا تذكر مستوى صوتها أثناء شحن الهاتف. انقر للقيام بذلك الآن.</string>
+    <string name="measured_stop">جارٍ القياس. انقر للإيقاف.</string>
     <string name="volume">مستوى الصوت</string>
     <string name="volume_levels">عدد مستويات الصوت</string>
     <string name="volume_levels_phone">%1$s، كما في الهاتف</string>

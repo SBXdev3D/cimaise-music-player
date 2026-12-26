@@ -142,7 +142,10 @@
     <string name="equaliser">Equalizador</string>
     <string name="reset">Redefinir</string>
     <string name="same_volume">Mesmo volume em todas as faixas</string>
-    <string name="same_volume_detail">Para arquivos com tags ReplayGain</string>
+    <string name="same_volume_detail">Faixas baixas e altas tocam mais ou menos no mesmo nível</string>
+    <string name="measured">Faixas medidas</string>
+    <string name="measured_detail">Os arquivos que não indicam o seu volume são medidos enquanto o telefone carrega. Toque para fazer isso agora.</string>
+    <string name="measured_stop">Medindo. Toque para parar.</string>
     <string name="volume">Volume</string>
     <string name="volume_levels">Níveis de volume</string>
     <string name="volume_levels_phone">%1$s, como no telefone</string>

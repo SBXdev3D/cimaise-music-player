@@ -142,7 +142,10 @@
     <string name="equaliser">이퀄라이저</string>
     <string name="reset">초기화</string>
     <string name="same_volume">모든 곡을 같은 음량으로</string>
-    <string name="same_volume_detail">ReplayGain 태그가 있는 파일에 적용됩니다</string>
+    <string name="same_volume_detail">조용한 곡과 시끄러운 곡을 거의 같은 크기로 재생합니다</string>
+    <string name="measured">측정한 곡</string>
+    <string name="measured_detail">음량 정보가 없는 파일은 휴대전화를 충전하는 동안 측정합니다. 지금 측정하려면 탭하세요.</string>
+    <string name="measured_stop">측정 중입니다. 중지하려면 탭하세요.</string>
     <string name="volume">음량</string>
     <string name="volume_levels">음량 단계</string>
     <string name="volume_levels_phone">%1$s, 휴대전화와 동일</string>

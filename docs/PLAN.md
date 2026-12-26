@@ -189,8 +189,8 @@ Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html)
 - [x] Smaller steps for the volume buttons while Cimaise is on the screen: 2, 4 or 8 times more levels than the phone has
 - [x] A slider that appears with them, to set an exact level
 - [x] The same steps in the background and with the screen off, as an option
-- [ ] Tried on a real phone, with Bluetooth headphones and wired ones
-- [ ] The same volume for files without ReplayGain tags, measured on the phone
+- [x] Tried on a real phone, also with Bluetooth headphones
+- [x] The same volume for files without ReplayGain tags, measured while the phone charges
 
 *Done when* a song can be set exactly right without unlocking the phone.
 

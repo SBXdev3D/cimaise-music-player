@@ -142,7 +142,10 @@
     <string name="equaliser">イコライザー</string>
     <string name="reset">リセット</string>
     <string name="same_volume">すべての曲を同じ音量に</string>
-    <string name="same_volume_detail">ReplayGain タグのあるファイルが対象です</string>
+    <string name="same_volume_detail">音の小さい曲も大きい曲も、ほぼ同じ音量で再生します</string>
+    <string name="measured">測定済みの曲</string>
+    <string name="measured_detail">音量の情報がないファイルは、充電中に測定されます。今すぐ測定するにはタップしてください。</string>
+    <string name="measured_stop">測定中です。タップすると停止します。</string>
     <string name="volume">音量</string>
     <string name="volume_levels">音量の段階</string>
     <string name="volume_levels_phone">%1$s（スマートフォンと同じ）</string>

@@ -150,7 +150,10 @@
     <string name="equaliser">Equaliser</string>
     <string name="reset">Reset</string>
     <string name="same_volume">Same volume for all tracks</string>
-    <string name="same_volume_detail">For files that hold ReplayGain tags</string>
+    <string name="same_volume_detail">Quiet and loud tracks play at about the same level</string>
+    <string name="measured">Measured tracks</string>
+    <string name="measured_detail">Files that do not tell how loud they are get measured while the phone charges. Tap to do it now.</string>
+    <string name="measured_stop">Measuring. Tap to stop.</string>
     <string name="volume">Volume</string>
     <string name="volume_levels">Volume levels</string>
     <string name="volume_levels_phone">%1$s, as on the phone</string>

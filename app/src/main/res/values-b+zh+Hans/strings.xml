@@ -142,7 +142,10 @@
     <string name="equaliser">均衡器</string>
     <string name="reset">重置</string>
     <string name="same_volume">所有曲目音量一致</string>
-    <string name="same_volume_detail">适用于带有 ReplayGain 标签的文件</string>
+    <string name="same_volume_detail">让安静和响亮的歌曲以大致相同的音量播放</string>
+    <string name="measured">已测量的歌曲</string>
+    <string name="measured_detail">没有音量信息的文件会在手机充电时测量。点按可立即测量。</string>
+    <string name="measured_stop">正在测量。点按可停止。</string>
     <string name="volume">音量</string>
     <string name="volume_levels">音量级数</string>
     <string name="volume_levels_phone">%1$s，与手机相同</string>
