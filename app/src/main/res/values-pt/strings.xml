@@ -59,6 +59,8 @@
     <string name="cover">Capa</string>
     <string name="show_cover">Mostrar em tela cheia</string>
     <string name="close_cover">Fechar a capa</string>
+    <string name="lyrics">Letra</string>
+    <string name="play_from_here">Reproduzir a partir daqui</string>
     <string name="open_playlist">Abrir a playlist</string>
     <string name="track_position">Posição na faixa</string>
     <string name="position_of_duration">%1$s de %2$s</string>
@@ -164,6 +166,10 @@
     <string name="backup_failed">Não foi possível salvar o backup</string>
     <string name="backup_restored">Backup restaurado</string>
     <string name="backup_unreadable">Este arquivo não é um backup do Cimaise</string>
+    <string name="about">Sobre</string>
+    <string name="version">Versão</string>
+    <string name="build_date">Data de compilação</string>
+    <string name="by">Por %1$s</string>
     <string name="disc">Disco %1$d</string>
     <string name="various_artists">Vários artistas</string>
     <string name="unknown_band">Artista desconhecido</string>

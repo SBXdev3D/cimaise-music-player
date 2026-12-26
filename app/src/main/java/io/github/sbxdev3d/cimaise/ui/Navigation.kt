@@ -429,6 +429,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel) {
             isFavourite = playerState.current?.mediaId?.toLongOrNull() in favourites,
             onFavourite = playerState.current?.takeIf { it.isInLibrary }
                 ?.let { item -> { viewModel.toggleFavourite(item.toPlayedTrack()) } },
+            trackLyrics = viewModel.lyrics,
             onPlaylist = {
                 nav.openTab(Tab.Playlist)
                 scope.launch { sheet.settle(open = false) }

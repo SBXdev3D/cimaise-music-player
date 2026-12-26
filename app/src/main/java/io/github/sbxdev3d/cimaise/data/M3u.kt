@@ -1,8 +1,6 @@
 package io.github.sbxdev3d.cimaise.data
 
 import java.net.URLDecoder
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
 import java.text.Normalizer
 import kotlin.math.abs
 
@@ -48,13 +46,6 @@ fun decodeM3u(bytes: ByteArray): M3u {
         }
     }
     return M3u(name, entries)
-}
-
-/** Older files are not in UTF-8 but in the code of Windows. */
-private fun ByteArray.decodeText(): String = try {
-    Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(this)).toString()
-} catch (_: CharacterCodingException) {
-    toString(charset("windows-1252"))
 }
 
 /**

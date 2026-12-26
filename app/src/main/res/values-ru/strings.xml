@@ -59,6 +59,8 @@
     <string name="cover">Обложка</string>
     <string name="show_cover">Показать на весь экран</string>
     <string name="close_cover">Закрыть обложку</string>
+    <string name="lyrics">Текст песни</string>
+    <string name="play_from_here">Воспроизвести отсюда</string>
     <string name="open_playlist">Открыть плейлист</string>
     <string name="track_position">Позиция в треке</string>
     <string name="position_of_duration">%1$s из %2$s</string>
@@ -164,6 +166,10 @@
     <string name="backup_failed">Не удалось сохранить копию</string>
     <string name="backup_restored">Данные восстановлены</string>
     <string name="backup_unreadable">Этот файл не является копией Cimaise</string>
+    <string name="about">О приложении</string>
+    <string name="version">Версия</string>
+    <string name="build_date">Дата сборки</string>
+    <string name="by">Автор: %1$s</string>
     <string name="disc">Диск %1$d</string>
     <string name="various_artists">Разные артисты</string>
     <string name="unknown_band">Неизвестный артист</string>

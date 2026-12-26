@@ -1,3 +1,6 @@
+import java.time.LocalDate
+import java.time.ZoneOffset
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -6,6 +9,13 @@ plugins {
 }
 
 val appVersion = providers.gradleProperty("cimaise.version").get()
+
+/** Read again at each build, also when Gradle reuses the rest of its preparation. */
+abstract class BuildDate : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String = LocalDate.now(ZoneOffset.UTC).toString()
+}
+
+val buildDate = providers.of(BuildDate::class) {}
 
 // The signing key stays out of the repo: GitHub Actions gives its place through these variables.
 val signingKey: String? = providers.environmentVariable("CIMAISE_KEYSTORE").orNull
@@ -27,6 +37,7 @@ android {
             major * 10_000 + minor * 100 + patch
         }
         versionName = appVersion
+        buildConfigField("String", "BUILD_DATE", "\"${buildDate.get()}\"")
     }
 
     signingConfigs {
@@ -63,6 +74,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }

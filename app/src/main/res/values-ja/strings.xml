@@ -59,6 +59,8 @@
     <string name="cover">ジャケット</string>
     <string name="show_cover">全画面で表示</string>
     <string name="close_cover">ジャケットを閉じる</string>
+    <string name="lyrics">歌詞</string>
+    <string name="play_from_here">ここから再生</string>
     <string name="open_playlist">再生リストを開く</string>
     <string name="track_position">再生位置</string>
     <string name="position_of_duration">%1$s / %2$s</string>
@@ -164,6 +166,10 @@
     <string name="backup_failed">バックアップを保存できませんでした</string>
     <string name="backup_restored">バックアップを復元しました</string>
     <string name="backup_unreadable">Cimaise のバックアップではないファイルです</string>
+    <string name="about">このアプリについて</string>
+    <string name="version">バージョン</string>
+    <string name="build_date">ビルド日</string>
+    <string name="by">作者: %1$s</string>
     <string name="disc">ディスク %1$d</string>
     <string name="various_artists">さまざまなアーティスト</string>
     <string name="unknown_band">不明なアーティスト</string>

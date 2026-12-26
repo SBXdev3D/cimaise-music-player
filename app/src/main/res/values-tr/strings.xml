@@ -59,6 +59,8 @@
     <string name="cover">Kapak</string>
     <string name="show_cover">Tam ekran göster</string>
     <string name="close_cover">Kapağı kapat</string>
+    <string name="lyrics">Şarkı sözleri</string>
+    <string name="play_from_here">Buradan çal</string>
     <string name="open_playlist">Çalma listesini aç</string>
     <string name="track_position">Parçadaki konum</string>
     <string name="position_of_duration">%1$s / %2$s</string>
@@ -164,6 +166,10 @@
     <string name="backup_failed">Yedek kaydedilemedi</string>
     <string name="backup_restored">Yedek geri yüklendi</string>
     <string name="backup_unreadable">Bu dosya bir Cimaise yedeği değil</string>
+    <string name="about">Hakkında</string>
+    <string name="version">Sürüm</string>
+    <string name="build_date">Derleme tarihi</string>
+    <string name="by">Yapan: %1$s</string>
     <string name="disc">Disk %1$d</string>
     <string name="various_artists">Çeşitli sanatçılar</string>
     <string name="unknown_band">Bilinmeyen sanatçı</string>

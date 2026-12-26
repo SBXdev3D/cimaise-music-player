@@ -59,6 +59,8 @@
     <string name="cover">封面</string>
     <string name="show_cover">全屏显示</string>
     <string name="close_cover">关闭封面</string>
+    <string name="lyrics">歌词</string>
+    <string name="play_from_here">从此处播放</string>
     <string name="open_playlist">打开播放列表</string>
     <string name="track_position">播放位置</string>
     <string name="position_of_duration">%1$s，共 %2$s</string>
@@ -164,6 +166,10 @@
     <string name="backup_failed">无法保存备份</string>
     <string name="backup_restored">备份已恢复</string>
     <string name="backup_unreadable">此文件不是 Cimaise 备份</string>
+    <string name="about">关于</string>
+    <string name="version">版本</string>
+    <string name="build_date">构建日期</string>
+    <string name="by">作者：%1$s</string>
     <string name="disc">第 %1$d 张</string>
     <string name="various_artists">群星</string>
     <string name="unknown_band">未知艺人</string>

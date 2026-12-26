@@ -59,6 +59,8 @@
     <string name="cover">Hoes</string>
     <string name="show_cover">Op volledig scherm tonen</string>
     <string name="close_cover">Hoes sluiten</string>
+    <string name="lyrics">Songtekst</string>
+    <string name="play_from_here">Vanaf hier afspelen</string>
     <string name="open_playlist">Playlist openen</string>
     <string name="track_position">Positie in nummer</string>
     <string name="position_of_duration">%1$s van %2$s</string>
@@ -164,6 +166,10 @@
     <string name="backup_failed">De back-up kon niet worden opgeslagen</string>
     <string name="backup_restored">Back-up teruggezet</string>
     <string name="backup_unreadable">Dit bestand is geen back-up van Cimaise</string>
+    <string name="about">Over</string>
+    <string name="version">Versie</string>
+    <string name="build_date">Builddatum</string>
+    <string name="by">Door %1$s</string>
     <string name="disc">Disc %1$d</string>
     <string name="various_artists">Diverse artiesten</string>
     <string name="unknown_band">Onbekende artiest</string>
