@@ -53,7 +53,9 @@ data class Backup(
                 .put("crossfadeSeconds", settings.sound.crossfadeSeconds)
                 .put("equaliser", JSONArray(settings.sound.equaliser))
                 .put("volumeCuts", settings.volume.cuts)
-                .put("volumeInBackground", settings.volume.inBackground),
+                .put("volumeInBackground", settings.volume.inBackground)
+                .put("exhibitionWall", settings.exhibition.wall)
+                .put("exhibitionClock", settings.exhibition.clock),
         )
         .put(
             "tracks",
@@ -126,6 +128,11 @@ data class Backup(
                             settings.optInt("volumeCuts", 4),
                             settings.optBoolean("volumeInBackground"),
                         ).checked(),
+                        // Not there before version 0.20.0.
+                        exhibition = ExhibitionSettings(
+                            settings.optBoolean("exhibitionWall", true),
+                            settings.optBoolean("exhibitionClock", true),
+                        ),
                     ),
                     plays = root.getJSONArray("plays").objects().map {
                         Play(

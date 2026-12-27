@@ -193,6 +193,23 @@
     <string name="minutes">%1$d د</string>
     <string name="under_a_minute">أقل من دقيقة</string>
 
+    <string name="exhibition">معرض</string>
+    <string name="exhibition_detail">غلاف المقطع الجاري تشغيله، معلَّقًا كلوحة.</string>
+    <string name="exhibition_start">ابدأ الآن</string>
+    <string name="while_charging">أثناء شحن الهاتف</string>
+    <string name="screen_saver">تعيين كشاشة توقف</string>
+    <string name="screen_saver_detail">يفتح إعدادات الهاتف. اختر Cimaise هناك، والبدء أثناء الشحن.</string>
+    <string name="nothing_plays">عندما لا يُشغَّل شيء</string>
+    <string name="show_wall">جدار من الأغلفة</string>
+    <string name="show_one">غلاف واحد في كل مرة</string>
+    <string name="clock">الساعة</string>
+    <string name="clock_shown">ظاهرة</string>
+    <string name="clock_hidden">مخفية</string>
+    <string name="show_controls">إظهار عناصر التحكم</string>
+    <string name="track_of">المقطع %1$d من %2$d</string>
+    <string name="position_of">%1$s من %2$s</string>
+    <string name="last_played">آخر تشغيل: %s</string>
+    <string name="album_never_played">لم يُشغَّل قط</string>
     <plurals name="album_count">
         <item quantity="zero">لا ألبومات</item>
         <item quantity="one">ألبوم واحد</item>

@@ -18,7 +18,7 @@ class BackupTest {
     private val backup = Backup(
         SettingsCopy(
             ThemeChoice.Dark, CoverSize.Small, 60, setOf("Ringtones", ""), SoundSettings(true, 4, listOf(3, 0, -12, 12, 1)),
-            VolumeSettings(8, inBackground = true),
+            VolumeSettings(8, inBackground = true), ExhibitionSettings(wall = false, clock = false),
         ),
         plays = listOf(play(1), play(2), play(3)),
         tracks = listOf(PlayedTrack(harbour), PlayedTrack(wind)),

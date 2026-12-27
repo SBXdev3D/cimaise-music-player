@@ -48,6 +48,7 @@ import java.util.Date
 fun SettingsScreen(
     theme: ThemeChoice,
     onTheme: (ThemeChoice) -> Unit,
+    onExhibition: () -> Unit,
     minSeconds: Int,
     onMinSeconds: (Int) -> Unit,
     sound: SoundSettings,
@@ -85,6 +86,12 @@ fun SettingsScreen(
             theme,
             onTheme,
         )
+        LineRow(onClick = onExhibition) {
+            Column(Modifier.padding(vertical = 10.dp)) {
+                OneLine(stringResource(R.string.exhibition))
+                Explanation(stringResource(R.string.exhibition_detail))
+            }
+        }
         SectionTitle(R.string.sound, Modifier.padding(top = 28.dp))
         LineRow(onClick = onEqualiser) {
             OneLine(stringResource(R.string.equaliser), Modifier.weight(1f))
@@ -234,7 +241,7 @@ private fun MeasuringRow(measuring: Measuring, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Explanation(text: String, modifier: Modifier = Modifier) {
+internal fun Explanation(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
@@ -244,7 +251,7 @@ private fun Explanation(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun <T> Choices(
+internal fun <T> Choices(
     @StringRes title: Int,
     options: List<Pair<T, String>>,
     selected: T,

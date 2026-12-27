@@ -34,6 +34,7 @@ data class SettingsCopy(
     val excludedFolders: Set<String> = emptySet(),
     val sound: SoundSettings = SoundSettings(),
     val volume: VolumeSettings = VolumeSettings(),
+    val exhibition: ExhibitionSettings = ExhibitionSettings(),
 )
 
 class Settings(context: Context) {
@@ -70,6 +71,19 @@ class Settings(context: Context) {
         VolumeSettings(prefs.getInt(VOLUME_CUTS, 4), prefs.getBoolean(VOLUME_IN_BACKGROUND, false)).checked(),
     )
     val volume: StateFlow<VolumeSettings> = _volume
+
+    private val _exhibition = MutableStateFlow(
+        ExhibitionSettings(prefs.getBoolean(EXHIBITION_WALL, true), prefs.getBoolean(EXHIBITION_CLOCK, true)),
+    )
+    val exhibition: StateFlow<ExhibitionSettings> = _exhibition
+
+    fun setExhibition(exhibition: ExhibitionSettings) {
+        prefs.edit {
+            putBoolean(EXHIBITION_WALL, exhibition.wall)
+            putBoolean(EXHIBITION_CLOCK, exhibition.clock)
+        }
+        _exhibition.value = exhibition
+    }
 
     /** How far the volume is below the phone's own step, from 0 to 1. */
     var volumePart: Float
@@ -116,7 +130,15 @@ class Settings(context: Context) {
     fun setFolderIncluded(folder: String, included: Boolean) =
         setExcludedFolders(_excludedFolders.value.let { if (included) it - folder else it + folder })
 
-    fun copy() = SettingsCopy(theme.value, coverSize.value, minSeconds.value, excludedFolders.value, sound.value, volume.value)
+    fun copy() = SettingsCopy(
+        theme.value,
+        coverSize.value,
+        minSeconds.value,
+        excludedFolders.value,
+        sound.value,
+        volume.value,
+        exhibition.value,
+    )
 
     fun restore(copy: SettingsCopy) {
         setTheme(copy.theme)
@@ -125,6 +147,7 @@ class Settings(context: Context) {
         setExcludedFolders(copy.excludedFolders)
         setSound(copy.sound)
         setVolume(copy.volume)
+        setExhibition(copy.exhibition)
     }
 
     private fun setExcludedFolders(excluded: Set<String>) {
@@ -143,6 +166,8 @@ class Settings(context: Context) {
         const val VOLUME_CUTS = "volume_cuts"
         const val VOLUME_IN_BACKGROUND = "volume_in_background"
         const val VOLUME_PART = "volume_part"
+        const val EXHIBITION_WALL = "exhibition_wall"
+        const val EXHIBITION_CLOCK = "exhibition_clock"
         const val MIN_SECONDS = "min_seconds"
     }
 }

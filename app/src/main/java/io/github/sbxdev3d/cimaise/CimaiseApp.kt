@@ -4,6 +4,7 @@ import android.app.Application
 import io.github.sbxdev3d.cimaise.data.AutoBackup
 import io.github.sbxdev3d.cimaise.data.BackupFiles
 import io.github.sbxdev3d.cimaise.data.CimaiseDatabase
+import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.Loudness
 import io.github.sbxdev3d.cimaise.data.MusicLibrary
 import io.github.sbxdev3d.cimaise.data.PlaylistFiles
@@ -34,13 +35,14 @@ class CimaiseApp : Application() {
     val backups by lazy { BackupFiles(this, settings, plays, playlists, positions, library) }
     val autoBackup by lazy { AutoBackup(this, backups) }
 
+    /** For what runs without the screens. Null when the access to the music was taken back. */
+    suspend fun readLibrary(): Library? = try {
+        library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value).library
+    } catch (_: SecurityException) {
+        null
+    }
+
     suspend fun measureLoudness() {
-        val tracks = try {
-            library.load(settings.minSeconds.value * 1000L, settings.excludedFolders.value).library.allTracks
-        } catch (_: SecurityException) {
-            // The access to the music was taken back.
-            return
-        }
-        loudness.measure(tracks)
+        loudness.measure(readLibrary()?.allTracks ?: return)
     }
 }

@@ -1,5 +1,6 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.ThemeChoice
 
 private val Light = lightColorScheme(
     primary = Color(0xFF14171A),
@@ -76,4 +78,11 @@ private val Type = Typography(
 @Composable
 fun CimaiseTheme(dark: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (dark) Dark else Light, typography = Type, content = content)
+}
+
+@Composable
+fun ThemeChoice.isDark(): Boolean = when (this) {
+    ThemeChoice.System -> isSystemInDarkTheme()
+    ThemeChoice.Light -> false
+    ThemeChoice.Dark -> true
 }

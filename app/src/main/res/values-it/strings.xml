@@ -193,6 +193,23 @@
     <string name="minutes">%1$d min</string>
     <string name="under_a_minute">&lt; 1 min</string>
 
+    <string name="exhibition">Mostra</string>
+    <string name="exhibition_detail">La copertina del brano in riproduzione, appesa come un quadro.</string>
+    <string name="exhibition_start">Avvia ora</string>
+    <string name="while_charging">Mentre il telefono è in carica</string>
+    <string name="screen_saver">Imposta come salvaschermo</string>
+    <string name="screen_saver_detail">Apre le impostazioni del telefono. Scegli lì Cimaise e l’avvio durante la ricarica.</string>
+    <string name="nothing_plays">Quando non c’è musica</string>
+    <string name="show_wall">Una parete di copertine</string>
+    <string name="show_one">Una copertina alla volta</string>
+    <string name="clock">Orologio</string>
+    <string name="clock_shown">Visibile</string>
+    <string name="clock_hidden">Nascosto</string>
+    <string name="show_controls">Mostra i comandi</string>
+    <string name="track_of">Brano %1$d di %2$d</string>
+    <string name="position_of">%1$s di %2$s</string>
+    <string name="last_played">Ultimo ascolto: %s</string>
+    <string name="album_never_played">Mai ascoltato</string>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
         <item quantity="many">%d di album</item>

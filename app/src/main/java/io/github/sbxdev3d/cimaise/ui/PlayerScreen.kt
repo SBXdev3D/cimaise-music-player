@@ -1,6 +1,9 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import android.os.Build
 import android.os.SystemClock
+import android.view.Window
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Spring
@@ -334,7 +337,7 @@ fun PlayerSheet(
  * move between the layouts of a foldable phone, register at the very end of the first pass.
  */
 @Composable
-private fun TopBackHandler(enabled: Boolean = true, onBack: () -> Unit) {
+internal fun TopBackHandler(enabled: Boolean = true, onBack: () -> Unit) {
     var othersReady by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { othersReady = true }
     if (othersReady) BackHandler(enabled, onBack)
@@ -454,15 +457,29 @@ private fun CoverAlone(albumId: Long, shown: Boolean, from: Rect, onClose: () ->
 
 /** They come back for a moment with a swipe from the edge. */
 @Composable
-private fun HideSystemBars(hidden: Boolean) {
+internal fun HideSystemBars(hidden: Boolean) {
     val window = LocalActivity.current?.window ?: return
     if (!hidden) return
     DisposableEffect(window) {
         val bars = WindowCompat.getInsetsController(window, window.decorView)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         bars.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose { bars.show(WindowInsetsCompat.Type.systemBars()) }
+        val before = window.fillCutout()
+        onDispose {
+            bars.show(WindowInsetsCompat.Type.systemBars())
+            if (before != null) window.fillCutout(before)
+        }
     }
+}
+
+/** Without this, a full screen has a black band beside the camera. Returns how it was. */
+internal fun Window.fillCutout(mode: Int? = null): Int? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+    val before = attributes.layoutInDisplayCutoutMode
+    attributes = attributes.apply {
+        layoutInDisplayCutoutMode = mode ?: WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    }
+    return before
 }
 
 @Composable

@@ -28,6 +28,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Sound:** equaliser, the same volume for all tracks (from their ReplayGain tags, or measured on the phone), crossfade between tracks, and playback speed from 0.75× to 2×
 - **Foldable phones:** open, the library and the player side by side; half open on a table, the cover and lyrics above the fold and the buttons below it
 - **Precise volume:** up to eight times more levels than the phone's own, with the volume buttons or a slider, and also in the background if you wish
+- **Exhibition mode:** the cover of the track being played hung like a framed picture, or a wall of covers when nothing plays, with a clock. Also as Android's screen saver
 - **Widget:** cover, title, Play and Next on the home screen
 - **Files:** play a file opened from another app, share a track, see its format and size, or delete it from the phone
 - **In the car and by voice:** albums, bands and saved playlists in Android Auto, and "Play … on Cimaise" with the phone's assistant

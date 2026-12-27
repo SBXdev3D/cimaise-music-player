@@ -193,6 +193,23 @@
     <string name="minutes">%1$d dk</string>
     <string name="under_a_minute">&lt; 1 dk</string>
 
+    <string name="exhibition">Sergi</string>
+    <string name="exhibition_detail">Çalan parçanın kapağı, bir tablo gibi asılı.</string>
+    <string name="exhibition_start">Şimdi başlat</string>
+    <string name="while_charging">Telefon şarj olurken</string>
+    <string name="screen_saver">Ekran koruyucu yap</string>
+    <string name="screen_saver_detail">Telefonun ayarlarını açar. Orada Cimaise’i ve şarj olurken başlamasını seçin.</string>
+    <string name="nothing_plays">Hiçbir şey çalmazken</string>
+    <string name="show_wall">Kapaklardan bir duvar</string>
+    <string name="show_one">Her seferinde bir kapak</string>
+    <string name="clock">Saat</string>
+    <string name="clock_shown">Görünür</string>
+    <string name="clock_hidden">Gizli</string>
+    <string name="show_controls">Denetimleri göster</string>
+    <string name="track_of">Parça %1$d / %2$d</string>
+    <string name="position_of">%1$s / %2$s</string>
+    <string name="last_played">Son dinleme: %s</string>
+    <string name="album_never_played">Hiç dinlenmedi</string>
     <plurals name="album_count">
         <item quantity="one">%d albüm</item>
         <item quantity="other">%d albüm</item>

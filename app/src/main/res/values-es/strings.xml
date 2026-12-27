@@ -193,6 +193,23 @@
     <string name="minutes">%1$d min</string>
     <string name="under_a_minute">&lt; 1 min</string>
 
+    <string name="exhibition">Exposición</string>
+    <string name="exhibition_detail">La portada de la pista en curso, colgada como un cuadro.</string>
+    <string name="exhibition_start">Empezar ahora</string>
+    <string name="while_charging">Mientras el teléfono se carga</string>
+    <string name="screen_saver">Usar como salvapantallas</string>
+    <string name="screen_saver_detail">Abre los ajustes del teléfono. Elige allí Cimaise y que empiece durante la carga.</string>
+    <string name="nothing_plays">Cuando no suena nada</string>
+    <string name="show_wall">Una pared de portadas</string>
+    <string name="show_one">Una portada cada vez</string>
+    <string name="clock">Reloj</string>
+    <string name="clock_shown">Visible</string>
+    <string name="clock_hidden">Oculto</string>
+    <string name="show_controls">Mostrar los controles</string>
+    <string name="track_of">Pista %1$d de %2$d</string>
+    <string name="position_of">%1$s de %2$s</string>
+    <string name="last_played">Última escucha: %s</string>
+    <string name="album_never_played">Nunca escuchado</string>
     <plurals name="album_count">
         <item quantity="one">%d álbum</item>
         <item quantity="many">%d de álbumes</item>

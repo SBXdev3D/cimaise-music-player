@@ -193,6 +193,23 @@
     <string name="minutes">%1$d мин</string>
     <string name="under_a_minute">&lt; 1 мин</string>
 
+    <string name="exhibition">Выставка</string>
+    <string name="exhibition_detail">Обложка текущего трека, висящая на стене как картина.</string>
+    <string name="exhibition_start">Запустить сейчас</string>
+    <string name="while_charging">Во время зарядки телефона</string>
+    <string name="screen_saver">Сделать заставкой</string>
+    <string name="screen_saver_detail">Открывает настройки телефона. Выберите там Cimaise и запуск во время зарядки.</string>
+    <string name="nothing_plays">Когда ничего не играет</string>
+    <string name="show_wall">Стена из обложек</string>
+    <string name="show_one">По одной обложке</string>
+    <string name="clock">Часы</string>
+    <string name="clock_shown">Показаны</string>
+    <string name="clock_hidden">Скрыты</string>
+    <string name="show_controls">Показать управление</string>
+    <string name="track_of">Трек %1$d из %2$d</string>
+    <string name="position_of">%1$s из %2$s</string>
+    <string name="last_played">Последнее прослушивание: %s</string>
+    <string name="album_never_played">Ещё не прослушано</string>
     <plurals name="album_count">
         <item quantity="one">%d альбом</item>
         <item quantity="few">%d альбома</item>
