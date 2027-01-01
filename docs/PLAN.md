@@ -257,10 +257,10 @@ Tried first on real music, before any screen is built. If the matches are poor, 
 | MediaStore, no second index | Android already indexes the files, so nothing can get out of sync. Revisit only if milestone 5 shows it is too slow. |
 | Room | Listening history |
 | Coil | Loads and caches covers |
+| Apache License 2.0 | Anyone may reuse the code, and contributors grant their patents |
 | One module, no dependency injection library | The app is small. `CimaiseApp` holds the shared objects. |
 
 ## Still to decide
 
-- **Licence:** GPL-3.0, Apache-2.0, or closed source. Until one is added, all rights are reserved.
 - **Package name:** `io.github.sbxdev3d.cimaise` for now. It can't change after the first Google Play release.
 - **Pronunciation and store title:** "Cimaise: Music Player" is suggested, since the word is little known.

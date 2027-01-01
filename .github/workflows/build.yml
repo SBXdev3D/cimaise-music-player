@@ -1,7 +1,12 @@
 name: Build
 
-# Only by hand (Actions > Build > Run workflow), to spare the account's minutes. On main it also makes a release.
-on: workflow_dispatch
+# Checks each pull request, and makes a release after each merge to main. Can also be started by hand.
+# Keep pull_request, never pull_request_target: anyone can open one, and it must not reach the signing key.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

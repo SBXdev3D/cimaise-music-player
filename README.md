@@ -53,7 +53,7 @@ You need a recent Android Studio, or JDK 17+ and the Android SDK.
 ./gradlew testDebugUnitTest
 ```
 
-Nothing runs by itself on GitHub: run the tests, lint and build on your computer before each merge. GitHub Actions can also run them, when started by hand under **Actions > Build > Run workflow**. Each run keeps a debug APK for 14 days, under **Actions > Build > Artifacts**.
+GitHub Actions runs the tests, lint and build for each pull request and after each merge to `main`. They can also be started by hand, under **Actions > Build > Run workflow**. Each run keeps a debug APK for 14 days, under **Actions > Build > Artifacts**.
 
 Runs on Android 8.0 (API 26) and later.
 
@@ -70,7 +70,7 @@ An emulator only tells whether a change helps or not. For real numbers, use a ph
 
 ## Releases
 
-Every merge to `main` gets a [release](../../releases) with its APK. It does not come by itself: run the **Build** workflow by hand on `main`, or build the APK on your computer with the version that `git tag | .github/next-version.sh` prints, and publish it as `v` and that version. The last number goes up by itself. To start a new series, such as 0.3.0, change `cimaise.version` in `gradle.properties`.
+Every merge to `main` gets a [release](../../releases) with its APK, made by the **Build** workflow once the checks pass. The last number goes up by itself. To start a new series, such as 0.3.0, change `cimaise.version` in `gradle.properties`.
 
 Releases need a signing key, and hold a debug build until there is one. [docs/SIGNING.md](docs/SIGNING.md) explains how to create the key, build the signed app and move a phone to it.
 
@@ -87,6 +87,10 @@ Kotlin, Jetpack Compose, Media3, Room and Coil, in one module:
 - The library comes from Android's MediaStore each time the app opens, so there is no second index to keep in sync.
 - A track counts as played after 30 seconds, or half of it if it is shorter than a minute. Only time spent listening is counted, not pauses.
 - Design: white space, fine lines, small corners, and colour only from the covers.
+
+## Licence
+
+Copyright 2026 SBXDev. Under the [Apache License 2.0](LICENSE): you may use, change and share Cimaise, also commercially, if you keep the copyright and licence notices and say what you changed.
 
 ## Credits
 
