@@ -10,6 +10,8 @@ import io.github.sbxdev3d.cimaise.data.MusicLibrary
 import io.github.sbxdev3d.cimaise.data.PlaylistFiles
 import io.github.sbxdev3d.cimaise.data.PlaylistStore
 import io.github.sbxdev3d.cimaise.data.Settings
+import io.github.sbxdev3d.cimaise.data.SoundPrints
+import io.github.sbxdev3d.cimaise.data.Track
 import io.github.sbxdev3d.cimaise.playback.Volume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +29,7 @@ class CimaiseApp : Application() {
     val playlistStore by lazy { PlaylistStore(this, scope) }
     val library by lazy { MusicLibrary(this) }
     val loudness by lazy { Loudness(this) }
+    val soundPrints by lazy { SoundPrints(this) }
     private val database by lazy { CimaiseDatabase.create(this) }
     val plays by lazy { database.plays() }
     val playlists by lazy { database.playlists() }
@@ -45,4 +48,11 @@ class CimaiseApp : Application() {
     suspend fun measureLoudness() {
         loudness.measure(readLibrary()?.allTracks ?: return)
     }
+
+    suspend fun listenToTracks() {
+        soundPrints.measure(music(readLibrary() ?: return))
+    }
+
+    /** Nobody asks for more like an audiobook. */
+    fun music(library: Library): List<Track> = library.allTracks.filter { !it.isSpoken }
 }

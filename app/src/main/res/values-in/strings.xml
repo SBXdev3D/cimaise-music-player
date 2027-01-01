@@ -210,6 +210,11 @@
     <string name="position_of">%1$s dari %2$s</string>
     <string name="last_played">Terakhir diputar: %s</string>
     <string name="album_never_played">Belum pernah diputar</string>
+    <string name="more_like">Lagu lain seperti ini</string>
+    <string name="listened_to">Lagu yang didengarkan</string>
+    <string name="listened_to_detail">Cimaise mendengarkan file saat ponsel diisi daya, untuk menemukan yang terdengar mirip. Ketuk untuk melakukannya sekarang.</string>
+    <string name="listen_first">Cimaise belum mendengarkan cukup banyak lagu. Biarkan ponsel mengisi daya, atau mulai di setelan.</string>
+    <string name="not_heard">Lagu ini tidak dapat dibandingkan dengan yang lain</string>
     <plurals name="album_count">
         <item quantity="other">%d album</item>
     </plurals>

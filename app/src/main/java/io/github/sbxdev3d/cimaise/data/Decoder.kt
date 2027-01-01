@@ -16,10 +16,16 @@ private const val WAIT_US = 10_000L
 private const val MAX_WAITS = 1_000
 
 /**
- * Turns the start of an audio file, up to [untilUs], into sound for a [LoudnessMeter]. [goOn] is asked often, and can
- * throw to stop. Throws [IOException] or a [RuntimeException] when the file cannot be read.
+ * Turns a part of an audio file into sound for what [listener] makes, from the rate and the number of channels. [goOn]
+ * is asked often, and can throw to stop. Throws [IOException] or a [RuntimeException] when the file cannot be read.
  */
-internal fun measure(context: Context, file: Uri, untilUs: Long, goOn: () -> Unit): LoudnessMeter {
+internal fun <T : SoundListener> listen(
+    context: Context,
+    file: Uri,
+    partUs: LongRange,
+    goOn: () -> Unit,
+    listener: (Int, Int) -> T,
+): T {
     val extractor = MediaExtractor()
     var codec: MediaCodec? = null
     try {
@@ -27,11 +33,12 @@ internal fun measure(context: Context, file: Uri, untilUs: Long, goOn: () -> Uni
         val (index, format) = (0 until extractor.trackCount).map { it to extractor.getTrackFormat(it) }
             .firstOrNull { (_, format) -> format.kind.startsWith("audio/") } ?: throw IOException("No sound")
         extractor.selectTrack(index)
+        if (partUs.first > 0) extractor.seekTo(partUs.first, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
         val decoder = MediaCodec.createDecoderByType(format.kind).also { codec = it }
         decoder.configure(format, null, null, 0)
         decoder.start()
 
-        var meter: LoudnessMeter? = null
+        var heard: T? = null
         var encoding = AudioFormat.ENCODING_PCM_16BIT
         val info = MediaCodec.BufferInfo()
         var allIn = false
@@ -42,7 +49,7 @@ internal fun measure(context: Context, file: Uri, untilUs: Long, goOn: () -> Uni
                 val input = decoder.dequeueInputBuffer(0)
                 if (input >= 0) {
                     val size = extractor.readSampleData(decoder.getInputBuffer(input)!!, 0)
-                    allIn = size < 0 || extractor.sampleTime > untilUs
+                    allIn = size < 0 || extractor.sampleTime > partUs.last
                     if (allIn) {
                         decoder.queueInputBuffer(input, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                     } else {
@@ -60,8 +67,8 @@ internal fun measure(context: Context, file: Uri, untilUs: Long, goOn: () -> Uni
                     AudioFormat.ENCODING_PCM_16BIT
                 }
                 // Told again by some decoders, with nothing new.
-                if (meter == null) {
-                    meter = LoudnessMeter(
+                if (heard == null) {
+                    heard = listener(
                         sound.getInteger(MediaFormat.KEY_SAMPLE_RATE),
                         sound.getInteger(MediaFormat.KEY_CHANNEL_COUNT),
                     )
@@ -75,11 +82,11 @@ internal fun measure(context: Context, file: Uri, untilUs: Long, goOn: () -> Uni
             if (info.size > 0) {
                 val sound = decoder.getOutputBuffer(output)!!
                 sound.position(info.offset).limit(info.offset + info.size)
-                val listener = meter ?: throw IOException("No format")
-                readSamples(sound, encoding) { listener.add(it) }
+                val ear = heard ?: throw IOException("No format")
+                readSamples(sound, encoding) { ear.add(it) }
             }
             decoder.releaseOutputBuffer(output, false)
-            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return meter ?: throw IOException("No sound")
+            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return heard ?: throw IOException("No sound")
         }
         throw IOException("The decoder has stopped")
     } finally {

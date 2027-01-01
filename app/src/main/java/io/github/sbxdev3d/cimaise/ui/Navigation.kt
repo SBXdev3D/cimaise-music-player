@@ -183,6 +183,7 @@ fun CimaiseNavigation(
             save = { tracks -> saving = tracks.map(::PlayedTrack) },
             favourites = favourites,
             toggleFavourite = { viewModel.toggleFavourite(PlayedTrack(it)) },
+            moreLike = viewModel::playMoreLike,
             share = { context.startActivity(viewModel.files.sharing(it)) },
             details = viewModel::showDetails,
             delete = { delete(it) },
@@ -516,6 +517,7 @@ fun CimaiseNavigation(
                 val sound by viewModel.settings.sound.collectAsStateWithLifecycle()
                 val volume by viewModel.settings.volume.collectAsStateWithLifecycle()
                 val measuring by viewModel.measuring.collectAsStateWithLifecycle()
+                val hearing by viewModel.hearing.collectAsStateWithLifecycle()
                 val minSeconds by viewModel.settings.minSeconds.collectAsStateWithLifecycle()
                 val folders by viewModel.folders.collectAsStateWithLifecycle()
                 val excluded by viewModel.settings.excludedFolders.collectAsStateWithLifecycle()
@@ -540,6 +542,8 @@ fun CimaiseNavigation(
                     onSound = viewModel::setSound,
                     measuring = measuring,
                     onMeasure = viewModel::toggleMeasuring,
+                    hearing = hearing,
+                    onHear = viewModel::toggleHearing,
                     volume = volume,
                     onVolume = viewModel.settings::setVolume,
                     phoneSteps = viewModel.volume.phoneSteps,

@@ -210,6 +210,11 @@
     <string name="position_of">%1$s / %2$s</string>
     <string name="last_played">上次播放：%s</string>
     <string name="album_never_played">從未播放</string>
+    <string name="more_like">更多類似歌曲</string>
+    <string name="listened_to">已聆聽的歌曲</string>
+    <string name="listened_to_detail">手機充電時，Cimaise 會聆聽您的檔案，找出聽起來相似的歌曲。點按即可立即開始。</string>
+    <string name="listen_first">Cimaise 聆聽的歌曲還不夠多。請讓手機繼續充電，或在設定中開始。</string>
+    <string name="not_heard">無法將這首歌曲與其他歌曲比較</string>
     <plurals name="album_count">
         <item quantity="other">%d 張專輯</item>
     </plurals>

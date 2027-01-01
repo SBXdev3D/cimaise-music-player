@@ -210,6 +210,11 @@
     <string name="position_of">%1$s z %2$s</string>
     <string name="last_played">Ostatnio słuchane: %s</string>
     <string name="album_never_played">Nigdy nie słuchane</string>
+    <string name="more_like">Więcej podobnych</string>
+    <string name="listened_to">Przesłuchane utwory</string>
+    <string name="listened_to_detail">Cimaise słucha plików podczas ładowania telefonu, aby znaleźć te, które brzmią podobnie. Dotknij, aby zrobić to teraz.</string>
+    <string name="listen_first">Cimaise nie przesłuchał jeszcze dość utworów. Zostaw telefon na ładowaniu lub zacznij w ustawieniach.</string>
+    <string name="not_heard">Tego utworu nie można porównać z innymi</string>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
         <item quantity="few">%d albumy</item>

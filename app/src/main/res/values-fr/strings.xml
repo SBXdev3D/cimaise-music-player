@@ -210,6 +210,11 @@
     <string name="position_of">%1$s sur %2$s</string>
     <string name="last_played">Dernière écoute : %s</string>
     <string name="album_never_played">Jamais écouté</string>
+    <string name="more_like">Plus de titres comme celui-ci</string>
+    <string name="listened_to">Titres écoutés</string>
+    <string name="listened_to_detail">Cimaise écoute vos fichiers pendant la charge du téléphone, pour trouver ceux qui se ressemblent. Touchez pour le faire maintenant.</string>
+    <string name="listen_first">Cimaise n’a pas encore écouté assez de titres. Laissez le téléphone en charge, ou lancez l’écoute dans les paramètres.</string>
+    <string name="not_heard">Ce titre ne peut pas être comparé aux autres</string>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
         <item quantity="many">%d d’albums</item>

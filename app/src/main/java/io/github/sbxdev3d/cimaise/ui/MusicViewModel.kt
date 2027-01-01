@@ -17,10 +17,10 @@ import io.github.sbxdev3d.cimaise.data.Folder
 import io.github.sbxdev3d.cimaise.data.KeptPosition
 import io.github.sbxdev3d.cimaise.data.Library
 import io.github.sbxdev3d.cimaise.data.Listening
-import io.github.sbxdev3d.cimaise.data.LoudnessJob
 import io.github.sbxdev3d.cimaise.data.Lyrics
 import io.github.sbxdev3d.cimaise.data.MAX_TRACKS
 import io.github.sbxdev3d.cimaise.data.Measuring
+import io.github.sbxdev3d.cimaise.data.MeasuringJob
 import io.github.sbxdev3d.cimaise.data.Music
 import io.github.sbxdev3d.cimaise.data.Period
 import io.github.sbxdev3d.cimaise.data.PlayedTrack
@@ -39,6 +39,7 @@ import io.github.sbxdev3d.cimaise.data.albumsLastPlayed
 import io.github.sbxdev3d.cimaise.data.autoPlaylists
 import io.github.sbxdev3d.cimaise.data.dailyTotals
 import io.github.sbxdev3d.cimaise.data.listening
+import io.github.sbxdev3d.cimaise.data.moreLike
 import io.github.sbxdev3d.cimaise.data.rediscover
 import io.github.sbxdev3d.cimaise.data.review
 import io.github.sbxdev3d.cimaise.data.reviewYear
@@ -244,17 +245,35 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
 
     /** For when the phone charges. */
     private suspend fun planMeasuring() {
-        if (!settings.sound.value.sameVolume) {
-            cimaise.loudness.stop()
-            LoudnessJob.cancel(cimaise)
-        } else if (cimaise.loudness.count(_library.value?.allTracks ?: return)) {
-            LoudnessJob.plan(cimaise)
-        }
+        val library = _library.value ?: return
+        val sameVolume = settings.sound.value.sameVolume
+        if (!sameVolume) cimaise.loudness.stop()
+        val loudnessLeft = sameVolume && cimaise.loudness.count(library.allTracks)
+        val soundsLeft = cimaise.soundPrints.count(cimaise.music(library))
+        if (loudnessLeft || soundsLeft) MeasuringJob.plan(cimaise) else MeasuringJob.cancel(cimaise)
     }
 
     /** Starts at once, or stops. */
     fun toggleMeasuring() {
         if (measuring.value.isRunning) cimaise.loudness.stop() else cimaise.scope.launch { cimaise.measureLoudness() }
+    }
+
+    val hearing: StateFlow<Measuring> get() = cimaise.soundPrints.state
+
+    fun toggleHearing() {
+        if (hearing.value.isRunning) cimaise.soundPrints.stop() else cimaise.scope.launch { cimaise.listenToTracks() }
+    }
+
+    /** Plays [track], then those that sound close to it. */
+    fun playMoreLike(track: Track) {
+        viewModelScope.launch {
+            val closest = cimaise.soundPrints.closest(track, cimaise.music(_library.value ?: return@launch))
+            when {
+                closest == null -> say(R.string.listen_first)
+                closest.isEmpty() -> say(R.string.not_heard)
+                else -> player.play(moreLike(track, closest))
+            }
+        }
     }
 
     private suspend fun readLibrary() =

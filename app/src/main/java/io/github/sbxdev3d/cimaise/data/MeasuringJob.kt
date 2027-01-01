@@ -16,8 +16,8 @@ private const val ID = 1
 /** Android stops the work after ten minutes, and then waits longer each time before it goes on. */
 private const val AT_ONCE_MS = 8 * 60_000L
 
-/** Started by Android while the phone charges, to measure the [Loudness] of the tracks. */
-class LoudnessJob : JobService() {
+/** Started by Android while the phone charges, to listen to the tracks: for their [Loudness], and their [SoundPrints]. */
+class MeasuringJob : JobService() {
 
     private var work: Job? = null
 
@@ -30,9 +30,10 @@ class LoudnessJob : JobService() {
         work = app.scope.launch {
             var isDone = true
             try {
-                if (app.settings.sound.value.sameVolume) {
-                    isDone = withTimeoutOrNull(AT_ONCE_MS) { app.measureLoudness() } != null
-                }
+                isDone = withTimeoutOrNull(AT_ONCE_MS) {
+                    if (app.settings.sound.value.sameVolume) app.measureLoudness()
+                    app.listenToTracks()
+                } != null
             } finally {
                 if (!isStopped) {
                     jobFinished(params, false)
@@ -58,7 +59,7 @@ class LoudnessJob : JobService() {
 
         private fun schedule(context: Context) {
             context.getSystemService(JobScheduler::class.java).schedule(
-                JobInfo.Builder(ID, ComponentName(context, LoudnessJob::class.java)).setRequiresCharging(true).build(),
+                JobInfo.Builder(ID, ComponentName(context, MeasuringJob::class.java)).setRequiresCharging(true).build(),
             )
         }
 

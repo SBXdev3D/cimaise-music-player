@@ -210,6 +210,11 @@
     <string name="position_of">%2$s में से %1$s</string>
     <string name="last_played">पिछली बार चलाया गया: %s</string>
     <string name="album_never_played">कभी नहीं चलाया गया</string>
+    <string name="more_like">ऐसे और ट्रैक</string>
+    <string name="listened_to">सुने गए ट्रैक</string>
+    <string name="listened_to_detail">फ़ोन चार्ज होते समय Cimaise आपकी फ़ाइलें सुनता है, ताकि एक जैसी सुनाई देने वाली मिल सकें। अभी करने के लिए टैप करें।</string>
+    <string name="listen_first">Cimaise ने अभी पर्याप्त ट्रैक नहीं सुने हैं। फ़ोन को चार्ज पर छोड़ें, या सेटिंग में शुरू करें।</string>
+    <string name="not_heard">इस ट्रैक की तुलना दूसरों से नहीं हो सकती</string>
     <plurals name="album_count">
         <item quantity="one">%d एल्बम</item>
         <item quantity="other">%d एल्बम</item>

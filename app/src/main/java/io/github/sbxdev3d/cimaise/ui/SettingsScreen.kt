@@ -55,6 +55,8 @@ fun SettingsScreen(
     onSound: (SoundSettings) -> Unit,
     measuring: Measuring,
     onMeasure: () -> Unit,
+    hearing: Measuring,
+    onHear: () -> Unit,
     volume: VolumeSettings,
     onVolume: (VolumeSettings) -> Unit,
     phoneSteps: Int,
@@ -100,7 +102,9 @@ fun SettingsScreen(
         SwitchRow(R.string.same_volume, R.string.same_volume_detail, sound.sameVolume) {
             onSound(sound.copy(sameVolume = it))
         }
-        if (sound.sameVolume && measuring.total > 0) MeasuringRow(measuring, onMeasure)
+        if (sound.sameVolume && measuring.total > 0) {
+            MeasuringRow(R.string.measured, R.string.measured_detail, measuring, onMeasure)
+        }
         Choices(
             R.string.crossfade,
             CROSSFADES.map { it to if (it == 0) stringResource(R.string.off) else stringResource(R.string.seconds, it) },
@@ -146,6 +150,7 @@ fun SettingsScreen(
             OneLine(stringResource(R.string.scan_again), Modifier.weight(1f))
             SmallLine(pluralStringResource(R.plurals.album_count, albumCount, albumCount))
         }
+        if (hearing.total > 0) MeasuringRow(R.string.listened_to, R.string.listened_to_detail, hearing, onHear)
         SectionTitle(R.string.backup, Modifier.padding(top = 28.dp))
         SmallLine(
             stringResource(R.string.backup_content),
@@ -223,7 +228,7 @@ private fun SwitchRow(@StringRes title: Int, @StringRes detail: Int, on: Boolean
 }
 
 @Composable
-private fun MeasuringRow(measuring: Measuring, onClick: () -> Unit) {
+private fun MeasuringRow(@StringRes title: Int, @StringRes detail: Int, measuring: Measuring, onClick: () -> Unit) {
     val isDone = measuring.done == measuring.total
     LineRow(onClick = if (isDone) null else onClick) {
         Column(
@@ -231,9 +236,9 @@ private fun MeasuringRow(measuring: Measuring, onClick: () -> Unit) {
                 .weight(1f)
                 .padding(vertical = 10.dp),
         ) {
-            Text(stringResource(R.string.measured), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             if (!isDone) {
-                Explanation(stringResource(if (measuring.isRunning) R.string.measured_stop else R.string.measured_detail))
+                Explanation(stringResource(if (measuring.isRunning) R.string.measured_stop else detail))
             }
         }
         SmallLine("${measuring.done} / ${measuring.total}")

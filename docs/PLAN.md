@@ -229,8 +229,10 @@ Mock-ups, also in [`mockups/index.html`](mockups/index.html):
 
 Tried first on real music, before any screen is built. If the matches are poor, it stops there.
 
-- [ ] Tempo, energy and tone measured from the files, on the phone, while it charges
-- [ ] "More like this" on a track: a playlist of tracks that sound close to it
+On 1,139 tracks of 8 genres, the ten closest by other bands share the genre three times more often than by chance, and another track of the same band is among the ten closest 43 % of the time, against 1.5 %. A listener still has to judge.
+
+- [x] Tempo, energy and tone measured from the files, on the phone, while it charges
+- [x] "More like this" on a track: a playlist of tracks that sound close to it
 - [ ] Keep playing in the same mood when the playlist ends, off by default
 
 *Done when* the matches for twenty known tracks sound right to a listener.

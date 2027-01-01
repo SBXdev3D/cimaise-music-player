@@ -173,10 +173,10 @@
     <string name="backup_save">Sicherung speichern</string>
     <string name="backup_restore">Sicherung wiederherstellen</string>
     <string name="auto_backup">Automatische Sicherung</string>
-    <string name="auto_backup_detail">Jede Woche, in einem Ordner Ihrer Wahl. Die letzten vier bleiben erhalten.</string>
+    <string name="auto_backup_detail">Jede Woche, in einem Ordner deiner Wahl. Die letzten vier bleiben erhalten.</string>
     <string name="backup_folder">Sicherungsordner</string>
     <string name="last_backup">Letzte Sicherung: %1$s</string>
-    <string name="auto_backup_failed">Die letzte automatische Sicherung ist fehlgeschlagen. Wählen Sie den Ordner erneut aus.</string>
+    <string name="auto_backup_failed">Die letzte automatische Sicherung ist fehlgeschlagen. Wähle den Ordner erneut aus.</string>
     <string name="backup_saved">Sicherung gespeichert</string>
     <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_restored">Sicherung wiederhergestellt</string>
@@ -210,6 +210,11 @@
     <string name="position_of">%1$s von %2$s</string>
     <string name="last_played">Zuletzt gehört: %s</string>
     <string name="album_never_played">Noch nie gehört</string>
+    <string name="more_like">Mehr wie dieser Titel</string>
+    <string name="listened_to">Angehörte Titel</string>
+    <string name="listened_to_detail">Cimaise hört sich deine Dateien an, während das Telefon lädt, um ähnlich klingende zu finden. Tippen, um es jetzt zu tun.</string>
+    <string name="listen_first">Cimaise hat noch nicht genug Titel angehört. Lass das Telefon laden, oder starte es in den Einstellungen.</string>
+    <string name="not_heard">Dieser Titel lässt sich nicht mit anderen vergleichen</string>
     <plurals name="album_count">
         <item quantity="one">%d Album</item>
         <item quantity="other">%d Alben</item>

@@ -210,6 +210,11 @@
     <string name="position_of">%1$s / %2$s</string>
     <string name="last_played">마지막 재생: %s</string>
     <string name="album_never_played">재생한 적 없음</string>
+    <string name="more_like">비슷한 곡 더 듣기</string>
+    <string name="listened_to">분석한 곡</string>
+    <string name="listened_to_detail">휴대전화가 충전되는 동안 파일을 듣고 비슷하게 들리는 곡을 찾습니다. 지금 하려면 탭하세요.</string>
+    <string name="listen_first">아직 충분한 곡을 듣지 못했습니다. 휴대전화를 충전 상태로 두거나 설정에서 시작하세요.</string>
+    <string name="not_heard">이 곡은 다른 곡과 비교할 수 없습니다</string>
     <plurals name="album_count">
         <item quantity="other">앨범 %d장</item>
     </plurals>

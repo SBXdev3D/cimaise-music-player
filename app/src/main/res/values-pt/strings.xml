@@ -210,6 +210,11 @@
     <string name="position_of">%1$s de %2$s</string>
     <string name="last_played">Última vez que tocou: %s</string>
     <string name="album_never_played">Nunca tocado</string>
+    <string name="more_like">Mais como esta</string>
+    <string name="listened_to">Faixas escutadas</string>
+    <string name="listened_to_detail">O Cimaise escuta seus arquivos enquanto o telefone carrega, para encontrar os que soam parecidos. Toque para fazer isso agora.</string>
+    <string name="listen_first">O Cimaise ainda não escutou faixas suficientes. Deixe o telefone carregando ou comece nas configurações.</string>
+    <string name="not_heard">Esta faixa não pode ser comparada com outras</string>
     <plurals name="album_count">
         <item quantity="one">%d álbum</item>
         <item quantity="many">%d de álbuns</item>
