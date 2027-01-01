@@ -193,6 +193,23 @@
     <string name="minutes">%1$d min</string>
     <string name="under_a_minute">&lt; 1 min</string>
 
+    <string name="exhibition">Exposition</string>
+    <string name="exhibition_detail">La pochette du titre en cours, accrochée comme un tableau.</string>
+    <string name="exhibition_start">Démarrer maintenant</string>
+    <string name="while_charging">Pendant la charge du téléphone</string>
+    <string name="screen_saver">Définir comme écran de veille</string>
+    <string name="screen_saver_detail">Ouvre les paramètres du téléphone. Choisissez-y Cimaise, et le démarrage pendant la charge.</string>
+    <string name="nothing_plays">Quand rien ne joue</string>
+    <string name="show_wall">Un mur de pochettes</string>
+    <string name="show_one">Une pochette à la fois</string>
+    <string name="clock">Horloge</string>
+    <string name="clock_shown">Affichée</string>
+    <string name="clock_hidden">Masquée</string>
+    <string name="show_controls">Afficher les commandes</string>
+    <string name="track_of">Titre %1$d sur %2$d</string>
+    <string name="position_of">%1$s sur %2$s</string>
+    <string name="last_played">Dernière écoute : %s</string>
+    <string name="album_never_played">Jamais écouté</string>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
         <item quantity="many">%d d’albums</item>

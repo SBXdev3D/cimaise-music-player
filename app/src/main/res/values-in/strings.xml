@@ -193,6 +193,23 @@
     <string name="minutes">%1$d mnt</string>
     <string name="under_a_minute">&lt; 1 mnt</string>
 
+    <string name="exhibition">Pameran</string>
+    <string name="exhibition_detail">Sampul lagu yang diputar, digantung seperti lukisan.</string>
+    <string name="exhibition_start">Mulai sekarang</string>
+    <string name="while_charging">Saat ponsel diisi daya</string>
+    <string name="screen_saver">Jadikan screensaver</string>
+    <string name="screen_saver_detail">Membuka setelan ponsel. Pilih Cimaise di sana, dan mulai saat mengisi daya.</string>
+    <string name="nothing_plays">Saat tidak ada yang diputar</string>
+    <string name="show_wall">Dinding penuh sampul</string>
+    <string name="show_one">Satu sampul setiap kali</string>
+    <string name="clock">Jam</string>
+    <string name="clock_shown">Ditampilkan</string>
+    <string name="clock_hidden">Disembunyikan</string>
+    <string name="show_controls">Tampilkan kontrol</string>
+    <string name="track_of">Lagu %1$d dari %2$d</string>
+    <string name="position_of">%1$s dari %2$s</string>
+    <string name="last_played">Terakhir diputar: %s</string>
+    <string name="album_never_played">Belum pernah diputar</string>
     <plurals name="album_count">
         <item quantity="other">%d album</item>
     </plurals>

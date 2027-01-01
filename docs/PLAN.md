@@ -196,13 +196,14 @@ Mock-ups for foldable phones, also in [`mockups/index.html`](mockups/index.html)
 
 ### 19. Exhibition mode
 
-- [ ] The current cover hung like a framed picture, in a white mount, with a museum label: band, title, album and year. The rail above it fills as the track plays
-- [ ] When the track's cover changes, the pictures slide along the rail
-- [ ] A large clock with the date, which can be hidden
-- [ ] A touch shows previous, pause and next; Back leaves
-- [ ] When nothing plays, a wall of covers from the collection, which glides slowly. Touch one to see its label and play it
-- [ ] Starts by hand, or by itself as Android's screen saver while the phone charges
-- [ ] Follows the theme, works upright and on its side, and moves by a few pixels so that no screen is marked
+- [x] The current cover hung like a framed picture, in a white mount, with a museum label: band, title, album and year. The rail above it fills as the track plays
+- [x] When the track's cover changes, the pictures slide along the rail
+- [x] A large clock with the date, which can be hidden
+- [x] A touch shows previous, pause and next; Back leaves
+- [x] When nothing plays, a wall of covers from the collection, which glides slowly. Touch one to see its label and play it
+- [x] Starts by hand, or by itself as Android's screen saver while the phone charges
+- [x] Follows the theme, works upright and on its side, and moves by a few pixels so that no screen is marked
+- [ ] Left on its charger for a night, on a real phone
 
 Mock-ups, also in [`mockups/index.html`](mockups/index.html):
 

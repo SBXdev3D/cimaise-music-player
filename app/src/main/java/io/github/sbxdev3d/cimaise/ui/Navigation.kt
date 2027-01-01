@@ -1,8 +1,11 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings.ACTION_DISPLAY_SETTINGS
+import android.provider.Settings.ACTION_DREAM_SETTINGS
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -103,7 +106,13 @@ private const val SCREEN_FADE_MS = 700
 private const val PAGE_FADE_MS = 200
 
 @Composable
-fun CimaiseNavigation(viewModel: MusicViewModel, posture: Posture) {
+fun CimaiseNavigation(
+    viewModel: MusicViewModel,
+    posture: Posture,
+    /** Everything here is behind the exhibition. */
+    isCovered: Boolean,
+    onExhibition: () -> Unit,
+) {
     val nav = rememberNavController()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val playerState by viewModel.player.state.collectAsStateWithLifecycle()
@@ -481,6 +490,27 @@ fun CimaiseNavigation(viewModel: MusicViewModel, posture: Posture) {
                     back,
                 )
             }
+            page("exhibition") {
+                val settings by viewModel.settings.exhibition.collectAsStateWithLifecycle()
+                ExhibitionSettingsScreen(
+                    settings,
+                    viewModel.settings::setExhibition,
+                    onStart = onExhibition,
+                    onScreenSaver = {
+                        // Some makers leave the first out. The choice is then among the settings of the screen.
+                        val found = listOf(ACTION_DREAM_SETTINGS, ACTION_DISPLAY_SETTINGS).any { screen ->
+                            try {
+                                context.startActivity(Intent(screen))
+                                true
+                            } catch (_: ActivityNotFoundException) {
+                                false
+                            }
+                        }
+                        if (!found) notice = Notice(resources.getString(R.string.open_failed))
+                    },
+                    back,
+                )
+            }
             page("settings") {
                 val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
                 val sound by viewModel.settings.sound.collectAsStateWithLifecycle()
@@ -503,6 +533,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel, posture: Posture) {
                 SettingsScreen(
                     theme = theme,
                     onTheme = viewModel.settings::setTheme,
+                    onExhibition = { nav.navigate("exhibition") },
                     minSeconds = minSeconds,
                     onMinSeconds = viewModel::setMinSeconds,
                     sound = sound,
@@ -536,7 +567,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel, posture: Posture) {
         ?.let { item -> { viewModel.toggleFavourite(item.toPlayedTrack()) } }
 
     // Behind the open player, the other screens must not be read out.
-    val behind = if (playerShown) Modifier.clearAndSetSemantics { } else Modifier
+    val behind = if (playerShown || isCovered) Modifier.clearAndSetSemantics { } else Modifier
     if (pages == null) {
         Column(Modifier.fillMaxSize().then(behind)) {
             Box(
@@ -644,7 +675,7 @@ fun CimaiseNavigation(viewModel: MusicViewModel, posture: Posture) {
     }
 
     // Comes after the other screens, so that it covers them and is the first to receive Back.
-    if (library != null && usesSheet) {
+    if (library != null && usesSheet && !isCovered) {
         PlayerSheet(
             playerState,
             viewModel.player,

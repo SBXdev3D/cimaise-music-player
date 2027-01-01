@@ -35,6 +35,7 @@ import io.github.sbxdev3d.cimaise.data.TrackDetails
 import io.github.sbxdev3d.cimaise.data.TrackFiles
 import io.github.sbxdev3d.cimaise.data.TrackFinder
 import io.github.sbxdev3d.cimaise.data.VoiceRequest
+import io.github.sbxdev3d.cimaise.data.albumsLastPlayed
 import io.github.sbxdev3d.cimaise.data.autoPlaylists
 import io.github.sbxdev3d.cimaise.data.dailyTotals
 import io.github.sbxdev3d.cimaise.data.listening
@@ -146,6 +147,9 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
     private val rediscovered = combine(_library, cimaise.plays.albumListens(), today) { library, listens, day ->
         rediscover(library?.albums.orEmpty(), listens, System.currentTimeMillis(), day.toEpochDay())
     }.flowOn(Dispatchers.Default)
+
+    val lastPlayed: StateFlow<Map<Long, Long>> = cimaise.plays.albumsLastPlayed()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val home: StateFlow<HomeState> = combine(
         _library,

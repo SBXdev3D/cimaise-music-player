@@ -193,6 +193,23 @@
     <string name="minutes">%1$d min</string>
     <string name="under_a_minute">&lt; 1 min</string>
 
+    <string name="exhibition">Expositie</string>
+    <string name="exhibition_detail">De hoes van het huidige nummer, opgehangen als een schilderij.</string>
+    <string name="exhibition_start">Nu starten</string>
+    <string name="while_charging">Terwijl de telefoon oplaadt</string>
+    <string name="screen_saver">Instellen als screensaver</string>
+    <string name="screen_saver_detail">Opent de instellingen van de telefoon. Kies daar Cimaise, en starten tijdens het opladen.</string>
+    <string name="nothing_plays">Als er niets speelt</string>
+    <string name="show_wall">Een muur vol hoezen</string>
+    <string name="show_one">Eén hoes tegelijk</string>
+    <string name="clock">Klok</string>
+    <string name="clock_shown">Zichtbaar</string>
+    <string name="clock_hidden">Verborgen</string>
+    <string name="show_controls">Bediening tonen</string>
+    <string name="track_of">Nummer %1$d van %2$d</string>
+    <string name="position_of">%1$s van %2$s</string>
+    <string name="last_played">Laatst beluisterd: %s</string>
+    <string name="album_never_played">Nooit beluisterd</string>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
         <item quantity="other">%d albums</item>

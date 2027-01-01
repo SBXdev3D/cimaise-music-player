@@ -1,5 +1,8 @@
 package io.github.sbxdev3d.cimaise.ui
 
+import android.content.Context
+import android.media.AudioManager
+import android.view.KeyEvent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sbxdev3d.cimaise.R
+import io.github.sbxdev3d.cimaise.data.Settings
 import io.github.sbxdev3d.cimaise.playback.Volume
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -50,6 +54,27 @@ class VolumeBarState {
         isShown = true
         asked++
     }
+}
+
+/** The phone's volume buttons take Cimaise's own steps while it is on the screen. */
+class VolumeKeys(private val context: Context, private val settings: Settings, private val volume: Volume) {
+    val bar = VolumeBarState()
+
+    /** False when the button is left to Android. */
+    fun handle(keyCode: Int, isDown: Boolean): Boolean {
+        if (!isForMusic(keyCode)) return false
+        if (isDown) {
+            volume.step(up = keyCode == KeyEvent.KEYCODE_VOLUME_UP)
+            bar.show()
+        }
+        return true
+    }
+
+    /** False during a call, whose volume the buttons then change. */
+    private fun isForMusic(keyCode: Int): Boolean =
+        (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
+            settings.volume.value.cuts > 1 &&
+            context.getSystemService(AudioManager::class.java).mode == AudioManager.MODE_NORMAL
 }
 
 /** The volume in Cimaise's own steps, over the top of the screen for a moment after a volume button is pressed. */

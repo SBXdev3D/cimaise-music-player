@@ -193,6 +193,23 @@
     <string name="minutes">%1$d 分</string>
     <string name="under_a_minute">1 分未満</string>
 
+    <string name="exhibition">展示</string>
+    <string name="exhibition_detail">再生中の曲のカバーを、絵のように飾ります。</string>
+    <string name="exhibition_start">今すぐ開始</string>
+    <string name="while_charging">充電中</string>
+    <string name="screen_saver">スクリーンセーバーに設定</string>
+    <string name="screen_saver_detail">スマートフォンの設定を開きます。Cimaiseと、充電中に開始することを選んでください。</string>
+    <string name="nothing_plays">再生していないとき</string>
+    <string name="show_wall">カバーの壁</string>
+    <string name="show_one">カバーを1枚ずつ</string>
+    <string name="clock">時計</string>
+    <string name="clock_shown">表示</string>
+    <string name="clock_hidden">非表示</string>
+    <string name="show_controls">操作ボタンを表示</string>
+    <string name="track_of">%2$d曲中%1$d曲目</string>
+    <string name="position_of">%1$s / %2$s</string>
+    <string name="last_played">最後に再生: %s</string>
+    <string name="album_never_played">未再生</string>
     <plurals name="album_count">
         <item quantity="other">アルバム %d 枚</item>
     </plurals>

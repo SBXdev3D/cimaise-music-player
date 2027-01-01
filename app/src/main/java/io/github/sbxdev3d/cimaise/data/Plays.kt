@@ -13,6 +13,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** One listen. Every statistic in the app is computed from these rows. */
 @Entity(tableName = "plays", indices = [Index("startedAt"), Index("albumId"), Index("band")])
@@ -84,3 +85,7 @@ abstract class CimaiseDatabase : RoomDatabase() {
             Room.databaseBuilder(context, CimaiseDatabase::class.java, "cimaise.db").build()
     }
 }
+
+/** When each album was last listened to. */
+fun PlayDao.albumsLastPlayed(): Flow<Map<Long, Long>> =
+    albumListens().map { listens -> listens.associate { it.albumId to it.lastAt } }

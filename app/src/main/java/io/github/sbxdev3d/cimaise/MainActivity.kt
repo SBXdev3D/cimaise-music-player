@@ -3,7 +3,6 @@ package io.github.sbxdev3d.cimaise
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,7 +16,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -46,13 +44,14 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.coroutineScope
-import io.github.sbxdev3d.cimaise.data.ThemeChoice
 import io.github.sbxdev3d.cimaise.playback.voiceRequest
 import io.github.sbxdev3d.cimaise.ui.CimaiseNavigation
 import io.github.sbxdev3d.cimaise.ui.CimaiseTheme
+import io.github.sbxdev3d.cimaise.ui.Exhibition
 import io.github.sbxdev3d.cimaise.ui.MusicViewModel
 import io.github.sbxdev3d.cimaise.ui.VolumeBar
-import io.github.sbxdev3d.cimaise.ui.VolumeBarState
+import io.github.sbxdev3d.cimaise.ui.VolumeKeys
+import io.github.sbxdev3d.cimaise.ui.isDark
 import io.github.sbxdev3d.cimaise.ui.rememberPosture
 import kotlinx.coroutines.launch
 
@@ -66,7 +65,7 @@ private val audioPermission =
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MusicViewModel by viewModels()
-    private val volumeBar = VolumeBarState()
+    private val volumeKeys by lazy { VolumeKeys(this, viewModel.settings, viewModel.volume) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,11 +74,7 @@ class MainActivity : ComponentActivity() {
         if (isNew) follow(intent)
         setContent {
             val theme by viewModel.settings.theme.collectAsStateWithLifecycle()
-            val dark = when (theme) {
-                ThemeChoice.System -> isSystemInDarkTheme()
-                ThemeChoice.Light -> false
-                ThemeChoice.Dark -> true
-            }
+            val dark = theme.isDark()
             // Keeps the status bar icons readable when the app theme differs from the phone's.
             LaunchedEffect(dark) {
                 val transparent = android.graphics.Color.TRANSPARENT
@@ -89,8 +84,8 @@ class MainActivity : ComponentActivity() {
             CimaiseTheme(dark) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box {
-                        Content(viewModel)
-                        VolumeBar(volumeBar, viewModel.volume)
+                        Content(viewModel, dark)
+                        VolumeBar(volumeKeys.bar, viewModel.volume)
                     }
                 }
             }
@@ -102,21 +97,11 @@ class MainActivity : ComponentActivity() {
         follow(intent)
     }
 
-    /** The phone's volume buttons take Cimaise's own steps while it is on the screen. */
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (!isForMusic(keyCode)) return super.onKeyDown(keyCode, event)
-        viewModel.volume.step(up = keyCode == KeyEvent.KEYCODE_VOLUME_UP)
-        volumeBar.show()
-        return true
-    }
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
+        volumeKeys.handle(keyCode, isDown = true) || super.onKeyDown(keyCode, event)
 
-    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = isForMusic(keyCode) || super.onKeyUp(keyCode, event)
-
-    /** False during a call, whose volume the buttons then change. */
-    private fun isForMusic(keyCode: Int): Boolean =
-        (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) &&
-            viewModel.settings.volume.value.cuts > 1 &&
-            getSystemService(AudioManager::class.java).mode == AudioManager.MODE_NORMAL
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
+        volumeKeys.handle(keyCode, isDown = false) || super.onKeyUp(keyCode, event)
 
     /** Plays the file that another app has asked to open, or what the assistant has been asked for. */
     private fun follow(intent: Intent) {
@@ -128,12 +113,13 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Content(viewModel: MusicViewModel) {
+private fun Content(viewModel: MusicViewModel, dark: Boolean) {
     val context = LocalContext.current
     fun allowed() =
         ContextCompat.checkSelfPermission(context, audioPermission) == PackageManager.PERMISSION_GRANTED
 
     var granted by remember { mutableStateOf(allowed()) }
+    var exhibitionShown by rememberSaveable { mutableStateOf(false) }
     var refused by rememberSaveable { mutableStateOf(false) }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         granted = it
@@ -150,7 +136,19 @@ private fun Content(viewModel: MusicViewModel) {
     if (granted) {
         // Measured, as the size that Android announces can lag behind while a phone is unfolded.
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            CimaiseNavigation(viewModel, rememberPosture(IntSize(constraints.maxWidth, constraints.maxHeight)))
+            CimaiseNavigation(
+                viewModel,
+                rememberPosture(IntSize(constraints.maxWidth, constraints.maxHeight)),
+                exhibitionShown,
+                onExhibition = { exhibitionShown = true },
+            )
+        }
+        if (exhibitionShown) {
+            val state by viewModel.player.state.collectAsStateWithLifecycle()
+            val library by viewModel.library.collectAsStateWithLifecycle()
+            val lastPlayed by viewModel.lastPlayed.collectAsStateWithLifecycle()
+            val settings by viewModel.settings.exhibition.collectAsStateWithLifecycle()
+            Exhibition(state, viewModel.player, library, lastPlayed, settings, dark, onBack = { exhibitionShown = false })
         }
     } else {
         PermissionScreen(refused) {

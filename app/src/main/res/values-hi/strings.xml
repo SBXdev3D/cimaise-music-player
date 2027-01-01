@@ -193,6 +193,23 @@
     <string name="minutes">%1$d मि</string>
     <string name="under_a_minute">1 मि से कम</string>
 
+    <string name="exhibition">प्रदर्शनी</string>
+    <string name="exhibition_detail">चल रहे ट्रैक का कवर, तस्वीर की तरह टंगा हुआ।</string>
+    <string name="exhibition_start">अभी शुरू करें</string>
+    <string name="while_charging">फ़ोन चार्ज होते समय</string>
+    <string name="screen_saver">स्क्रीन सेवर बनाएँ</string>
+    <string name="screen_saver_detail">फ़ोन की सेटिंग खोलता है। वहाँ Cimaise चुनें, और चार्ज होते समय शुरू होना चुनें।</string>
+    <string name="nothing_plays">जब कुछ नहीं चल रहा हो</string>
+    <string name="show_wall">कवर की दीवार</string>
+    <string name="show_one">एक बार में एक कवर</string>
+    <string name="clock">घड़ी</string>
+    <string name="clock_shown">दिखाएँ</string>
+    <string name="clock_hidden">छिपाएँ</string>
+    <string name="show_controls">कंट्रोल दिखाएँ</string>
+    <string name="track_of">%2$d में से ट्रैक %1$d</string>
+    <string name="position_of">%2$s में से %1$s</string>
+    <string name="last_played">पिछली बार चलाया गया: %s</string>
+    <string name="album_never_played">कभी नहीं चलाया गया</string>
     <plurals name="album_count">
         <item quantity="one">%d एल्बम</item>
         <item quantity="other">%d एल्बम</item>

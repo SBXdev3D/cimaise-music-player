@@ -203,6 +203,23 @@
     <string name="minutes">%1$d min</string>
     <string name="under_a_minute">&lt; 1 min</string>
 
+    <string name="exhibition">Exhibition</string>
+    <string name="exhibition_detail">The cover of the track being played, hung like a picture.</string>
+    <string name="exhibition_start">Start now</string>
+    <string name="while_charging">While the phone charges</string>
+    <string name="screen_saver">Set as screen saver</string>
+    <string name="screen_saver_detail">Opens the phone’s settings. Choose Cimaise there, and to start it while charging.</string>
+    <string name="nothing_plays">When nothing plays</string>
+    <string name="show_wall">A wall of covers</string>
+    <string name="show_one">One cover at a time</string>
+    <string name="clock">Clock</string>
+    <string name="clock_shown">Shown</string>
+    <string name="clock_hidden">Hidden</string>
+    <string name="show_controls">Show the controls</string>
+    <string name="track_of">Track %1$d of %2$d</string>
+    <string name="position_of">%1$s of %2$s</string>
+    <string name="last_played">Last played: %s</string>
+    <string name="album_never_played">Never played</string>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
         <item quantity="other">%d albums</item>

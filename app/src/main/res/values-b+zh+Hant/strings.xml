@@ -193,6 +193,23 @@
     <string name="minutes">%1$d 分鐘</string>
     <string name="under_a_minute">不到 1 分鐘</string>
 
+    <string name="exhibition">展覽</string>
+    <string name="exhibition_detail">將正在播放的歌曲封面像畫一樣掛起來。</string>
+    <string name="exhibition_start">立即開始</string>
+    <string name="while_charging">手機充電時</string>
+    <string name="screen_saver">設為螢幕保護程式</string>
+    <string name="screen_saver_detail">開啟手機的設定。請在那裡選擇 Cimaise，並選擇充電時啟動。</string>
+    <string name="nothing_plays">沒有播放時</string>
+    <string name="show_wall">封面牆</string>
+    <string name="show_one">每次一張封面</string>
+    <string name="clock">時鐘</string>
+    <string name="clock_shown">顯示</string>
+    <string name="clock_hidden">隱藏</string>
+    <string name="show_controls">顯示控制項</string>
+    <string name="track_of">第 %1$d 首，共 %2$d 首</string>
+    <string name="position_of">%1$s / %2$s</string>
+    <string name="last_played">上次播放：%s</string>
+    <string name="album_never_played">從未播放</string>
     <plurals name="album_count">
         <item quantity="other">%d 張專輯</item>
     </plurals>
