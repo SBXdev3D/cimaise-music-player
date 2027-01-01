@@ -92,6 +92,9 @@ export CIMAISE_KEYSTORE_PASSWORD CIMAISE_KEYSTORE="$HOME/cimaise.jks" CIMAISE_KE
 
 GitHub makes a release after each merge to `main`. Without the key, it is a debug build with a key of its own, different each time, which cannot be installed over the version on your phone. With these secrets, each release updates the one before.
 
-1. Get the key as text: `base64 -w0 cimaise.jks`, or on a Mac `base64 -i cimaise.jks`.
+1. Get the key as text, in the folder that holds it:
+   - Windows, in PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\cimaise.jks")) | Set-Clipboard`. It is then ready to paste
+   - Mac: `base64 -i cimaise.jks | pbcopy`. It is then ready to paste
+   - Linux: `base64 -w0 cimaise.jks`
 2. In the repository, under **Settings > Secrets and variables > Actions**, add three secrets: `CIMAISE_KEYSTORE_BASE64` (that text), `CIMAISE_KEYSTORE_PASSWORD` and `CIMAISE_KEY_ALIAS` (`cimaise`).
 3. Delete the text from anywhere else you put it.
