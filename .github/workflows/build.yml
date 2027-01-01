@@ -82,7 +82,11 @@ jobs:
           touch "$notes"
           if [ -n "$KEYSTORE_BASE64" ]; then
             export CIMAISE_KEYSTORE="$RUNNER_TEMP/cimaise.jks"
-            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$CIMAISE_KEYSTORE"
+            # Windows adds header lines and line endings of its own to the text.
+            if ! printf '%s\n' "$KEYSTORE_BASE64" | sed '/^-----/d' | tr -d '[:space:]' | base64 -d > "$CIMAISE_KEYSTORE"; then
+              echo "::error::CIMAISE_KEYSTORE_BASE64 is not the key as base64 text. Copy it again: see docs/SIGNING.md."
+              exit 1
+            fi
             ./gradlew assembleRelease "-Pcimaise.version=$VERSION" --stacktrace
             cp app/build/outputs/apk/release/app-release.apk "$apk"
           else
