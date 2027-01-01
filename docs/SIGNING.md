@@ -88,9 +88,9 @@ export CIMAISE_KEYSTORE_PASSWORD CIMAISE_KEYSTORE="$HOME/cimaise.jks" CIMAISE_KE
 ./gradlew assembleRelease    # app/build/outputs/apk/release/app-release.apk
 ```
 
-## Optional: let GitHub sign
+## Let GitHub sign
 
-Only if you want the **Build** workflow, started by hand, to make signed releases. It uses the account's minutes.
+GitHub makes a release after each merge to `main`. Without the key, it is a debug build with a key of its own, different each time, which cannot be installed over the version on your phone. With these secrets, each release updates the one before.
 
 1. Get the key as text: `base64 -w0 cimaise.jks`, or on a Mac `base64 -i cimaise.jks`.
 2. In the repository, under **Settings > Secrets and variables > Actions**, add three secrets: `CIMAISE_KEYSTORE_BASE64` (that text), `CIMAISE_KEYSTORE_PASSWORD` and `CIMAISE_KEY_ALIAS` (`cimaise`).
