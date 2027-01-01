@@ -210,6 +210,13 @@
     <string name="position_of">%1$s van %2$s</string>
     <string name="last_played">Laatst beluisterd: %s</string>
     <string name="album_never_played">Nooit beluisterd</string>
+    <string name="more_like">Meer zoals dit</string>
+    <string name="keep_mood">Doorgaan in dezelfde sfeer</string>
+    <string name="keep_mood_detail">Na het einde van de playlist volgen nummers die op het laatste lijken</string>
+    <string name="listened_to">Beluisterde nummers</string>
+    <string name="listened_to_detail">Cimaise luistert naar je bestanden terwijl de telefoon oplaadt, om te vinden welke op elkaar lijken. Tik om het nu te doen.</string>
+    <string name="listen_first">Cimaise heeft nog niet genoeg nummers beluisterd. Laat de telefoon opladen, of begin in de instellingen.</string>
+    <string name="not_heard">Dit nummer kan niet met andere worden vergeleken</string>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
         <item quantity="other">%d albums</item>

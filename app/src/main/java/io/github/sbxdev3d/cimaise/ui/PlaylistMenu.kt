@@ -35,6 +35,7 @@ class PlaylistActions(
     /** The favourite tracks, by number. */
     val favourites: Set<Long> = emptySet(),
     val toggleFavourite: (Track) -> Unit = {},
+    val moreLike: (Track) -> Unit = {},
     val share: (Track) -> Unit = {},
     val details: (Track) -> Unit = {},
     val delete: (Track) -> Unit = {},
@@ -55,6 +56,7 @@ fun PlaylistMenu(
         add(stringResource(R.string.add_to_playlist) to { actions.add(tracks) })
         add(stringResource(R.string.add_to_saved) to { actions.save(tracks) })
         tracks.singleOrNull()?.let { track ->
+            if (!track.isSpoken) add(stringResource(R.string.more_like) to { actions.moreLike(track) })
             val label = if (track.id in actions.favourites) R.string.remove_favourite else R.string.add_favourite
             add(stringResource(label) to { actions.toggleFavourite(track) })
             add(stringResource(R.string.share) to { actions.share(track) })
@@ -126,7 +128,10 @@ fun NoticeBar(notice: Notice?, onDone: () -> Unit) {
             notice.text,
             Modifier
                 .weight(1f)
+                .padding(vertical = 10.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
+            // One that explains something is read to its end. The others have a title in them.
+            maxLines = if (notice.onUndo == null) 4 else 1,
         )
         if (notice.onUndo != null) {
             TextAction(

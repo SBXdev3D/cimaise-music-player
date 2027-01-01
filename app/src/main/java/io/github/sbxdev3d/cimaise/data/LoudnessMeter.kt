@@ -17,7 +17,7 @@ private const val PAUSE_LU = 10.0
  * How loud a track sounds as a whole, as broadcasters measure it (ITU-R BS.1770): what the ear hears best counts
  * more, and pauses do not count.
  */
-class LoudnessMeter(sampleRate: Int, private val channels: Int) {
+class LoudnessMeter(sampleRate: Int, private val channels: Int) : SoundListener {
 
     private val filters = Array(channels) { EarFilter(sampleRate) }
     private val weights = FloatArray(channels) { channel ->
@@ -42,8 +42,7 @@ class LoudnessMeter(sampleRate: Int, private val channels: Int) {
     var peak = 0f
         private set
 
-    /** Channel after channel, for each moment. */
-    fun add(sample: Float) {
+    override fun add(sample: Float) {
         if (abs(sample) > peak) peak = abs(sample)
         val heard = filters[channel].process(sample.toDouble())
         energy += weights[channel] * heard * heard

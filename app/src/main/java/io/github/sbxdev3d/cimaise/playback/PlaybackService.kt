@@ -98,6 +98,10 @@ class PlaybackService : MediaLibraryService() {
             session?.sessionExtras = it.toBundle()
         }.also(player::addListener)
         positions = PositionKeeper(player, app.positions, scope, app.scope).also(player::addListener)
+        val mood = MoodKeeper(player, playlist, scope) { trackId, heard ->
+            withContext(Dispatchers.Default) { app.nextLike(trackId, heard).mapNotNull { it.toMediaItem().withAddress() } }
+        }.also(player::addListener)
+        scope.launch { app.settings.keepMood.collect { mood.isOn = it } }
         player.setPlaybackSpeed(app.settings.speed)
         scope.launch {
             app.settings.sound.collect { new ->

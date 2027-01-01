@@ -35,6 +35,7 @@ data class SettingsCopy(
     val sound: SoundSettings = SoundSettings(),
     val volume: VolumeSettings = VolumeSettings(),
     val exhibition: ExhibitionSettings = ExhibitionSettings(),
+    val keepMood: Boolean = false,
 )
 
 class Settings(context: Context) {
@@ -76,6 +77,15 @@ class Settings(context: Context) {
         ExhibitionSettings(prefs.getBoolean(EXHIBITION_WALL, true), prefs.getBoolean(EXHIBITION_CLOCK, true)),
     )
     val exhibition: StateFlow<ExhibitionSettings> = _exhibition
+
+    /** Whether tracks that sound close follow the end of the playlist. */
+    private val _keepMood = MutableStateFlow(prefs.getBoolean(KEEP_MOOD, false))
+    val keepMood: StateFlow<Boolean> = _keepMood
+
+    fun setKeepMood(keep: Boolean) {
+        prefs.edit { putBoolean(KEEP_MOOD, keep) }
+        _keepMood.value = keep
+    }
 
     fun setExhibition(exhibition: ExhibitionSettings) {
         prefs.edit {
@@ -138,6 +148,7 @@ class Settings(context: Context) {
         sound.value,
         volume.value,
         exhibition.value,
+        keepMood.value,
     )
 
     fun restore(copy: SettingsCopy) {
@@ -148,6 +159,7 @@ class Settings(context: Context) {
         setSound(copy.sound)
         setVolume(copy.volume)
         setExhibition(copy.exhibition)
+        setKeepMood(copy.keepMood)
     }
 
     private fun setExcludedFolders(excluded: Set<String>) {
@@ -168,6 +180,7 @@ class Settings(context: Context) {
         const val VOLUME_PART = "volume_part"
         const val EXHIBITION_WALL = "exhibition_wall"
         const val EXHIBITION_CLOCK = "exhibition_clock"
+        const val KEEP_MOOD = "keep_mood"
         const val MIN_SECONDS = "min_seconds"
     }
 }

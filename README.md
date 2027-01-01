@@ -25,6 +25,7 @@ A *cimaise* is the rail that pictures hang from in a gallery. Here, the album co
 - **Playlists that fill themselves:** most played, recently added and never played, among the saved playlists
 - **Audiobooks and long recordings:** the place in each is kept, with "Resume" on the album page and buttons to go 15 seconds back or 30 seconds forward, also in the notification. This is for the `Audiobooks` and `Podcasts` folders, those genres, and anything of half an hour or more
 - **Favourite tracks:** marked with a heart in the player or by a long press, and kept as a playlist
+- **More like this:** a long press on a track plays those that sound close to it, and the music can go on in the same mood when the playlist ends. The phone listens to your files itself, while it charges
 - **Sound:** equaliser, the same volume for all tracks (from their ReplayGain tags, or measured on the phone), crossfade between tracks, and playback speed from 0.75× to 2×
 - **Foldable phones:** open, the library and the player side by side; half open on a table, the cover and lyrics above the fold and the buttons below it
 - **Precise volume:** up to eight times more levels than the phone's own, with the volume buttons or a slider, and also in the background if you wish
@@ -42,7 +43,7 @@ In English, Arabic, Dutch, French, German, Hindi, Indonesian, Italian, Japanese,
 
 ## Plan
 
-The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). All its milestones are done; what may come later is listed there.
+The roadmap, design rules and mock-ups are in [docs/PLAN.md](docs/PLAN.md). It says what is done and what comes next.
 
 ## Build
 

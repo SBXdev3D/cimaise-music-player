@@ -210,6 +210,13 @@
     <string name="position_of">%1$s من %2$s</string>
     <string name="last_played">آخر تشغيل: %s</string>
     <string name="album_never_played">لم يُشغَّل قط</string>
+    <string name="more_like">المزيد مثل هذا</string>
+    <string name="keep_mood">متابعة التشغيل بالأجواء نفسها</string>
+    <string name="keep_mood_detail">عند انتهاء قائمة التشغيل، تليها مقاطع تشبه المقطع الأخير</string>
+    <string name="listened_to">المقاطع المسموعة</string>
+    <string name="listened_to_detail">يستمع Cimaise إلى ملفاتك أثناء شحن الهاتف ليجد المتشابه منها. اضغط للقيام بذلك الآن.</string>
+    <string name="listen_first">لم يستمع Cimaise إلى ما يكفي من المقاطع بعد. اترك الهاتف في الشحن، أو ابدأ من الإعدادات.</string>
+    <string name="not_heard">لا يمكن مقارنة هذا المقطع بغيره</string>
     <plurals name="album_count">
         <item quantity="zero">لا ألبومات</item>
         <item quantity="one">ألبوم واحد</item>

@@ -298,13 +298,18 @@ fun OneLine(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SmallLine(text: String, modifier: Modifier = Modifier, textAlign: TextAlign = TextAlign.Unspecified) {
+fun SmallLine(
+    text: String,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Unspecified,
+    maxLines: Int = 1,
+) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = textAlign,
-        maxLines = 1,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
     )
