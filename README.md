@@ -88,6 +88,10 @@ Kotlin, Jetpack Compose, Media3, Room and Coil, in one module:
 - A track counts as played after 30 seconds, or half of it if it is shorter than a minute. Only time spent listening is counted, not pauses.
 - Design: white space, fine lines, small corners, and colour only from the covers.
 
+## Licence
+
+Copyright 2026 SBXDev. Under the [Apache License 2.0](LICENSE): you may use, change and share Cimaise, also commercially, if you keep the copyright and licence notices and say what you changed.
+
 ## Credits
 
 [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the [SIL Open Font License](licenses/HankenGrotesk-OFL.txt).
