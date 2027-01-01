@@ -79,4 +79,13 @@ class SoundPrintTest {
         // With a single band, there is nothing else to play.
         assertEquals((1L..20).toList(), moreLike(one, closest.take(20)).map { it.id })
     }
+
+    @Test
+    fun `what follows a playlist was not in it`() {
+        val heard = listOf(track(1, "A", "Song"), track(2, "B", "Other"))
+        val closest = listOf(track(2, "B", "Other"), track(3, "B", "other")) + (4L..8).map { track(it, "A") } +
+            (9L..40).map { track(it, "C$it") }
+        assertEquals(listOf(4L, 5) + (9L..16), nextLike(heard[0], closest, heard).map { it.id })
+        assertEquals(emptyList<Track>(), nextLike(heard[0], heard, heard))
+    }
 }

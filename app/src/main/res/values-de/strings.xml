@@ -211,6 +211,8 @@
     <string name="last_played">Zuletzt gehört: %s</string>
     <string name="album_never_played">Noch nie gehört</string>
     <string name="more_like">Mehr wie dieser Titel</string>
+    <string name="keep_mood">In derselben Stimmung weiterspielen</string>
+    <string name="keep_mood_detail">Am Ende der Playlist folgen Titel, die ähnlich klingen wie der letzte</string>
     <string name="listened_to">Angehörte Titel</string>
     <string name="listened_to_detail">Cimaise hört sich deine Dateien an, während das Telefon lädt, um ähnlich klingende zu finden. Tippen, um es jetzt zu tun.</string>
     <string name="listen_first">Cimaise hat noch nicht genug Titel angehört. Lass das Telefon laden, oder starte es in den Einstellungen.</string>

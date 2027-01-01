@@ -517,6 +517,7 @@ fun CimaiseNavigation(
                 val sound by viewModel.settings.sound.collectAsStateWithLifecycle()
                 val volume by viewModel.settings.volume.collectAsStateWithLifecycle()
                 val measuring by viewModel.measuring.collectAsStateWithLifecycle()
+                val keepMood by viewModel.settings.keepMood.collectAsStateWithLifecycle()
                 val hearing by viewModel.hearing.collectAsStateWithLifecycle()
                 val minSeconds by viewModel.settings.minSeconds.collectAsStateWithLifecycle()
                 val folders by viewModel.folders.collectAsStateWithLifecycle()
@@ -542,6 +543,8 @@ fun CimaiseNavigation(
                     onSound = viewModel::setSound,
                     measuring = measuring,
                     onMeasure = viewModel::toggleMeasuring,
+                    keepMood = keepMood,
+                    onKeepMood = viewModel.settings::setKeepMood,
                     hearing = hearing,
                     onHear = viewModel::toggleHearing,
                     volume = volume,

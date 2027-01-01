@@ -55,7 +55,8 @@ data class Backup(
                 .put("volumeCuts", settings.volume.cuts)
                 .put("volumeInBackground", settings.volume.inBackground)
                 .put("exhibitionWall", settings.exhibition.wall)
-                .put("exhibitionClock", settings.exhibition.clock),
+                .put("exhibitionClock", settings.exhibition.clock)
+                .put("keepMood", settings.keepMood),
         )
         .put(
             "tracks",
@@ -133,6 +134,8 @@ data class Backup(
                             settings.optBoolean("exhibitionWall", true),
                             settings.optBoolean("exhibitionClock", true),
                         ),
+                        // Not there before version 0.21.0.
+                        keepMood = settings.optBoolean("keepMood"),
                     ),
                     plays = root.getJSONArray("plays").objects().map {
                         Play(

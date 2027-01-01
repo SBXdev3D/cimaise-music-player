@@ -211,6 +211,8 @@
     <string name="last_played">Ostatnio słuchane: %s</string>
     <string name="album_never_played">Nigdy nie słuchane</string>
     <string name="more_like">Więcej podobnych</string>
+    <string name="keep_mood">Graj dalej w tym samym nastroju</string>
+    <string name="keep_mood_detail">Po zakończeniu playlisty grane są utwory podobne do ostatniego</string>
     <string name="listened_to">Przesłuchane utwory</string>
     <string name="listened_to_detail">Cimaise słucha plików podczas ładowania telefonu, aby znaleźć te, które brzmią podobnie. Dotknij, aby zrobić to teraz.</string>
     <string name="listen_first">Cimaise nie przesłuchał jeszcze dość utworów. Zostaw telefon na ładowaniu lub zacznij w ustawieniach.</string>

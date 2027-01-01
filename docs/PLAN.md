@@ -233,7 +233,7 @@ On 1,139 tracks of 8 genres, the ten closest by other bands share the genre thre
 
 - [x] Tempo, energy and tone measured from the files, on the phone, while it charges
 - [x] "More like this" on a track: a playlist of tracks that sound close to it
-- [ ] Keep playing in the same mood when the playlist ends, off by default
+- [x] Keep playing in the same mood when the playlist ends, off by default
 
 *Done when* the matches for twenty known tracks sound right to a listener.
 

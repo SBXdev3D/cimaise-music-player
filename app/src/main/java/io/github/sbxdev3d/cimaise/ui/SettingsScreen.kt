@@ -55,6 +55,8 @@ fun SettingsScreen(
     onSound: (SoundSettings) -> Unit,
     measuring: Measuring,
     onMeasure: () -> Unit,
+    keepMood: Boolean,
+    onKeepMood: (Boolean) -> Unit,
     hearing: Measuring,
     onHear: () -> Unit,
     volume: VolumeSettings,
@@ -150,6 +152,7 @@ fun SettingsScreen(
             OneLine(stringResource(R.string.scan_again), Modifier.weight(1f))
             SmallLine(pluralStringResource(R.plurals.album_count, albumCount, albumCount))
         }
+        SwitchRow(R.string.keep_mood, R.string.keep_mood_detail, keepMood, onKeepMood)
         if (hearing.total > 0) MeasuringRow(R.string.listened_to, R.string.listened_to_detail, hearing, onHear)
         SectionTitle(R.string.backup, Modifier.padding(top = 28.dp))
         SmallLine(

@@ -8,6 +8,9 @@ import kotlin.random.Random
 /** With fewer tracks to choose from, the closest are not close. */
 const val MIN_PRINTS = 30
 private const val LENGTH = 30
+
+/** How many are added at the end of a playlist. */
+private const val NEXT = 10
 private const val MOST_OF_A_BAND = 4
 
 /** Against how many tracks each one is held, to know how far it is from most. */
@@ -145,15 +148,21 @@ private fun invert(print: FloatArray): FloatArray? {
  * [track], then those that sound close to it. [closest] are in order. A band comes back a few times at most, and a
  * song only once, even when it is also on a compilation.
  */
-fun moreLike(track: Track, closest: List<Track>, length: Int = LENGTH): List<Track> {
+fun moreLike(track: Track, closest: List<Track>, length: Int = LENGTH, mostOfABand: Int = MOST_OF_A_BAND): List<Track> {
     val bands = HashMap<String, Int>()
     val songs = hashSetOf(track.song)
-    val chosen = closest.filter { songs.add(it.song) && bands.merge(it.band, 1, Int::plus)!! <= MOST_OF_A_BAND }
+    val chosen = closest.filter { songs.add(it.song) && bands.merge(it.band, 1, Int::plus)!! <= mostOfABand }
     // In a collection of few bands, they fill what is left.
     val kept = chosen.take(length - 1).toSet()
     val songsKept = kept.mapTo(hashSetOf(track.song)) { it.song }
     val others = closest.filter { it !in kept && songsKept.add(it.song) }
     return listOf(track) + kept + others.take(length - 1 - kept.size)
+}
+
+/** What to play after [heard], to stay close to [track]. */
+fun nextLike(track: Track, closest: List<Track>, heard: List<Track>): List<Track> {
+    val songs = heard.mapTo(HashSet()) { it.song }
+    return moreLike(track, closest.filter { it.song !in songs }, NEXT + 1, mostOfABand = 2).drop(1)
 }
 
 private val Track.song get() = artist.lowercase() to title.lowercase()

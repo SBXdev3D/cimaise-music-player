@@ -211,6 +211,8 @@
     <string name="last_played">最後に再生: %s</string>
     <string name="album_never_played">未再生</string>
     <string name="more_like">似た曲を再生</string>
+    <string name="keep_mood">同じ雰囲気で再生を続ける</string>
+    <string name="keep_mood_detail">プレイリストが終わると、最後の曲に似た曲が続きます</string>
     <string name="listened_to">聴き取り済みの曲</string>
     <string name="listened_to_detail">充電中にファイルを聴き取り、似た響きの曲を見つけます。タップすると今すぐ始めます。</string>
     <string name="listen_first">まだ十分な曲を聴き取っていません。充電したままにするか、設定で開始してください。</string>

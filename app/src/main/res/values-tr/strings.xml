@@ -211,6 +211,8 @@
     <string name="last_played">Son dinleme: %s</string>
     <string name="album_never_played">Hiç dinlenmedi</string>
     <string name="more_like">Buna benzer parçalar</string>
+    <string name="keep_mood">Aynı havada çalmaya devam et</string>
+    <string name="keep_mood_detail">Çalma listesi bitince, son parçaya benzeyen parçalar gelir</string>
     <string name="listened_to">Dinlenen parçalar</string>
     <string name="listened_to_detail">Cimaise, benzer duyulan dosyaları bulmak için telefon şarj olurken onları dinler. Şimdi yapmak için dokunun.</string>
     <string name="listen_first">Cimaise henüz yeterince parça dinlemedi. Telefonu şarjda bırakın veya ayarlardan başlatın.</string>
